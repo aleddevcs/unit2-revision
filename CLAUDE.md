@@ -47,9 +47,17 @@ A front-end-only revision site for WJEC/Eduqas AS Computer Science Unit 2 (Secti
 - Plain, student-friendly language ("steps", not jargon).
 - Test on a college machine setup (browser version, firewall, storage, whether `SharedArrayBuffer` works through the service worker) before learners get it.
 
+## Where work happens
+The GitHub repo is the master copy. Work happens in two places:
+- **Cloud sessions (claude.ai/code), from any device.** `source/` is not there, by design. Do all work that doesn't need the papers: the site, runner, checks, content pipeline, progress, and editing content that has already been rebuilt into `/content`. Work on a branch, push it, and open a pull request for the teacher to merge into `main`. Merging deploys the site. Don't push straight to `main`.
+- **The teacher's Windows PC (this machine), which has `source/`.** Do the work that has to read the papers here: rebuilding questions, mark schemes and starters from the papers, anything involving the 2026 paper, and a full `npm run build`. Only on this machine does `check-dist` compare against the starters.
+- In a cloud session, if a task needs `source/`, don't guess the paper's content or ask for it to be uploaded. Stop, say that it needs to be done on the PC, and carry on with the parts that don't.
+- Never put `source/` material on GitHub, including in a separate private repo, unless the teacher changes this rule.
+- Before starting on the PC, pull the latest `main` (GitHub Desktop → Fetch origin → Pull), because cloud work may have changed it.
+
 ## Commands and layout
 - `npm run dev` / `npm test` / `npm run build` (includes `scripts/check-dist.mjs`) / `npm run preview`.
-- `git` isn't on PATH on this machine. Use GitHub Desktop's copy at `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. Pushing needs GitHub Desktop (no stored credentials in the terminal).
+- In the cloud, `git` and pushing work normally. On the teacher's PC, `git` isn't on PATH: use GitHub Desktop's copy at `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. The terminal there has no stored credentials, so the teacher pushes and pulls with GitHub Desktop.
 - Python runner: `src/runner/` (`PythonRunner.ts` on the page, `worker.ts` + `harness.py` in the worker). The browser tkinter is `src/runner/tkinter/` (drawn by `src/components/TkWindows.tsx`; checks drive it with `steps` that find boxes by their label text and buttons by their text). `src/runner/tkinter.test.ts` runs the real harness in Pyodide under Node. Checks: `src/checker/`. Pyodide is copied from `node_modules` into `public/pyodide/` at build (gitignored).
 - The Claude browser pane can't verify the coi-serviceworker path. On localhost it's already isolated; on github.io the service worker fails to register there ("unknown error fetching the script") and the site falls back to replay input. Real Chrome 158 on GitHub Pages was confirmed live-mode, all checks green (14 Dec 2026). Test the service-worker path in real Chrome/Edge using `#/check`.
 
