@@ -1,0 +1,37 @@
+name: Guard private source material
+
+# Fails if anything from /source (WJEC papers, mark schemes, starters, the
+# embargoed 2026 paper) or any PDF has been committed. See CLAUDE.md.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No tracked files under source/
+        run: |
+          tracked=$(git ls-files | grep -i '^source/' || true)
+          if [ -n "$tracked" ]; then
+            echo "::error::Files under source/ are committed. Remove them with 'git rm --cached' and keep them local only:"
+            echo "$tracked"
+            exit 1
+          fi
+          echo "OK: nothing under source/ is tracked."
+
+      - name: No PDFs committed
+        run: |
+          pdfs=$(git ls-files | grep -i '\.pdf$' || true)
+          if [ -n "$pdfs" ]; then
+            echo "::error::PDF files are committed. Past papers and mark schemes must stay in source/:"
+            echo "$pdfs"
+            exit 1
+          fi
+          echo "OK: no PDFs tracked."

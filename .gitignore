@@ -1,0 +1,16 @@
+# Private source material: WJEC papers, mark schemes, starters, the embargoed 2026 paper.
+# Never commit, never copy into the build. See CLAUDE.md.
+/source/
+source/
+
+# Build and dependencies
+node_modules/
+dist/
+public/pyodide/
+
+# Editor and OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.log

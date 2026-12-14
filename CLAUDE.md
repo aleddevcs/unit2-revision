@@ -1,0 +1,52 @@
+# CLAUDE.md: Unit 2 Revision Site
+
+The full spec is in `BRIEF.md`. These are the standing rules. If a rule here and a request seem to conflict, stop and ask.
+
+## What this is
+A front-end-only revision site for WJEC/Eduqas AS Computer Science Unit 2 (Section A analysis and design, Section B Python). It is hosted on GitHub Pages and opened from a plain link. Learners are 16 to 18.
+
+## Hard rules: source material and copyright
+0. Layout: `source/Public Papers/` holds the 2016–2025 papers, mark schemes and starters (there is no 2017 Python starter). `source/unpublished/2026/` holds the embargoed 2026 paper. All of `source/` is gitignored, and CI (`.github/workflows/guard-source.yml`) fails if any of it, or any PDF, is committed.
+1. **`/source` is private.** Never commit it, copy it into `public/` or `dist/`, import it from app code, or quote it verbatim in content, commits, PRs or published pages. It is for reading only.
+2. **Published content is rebuilt, not copied.** Questions are rewritten in our own words, keeping the scenario type, structure and marks. Each one carries an attribution, for example "Based on WJEC Eduqas AS Unit 2, Summer 2023, Q4", plus a link to the official paper on the Eduqas site. Mark schemes are paraphrased. No PDFs, no verbatim papers or mark schemes, and no verbatim starter files in the build. Starters are rebuilt too.
+3. **2026 paper = embargoed.** It is reserved for the January 2027 mock. Any content derived from it has `embargoed: true` and must never appear in a published build. After the mock it may only appear in the same rebuilt, attributed form, and only once the teacher says so.
+4. `embargoed: true` hides an item from the build without deleting it. The build must fail, not warn, if embargoed content or `/source` material reaches `dist/`.
+5. Don't copy decryption passwords, candidate numbers or other paper furniture into anything.
+6. Model solutions and deliberately wrong solutions are used by CI only. They are never bundled into the site.
+
+## Privacy
+- No logins, no backend, no analytics, no third-party requests at runtime. Everything, including Pyodide, fonts and icons, is served from the Pages origin.
+- Collect no personal data. Learners identify themselves only by a college cypher or initials they type in, never a name.
+- The AI-feedback flow only builds a prompt for the learner to copy. The site never calls an AI API. Always show the reminder not to paste personal information into AI tools.
+- The teacher page is fully client-side. Nothing is uploaded.
+
+## Tech stack
+- Vite + TypeScript + React. Static build deployed by GitHub Actions to Pages. Use hash routing (Pages has no SPA rewrites).
+- CodeMirror 6 with Python mode. No autocomplete in exam mode.
+- Pyodide in a Web Worker, served from the same origin with a pinned version. `input()` uses synchronous stdin (`SharedArrayBuffer` + `Atomics` via `coi-serviceworker`), with a fallback when that isn't available.
+- Each run gets a fresh interpreter state, a timeout and a Stop button (terminate and respawn the worker).
+- Virtual file system: mount starter or data files before each run, and read files back afterwards for checks. Pyodide's file system is case-sensitive, but Windows/IDLE isn't, so handle filename case deliberately.
+- Progress lives in IndexedDB with autosave, and we call `navigator.storage.persist()`. Export/import uses versioned JSON with `schemaVersion` and a checksum.
+- tkinter doesn't run in Pyodide. GUI code is checked through a headless stub, or marked "run this one in IDLE". Keep logic in functions the engine can call.
+
+## Content
+- Content lives in `/content` (`topics/`, `papers/`, `starters/`, `mark-schemes/`, `prompts/`) as Markdown/YAML. The teacher must be able to add questions without touching code.
+- Question fields: `id`, `paper`, `section`, `marks`, `type`, `skill`, `stage`, `prompt`, `starter`, `tests`, `markScheme`, `hints[]`, `video`, `source`, `embargoed`.
+- Test types are declared in content: `io`, `file`, `function`, `static`, `starter-intact`. Adding a question must not need code changes.
+- Every question's tests must pass against a model solution and fail against a deliberately wrong one before release. CI enforces this.
+- Feedback is specific ("Your loop accepts 0 as valid, expected rejection") and shows the failing input and output. Results map to marks using the paraphrased mark scheme.
+
+## Code style for Python examples shown to learners
+- One validation loop per field, using `valid = False` with an `if/elif` chain.
+- Open files with `with open(...)`.
+- Algorithm answers may be Python, but teach the WJEC pseudocode conventions alongside.
+- Match the exam context: Python in IDLE, Section A answers in Word, 2 hours, 60 marks.
+
+## Quality bar
+- Keyboard accessible, good contrast, a dyslexia-friendly font option, resizable text.
+- Plain, student-friendly language ("steps", not jargon).
+- Test on a college machine setup (browser version, firewall, storage, whether `SharedArrayBuffer` works through the service worker) before learners get it.
+
+## Working agreements
+- Don't build ahead of approval. Phase plans and the proof of concept get the teacher's sign-off first.
+- Never run destructive git operations (history rewrites, force pushes) without explicit approval.
