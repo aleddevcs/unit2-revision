@@ -1,6 +1,11 @@
-// Check types for the proof of concept: "io" (output) and "file" (a file's contents after running).
+// Check types so far: "io" (output), "file" (a file's contents after running) and "message" (tkinter message boxes).
+// Any check can drive a tkinter window first with `steps`.
 // The full engine (function, static, starter-intact, marks) comes later and will read these from /content.
+import type { GuiEvent } from "../runner/gui";
 import type { RunResult } from "../runner/PythonRunner";
+
+/** A window step written in a check: type into a box (found by its label), click a button (by its text), or answer a message box. */
+export type CheckStep = Extract<GuiEvent, { type: "set" } | { button: string } | { type: "answer" }>;
 
 export interface Match {
   mode: "contains" | "exact" | "regex";
@@ -19,6 +24,8 @@ interface BaseCheck {
   id: string;
   title: string;
   inputs: string[];
+  /** Window steps, in order. Leave out for programs without a window. */
+  steps?: CheckStep[];
   expect: Match;
   /** What we expect, in plain words, shown when the check fails. */
   expectText: string;
@@ -35,7 +42,14 @@ export interface FileCheck extends BaseCheck {
   file: string;
 }
 
-export type Check = IoCheck | FileCheck;
+/** Passes if a message box's text (title and message) matches. */
+export interface MessageCheck extends BaseCheck {
+  kind: "message";
+  /** Only count boxes of this kind: info, warning, error, question. */
+  messageKind?: string;
+}
+
+export type Check = IoCheck | FileCheck | MessageCheck;
 
 export interface Detail {
   label: string;
@@ -81,16 +95,55 @@ function show(text: string): string {
   return text === "" ? "(nothing)" : text;
 }
 
+export function describeStep(step: CheckStep): string {
+  if (step.type === "answer") return `Answered the message box: ${step.value ?? "Cancel"}`;
+  if (step.type === "click") return `Clicked "${step.button}"`;
+  return `Typed "${step.value}" into "${"field" in step ? step.field : step.var}"`;
+}
+
 function inputsDetail(check: Check): Detail {
+  if (check.steps?.length) {
+    const lines = [...check.inputs.map((value) => `> ${value}`), ...check.steps.map(describeStep)];
+    return { label: "What this check did", text: lines.join("\n") };
+  }
   return {
     label: "Inputs this check typed in",
     text: check.inputs.length ? check.inputs.map((value) => `> ${value}`).join("\n") : "(none)",
   };
 }
 
+function messagesText(run: RunResult): string {
+  const messages = run.gui?.messages ?? [];
+  return messages.length ? messages.map((m) => `[${m.kind}] ${m.title ? `${m.title}: ` : ""}${m.message}`).join("\n") : "(none)";
+}
+
 /** Problems that stop the check before we look at output or files. */
 function runProblem(check: Check, run: RunResult, timeoutMs: number): CheckOutcome | null {
   const base = { id: check.id, title: check.title, passed: false, hint: check.hint };
+  if (check.steps?.length && run.status !== "timeout" && run.status !== "stopped") {
+    if (!run.gui && run.status !== "error") {
+      return {
+        ...base,
+        message: "This check needs your program to open a window, but it didn't. Did you remove Tk() or the window code?",
+        details: [{ label: "Your program's output", text: show(run.transcript) }],
+      };
+    }
+    const problems = run.gui?.problems ?? [];
+    if (problems.length) {
+      return {
+        ...base,
+        message: `The check couldn't use your window: ${problems[0]} Check the label and button text match the task.`,
+        details: [inputsDetail(check), { label: "What happened", text: show(run.transcript) }],
+      };
+    }
+    if (run.gui && run.gui.callbackErrors > 0) {
+      return {
+        ...base,
+        message: "Your program hit an error when the check used the window. Read the last line of the error first.",
+        details: [inputsDetail(check), { label: "What happened", text: show(run.transcript) }],
+      };
+    }
+  }
   switch (run.status) {
     case "timeout":
       return {
@@ -132,6 +185,19 @@ export function evaluateCheck(check: Check, run: RunResult, timeoutMs = 5_000): 
       passed: false,
       message: `The output wasn't what we expected. ${check.expectText}`,
       details: [inputsDetail(check), { label: "Your program printed", text: show(run.transcript) }],
+    };
+  }
+
+  if (check.kind === "message") {
+    const boxes = (run.gui?.messages ?? []).filter((m) => !check.messageKind || m.kind === check.messageKind);
+    if (boxes.some((m) => matches(`${m.title}\n${m.message}`, check.expect, check.normalise))) {
+      return { ...base, passed: true, message: "Passed.", details: [] };
+    }
+    return {
+      ...base,
+      passed: false,
+      message: `Your program didn't show the message box we expected. ${check.expectText}`,
+      details: [inputsDetail(check), { label: "Message boxes your program showed", text: messagesText(run) }],
     };
   }
 

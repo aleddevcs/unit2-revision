@@ -1,9 +1,12 @@
 import { useCallback, useRef, useState } from "react";
-import { evaluateCheck, type CheckOutcome } from "../checker/checks";
+import { evaluateCheck, type Check, type CheckOutcome } from "../checker/checks";
 import { CodeEditor } from "../components/CodeEditor";
 import { appendChunk, Console, type ConsoleChunk, type ConsoleKind } from "../components/Console";
 import { RunnerStatus } from "../components/RunnerStatus";
+import { TkWindows } from "../components/TkWindows";
 import { infiniteLoopSnippet, inputSnippet, stockChecks, stockFiles, stockStarter } from "../demo/stockTask";
+import { stockWindowChecks, stockWindowFiles, stockWindowStarter } from "../demo/stockWindowTask";
+import type { GuiEvent, GuiView } from "../runner/gui";
 import { runner } from "../runner/instance";
 import { describeStatus, type RunResult } from "../runner/PythonRunner";
 import { useRunnerState } from "../runner/useRunner";
@@ -11,11 +14,19 @@ import { useRunnerState } from "../runner/useRunner";
 const RUN_TIMEOUT_MS = 10_000;
 const CHECK_TIMEOUT_MS = 5_000;
 
-const snippets = {
-  task: { label: "Cafe stock task", code: stockStarter },
-  input: { label: "input() test", code: inputSnippet },
-  loop: { label: "Stop test (endless loop)", code: infiniteLoopSnippet },
-} as const;
+interface Snippet {
+  label: string;
+  code: string;
+  files: Record<string, string>;
+  checks: Check[];
+}
+
+const snippets: Record<string, Snippet> = {
+  task: { label: "Cafe stock task", code: stockStarter, files: stockFiles, checks: stockChecks },
+  window: { label: "Cafe stock task (window version)", code: stockWindowStarter, files: stockWindowFiles, checks: stockWindowChecks },
+  input: { label: "input() test", code: inputSnippet, files: {}, checks: [] },
+  loop: { label: "Stop test (endless loop)", code: infiniteLoopSnippet, files: {}, checks: [] },
+};
 type SnippetKey = keyof typeof snippets;
 
 export function TryItPage() {
@@ -28,6 +39,9 @@ export function TryItPage() {
   const [inputResolver, setInputResolver] = useState<((line: string | null) => void) | null>(null);
   const [lastFiles, setLastFiles] = useState<Record<string, string> | null>(null);
   const [outcomes, setOutcomes] = useState<CheckOutcome[] | null>(null);
+  const [guiView, setGuiView] = useState<GuiView | null>(null);
+  const [guiResolver, setGuiResolver] = useState<((event: GuiEvent | null) => void) | null>(null);
+  const current = snippets[snippet];
 
   const write = useCallback((kind: ConsoleKind, text: string) => setChunks((current) => appendChunk(current, kind, text)), []);
 
@@ -47,7 +61,7 @@ export function TryItPage() {
     setLastFiles(null);
     const result = await runner.runInteractive(
       code.current,
-      stockFiles,
+      current.files,
       {
         onOutput: (stream, text) => write(stream, text),
         requestInput: () =>
@@ -58,6 +72,14 @@ export function TryItPage() {
               resolve(line);
             });
           }),
+        requestGui: (view) =>
+          new Promise<GuiEvent | null>((resolve) => {
+            setGuiView(view);
+            setGuiResolver(() => (event: GuiEvent | null) => {
+              setGuiResolver(null);
+              resolve(event);
+            });
+          }),
       },
       RUN_TIMEOUT_MS,
     );
@@ -65,6 +87,8 @@ export function TryItPage() {
   };
 
   const finishRun = (result: RunResult) => {
+    setGuiView(null);
+    setGuiResolver(null);
     if (result.truncated) write("info", "\n(Output was cut short: your program printed a lot.)");
     if (result.internalError) write("err", `\nRunner problem: ${result.internalError}`);
     write("info", `\n${describeStatus(result.status, RUN_TIMEOUT_MS)}\n`);
@@ -76,8 +100,8 @@ export function TryItPage() {
     setBusy("check");
     setOutcomes(null);
     const results: CheckOutcome[] = [];
-    for (const item of stockChecks) {
-      const result = await runner.runScripted(code.current, stockFiles, item.inputs, CHECK_TIMEOUT_MS);
+    for (const item of current.checks) {
+      const result = await runner.runScripted(code.current, current.files, item.inputs, CHECK_TIMEOUT_MS, item.steps ?? []);
       if (result.status === "stopped") break;
       results.push(evaluateCheck(item, result, CHECK_TIMEOUT_MS));
       setOutcomes([...results]);
@@ -88,6 +112,7 @@ export function TryItPage() {
 
   const stop = () => {
     inputResolver?.(null);
+    guiResolver?.(null);
     runner.stop();
   };
 
@@ -132,7 +157,7 @@ export function TryItPage() {
         {outcomes && (
           <section className="results" aria-live="polite" aria-labelledby="results-heading">
             <h3 id="results-heading">
-              Checks: {passed} of {stockChecks.length} passed
+              Checks: {passed} of {current.checks.length} passed
             </h3>
             <ul>
               {outcomes.map((outcome) => (
@@ -161,7 +186,7 @@ export function TryItPage() {
           <button type="button" onClick={run} disabled={busy !== null || state !== "ready"}>
             Run
           </button>
-          <button type="button" onClick={check} disabled={busy !== null || state !== "ready" || snippet !== "task"}>
+          <button type="button" onClick={check} disabled={busy !== null || state !== "ready" || current.checks.length === 0}>
             Check
           </button>
           <button type="button" className="stop" onClick={stop} disabled={busy === null}>
@@ -175,6 +200,14 @@ export function TryItPage() {
           onChange={(value) => (code.current = value)}
           label="Python code editor"
         />
+        {guiView && (
+          <>
+            <TkWindows view={guiView} onEvent={guiResolver} />
+            <p className="tk-waiting" aria-live="polite">
+              {guiResolver ? "Your window is open. Use it like you would in IDLE; close it to end the program." : "Working…"}
+            </p>
+          </>
+        )}
         <Console chunks={chunks} onSubmitInput={inputResolver ? (line) => inputResolver(line) : null} />
         {lastFiles && Object.keys(lastFiles).length > 0 && (
           <details className="files" open>

@@ -10,9 +10,31 @@ import sys
 import traceback
 
 WORK_DIR = "/home/pyodide/work"
+SHIM_DIR = "/lib/shims"  # our stand-in modules (tkinter), ahead of everything else on sys.path
 PROGRAM_NAME = "main.py"  # the name shown in tracebacks
 MAX_FILE_CHARS = 200_000
 _BASE_MODULES = set(sys.modules)
+_tk = None
+
+
+def _install_shims(files):
+    """Write the stand-in modules (path -> source) and import tkinter once, so runs start quickly."""
+    global _tk, _BASE_MODULES
+    for path, source in files.to_py().items():
+        full = os.path.join(SHIM_DIR, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(source)
+    sys.path.insert(0, SHIM_DIR)
+    import tkinter
+    import tkinter.messagebox
+    import tkinter.simpledialog
+    import tkinter.ttk
+    import tkinter.font
+    import tkinter.scrolledtext
+
+    _tk = tkinter
+    _BASE_MODULES = set(sys.modules)
 
 # Show output as soon as each line is printed.
 sys.stdout.reconfigure(line_buffering=True)
@@ -97,11 +119,17 @@ def _make_input(read_line):
     return input
 
 
-def _print_user_traceback():
+def _need_now():
+    """Replay mode: the page must answer (a line of input or a window event) before the program can go on."""
+    _start_stopping()
+    raise _NeedInput()
+
+
+def _print_user_traceback(header=""):
     etype, value, tb = sys.exc_info()
     frames = [f for f in traceback.extract_tb(tb) if f.filename == PROGRAM_NAME]
     sys.stdout.flush()
-    lines = []
+    lines = [header] if header else []
     if frames:
         lines.append("Traceback (most recent call last):\n")
         lines.extend(traceback.format_list(frames))
@@ -110,7 +138,7 @@ def _print_user_traceback():
     sys.stderr.flush()
 
 
-def _harness_run(code, read_line, files):
+def _harness_run(code, read_line, files, request_gui, note):
     _reset_work_dir(files.to_py())
     _forget_user_modules()
     linecache.cache[PROGRAM_NAME] = (len(code), None, code.splitlines(True), PROGRAM_NAME)
@@ -118,9 +146,19 @@ def _harness_run(code, read_line, files):
     old_input = builtins.input
     builtins.input = _make_input(read_line)
     namespace = {"__name__": "__main__", "__file__": PROGRAM_NAME, "__builtins__": builtins}
+    if _tk is not None:
+        _tk._reset(
+            request=lambda payload: request_gui(payload).to_py(),
+            need=_need_now,
+            namespace=namespace,
+            note=note,
+            report_error=_print_user_traceback,
+        )
     status = "ok"
     try:
         exec(compile(code, PROGRAM_NAME, "exec"), namespace)
+        if _tk is not None and _tk._needs_loop():
+            _tk._mainloop()  # IDLE keeps windows open without mainloop(), so do the same
     except _NeedInput:
         status = "need-input"
     except SystemExit as exc:
@@ -144,3 +182,8 @@ def _harness_run(code, read_line, files):
 
 def _harness_files():
     return _collect_files()
+
+
+def _harness_gui():
+    """What the windows did this run (JSON), for the page and checks."""
+    return _tk._summary() if _tk is not None else "null"

@@ -40,8 +40,10 @@ if (existsSync(source)) {
   for (const file of walk(source).filter((f) => extname(f).toLowerCase() === ".py")) {
     for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
       const trimmed = line.trim();
-      // Long enough to be distinctive; skip comments that are just separators.
-      if (trimmed.length >= 30 && /[a-z]/i.test(trimmed)) fingerprints.add(trimmed);
+      // Long enough to be distinctive; skip comments that are just separators, and import lines
+      // (e.g. "from tkinter import messagebox"), which every tkinter program shares.
+      const isImport = /^(from\s+\S+\s+)?import\s/.test(trimmed);
+      if (trimmed.length >= 30 && /[a-z]/i.test(trimmed) && !isImport) fingerprints.add(trimmed);
     }
   }
   for (const { file, text } of distText) {

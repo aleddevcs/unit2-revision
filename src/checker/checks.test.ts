@@ -8,6 +8,7 @@ const run = (partial: Partial<RunResult>): RunResult => ({
   files: {},
   truncated: false,
   transcript: partial.output ?? "",
+  gui: null,
   ...partial,
 });
 

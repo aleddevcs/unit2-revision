@@ -1,13 +1,15 @@
 // Page-side controller for the Python worker.
 // - One run at a time, each with a time limit (time spent waiting for input doesn't count).
 // - Stop or timeout: terminate the worker and start a fresh one.
-// - input(): "live" mode if SharedArrayBuffer works, otherwise the "replay" fallback.
+// - input() and tkinter windows: "live" mode if SharedArrayBuffer works, otherwise the "replay" fallback.
+import type { GuiEvent, GuiSummary, GuiView } from "./gui";
 import {
   INPUT_BYTES,
   INPUT_CANCELLED,
   INPUT_READY,
   type Files,
   type FromWorker,
+  type Pending,
   type RunMode,
   type RunStatus,
   type WorkerRunStatus,
@@ -32,6 +34,8 @@ export interface RunResult {
   transcript: string;
   files: Files;
   truncated: boolean;
+  /** What the tkinter windows did, if the program used them. */
+  gui: GuiSummary | null;
   /** Set when something went wrong in the runner itself rather than the learner's program. */
   internalError?: string;
 }
@@ -40,6 +44,8 @@ export interface InteractiveHandlers {
   onOutput(stream: "out" | "err", text: string): void;
   /** Ask the learner for one line. Resolve with null if they stop the program. */
   requestInput(): Promise<string | null>;
+  /** Show the program's windows and resolve with what the learner does next. Resolve with null if they stop the program. */
+  requestGui?(view: GuiView): Promise<GuiEvent | null>;
 }
 
 interface OnceResult {
@@ -47,6 +53,8 @@ interface OnceResult {
   files: Files;
   outputChars: number;
   truncated: boolean;
+  pending?: Pending;
+  gui: GuiSummary | null;
   internalError?: string;
 }
 
@@ -54,7 +62,17 @@ interface ActiveRun {
   id: number;
   onOutput(stream: Stream, text: string): void;
   onInputRequest(): void;
+  onGuiRequest(view: string): void;
   settle(result: OnceResult): void;
+}
+
+function parseGui(json: string): GuiSummary | null {
+  try {
+    const summary = JSON.parse(json) as GuiSummary | null;
+    return summary?.used ? summary : null;
+  } catch {
+    return null;
+  }
 }
 
 const MAX_REPLAY_INPUTS = 1000;
@@ -129,29 +147,55 @@ export class PythonRunner {
       ...overrides,
     });
 
+    const requestGui = handlers.requestGui ?? (() => Promise.resolve(null));
+
     if (this.inputMode === "live") {
-      return finish(await this.runOnce({ code, files, mode: "live", inputs: [], skipChars: 0 }, timeoutMs, onOutput, handlers.requestInput));
+      return finish(
+        await this.runOnce(
+          { code, files, mode: "live", inputs: [], events: [], skipChars: 0 },
+          timeoutMs,
+          onOutput,
+          handlers.requestInput,
+          requestGui,
+        ),
+      );
     }
 
-    // Replay fallback: rerun from the start each time the program needs a new answer.
+    // Replay fallback: rerun from the start each time the program needs a new answer or window event.
     const inputs: string[] = [];
+    const events: GuiEvent[] = [];
     let skipChars = 0;
     for (;;) {
-      const result = await this.runOnce({ code, files, mode: "replay", inputs: [...inputs], skipChars }, timeoutMs, onOutput);
-      if (result.status !== "need-input") return finish(result);
-      const line = await handlers.requestInput();
-      if (line === null) return finish(result, { status: "stopped" });
-      if (inputs.length >= MAX_REPLAY_INPUTS) return finish(result, { status: "error", internalError: "Too many inputs" });
-      inputs.push(line);
+      const result = await this.runOnce(
+        { code, files, mode: "replay", inputs: [...inputs], events: [...events], skipChars },
+        timeoutMs,
+        onOutput,
+      );
+      if (result.status !== "need-input" || !result.pending) return finish(result);
+      if (inputs.length + events.length >= MAX_REPLAY_INPUTS) {
+        return finish(result, { status: "error", internalError: "Too many inputs" });
+      }
+      if (result.pending.kind === "line") {
+        const line = await handlers.requestInput();
+        if (line === null) return finish(result, { status: "stopped" });
+        inputs.push(line);
+      } else {
+        const event = await requestGui(JSON.parse(result.pending.view) as GuiView);
+        if (event === null) return finish(result, { status: "stopped" }); // closing a window is an event; null is Stop
+        events.push(event);
+      }
       skipChars = result.outputChars;
     }
   }
 
-  /** Run for a check: inputs are given up front. Status "need-input" means the program asked for more. */
-  async runScripted(code: string, files: Files, inputs: string[], timeoutMs = 5_000): Promise<RunResult> {
+  /**
+   * Run for a check: inputs and window events are given up front.
+   * Status "need-input" means the program asked for more input; leftover windows are left open and the run ends.
+   */
+  async runScripted(code: string, files: Files, inputs: string[], timeoutMs = 5_000, events: GuiEvent[] = []): Promise<RunResult> {
     let output = "";
     let transcript = "";
-    const result = await this.runOnce({ code, files, mode: "scripted", inputs, skipChars: 0 }, timeoutMs, (stream, text) => {
+    const result = await this.runOnce({ code, files, mode: "scripted", inputs, events, skipChars: 0 }, timeoutMs, (stream, text) => {
       if (stream !== "in") output += text;
       transcript += text;
     });
@@ -208,6 +252,9 @@ export class PythonRunner {
       case "input-request":
         if (this.active?.id === message.id) this.active.onInputRequest();
         break;
+      case "gui-request":
+        if (this.active?.id === message.id) this.active.onGuiRequest(message.view);
+        break;
       case "done":
         if (this.active?.id === message.id) {
           this.active.settle({
@@ -215,6 +262,8 @@ export class PythonRunner {
             files: message.files,
             outputChars: message.outputChars,
             truncated: message.truncated,
+            pending: message.pending,
+            gui: parseGui(message.gui),
             internalError: message.internalError,
           });
         }
@@ -223,10 +272,11 @@ export class PythonRunner {
   }
 
   private async runOnce(
-    request: { code: string; files: Files; mode: RunMode; inputs: string[]; skipChars: number },
+    request: { code: string; files: Files; mode: RunMode; inputs: string[]; events: GuiEvent[]; skipChars: number },
     timeoutMs: number,
     onOutput: (stream: Stream, text: string) => void,
     requestInput?: () => Promise<string | null>,
+    requestGui?: (view: GuiView) => Promise<GuiEvent | null>,
   ): Promise<OnceResult> {
     if (this.active) throw new Error("Python is already running a program.");
     await this.readyPromise;
@@ -255,6 +305,15 @@ export class PythonRunner {
           void ask().then((line) => {
             if (this.active?.id !== id) return; // stopped while waiting
             this.writeInput(line);
+            startTimer();
+          });
+        },
+        onGuiRequest: (view) => {
+          pauseTimer(); // waiting for a click doesn't count towards the time limit
+          const ask = requestGui ?? (() => Promise.resolve(null));
+          void ask(JSON.parse(view) as GuiView).then((event) => {
+            if (this.active?.id !== id) return;
+            this.writeInput(event === null ? null : JSON.stringify(event));
             startTimer();
           });
         },
@@ -287,7 +346,7 @@ export class PythonRunner {
     const run = this.active;
     this.worker.terminate();
     this.spawn();
-    run?.settle({ status, files: {}, outputChars: 0, truncated: false });
+    run?.settle({ status, files: {}, outputChars: 0, truncated: false, gui: null });
   }
 }
 

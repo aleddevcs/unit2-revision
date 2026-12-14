@@ -50,8 +50,8 @@ A front-end-only revision site for WJEC/Eduqas AS Computer Science Unit 2 (Secti
 ## Commands and layout
 - `npm run dev` / `npm test` / `npm run build` (includes `scripts/check-dist.mjs`) / `npm run preview`.
 - `git` isn't on PATH on this machine. Use GitHub Desktop's copy at `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. Pushing needs GitHub Desktop (no stored credentials in the terminal).
-- Python runner: `src/runner/` (`PythonRunner.ts` on the page, `worker.ts` + `harness.py` in the worker). Checks: `src/checker/`. Pyodide is copied from `node_modules` into `public/pyodide/` at build (gitignored).
-- The Claude browser pane is already cross-origin isolated, so it never exercises the coi-serviceworker path. Test that on GitHub Pages in real Chrome/Edge using `#/check`.
+- Python runner: `src/runner/` (`PythonRunner.ts` on the page, `worker.ts` + `harness.py` in the worker). The browser tkinter is `src/runner/tkinter/` (drawn by `src/components/TkWindows.tsx`; checks drive it with `steps` that find boxes by their label text and buttons by their text). `src/runner/tkinter.test.ts` runs the real harness in Pyodide under Node. Checks: `src/checker/`. Pyodide is copied from `node_modules` into `public/pyodide/` at build (gitignored).
+- The Claude browser pane can't verify the coi-serviceworker path. On localhost it's already isolated; on github.io the service worker fails to register there ("unknown error fetching the script") and the site falls back to replay input. Real Chrome 158 on GitHub Pages was confirmed live-mode, all checks green (14 Dec 2026). Test the service-worker path in real Chrome/Edge using `#/check`.
 
 ## Working agreements
 - Don't build ahead of approval. Phase plans and the proof of concept get the teacher's sign-off first.

@@ -1,4 +1,5 @@
 // Messages between the page (PythonRunner) and the Python worker.
+import type { GuiEvent } from "./gui";
 
 /**
  * live:     input() blocks the worker and waits for the learner (needs SharedArrayBuffer).
@@ -23,9 +24,14 @@ export interface RunRequest {
   files: Files;
   mode: RunMode;
   inputs: string[];
+  /** Window events, in order (replay and scripted modes). */
+  events: GuiEvent[];
   /** Replay mode: output already shown to the learner, so the worker drops it. */
   skipChars: number;
 }
+
+/** Replay mode: what the program was waiting for when the run stopped. `view` is JSON (a GuiView). */
+export type Pending = { kind: "line" } | { kind: "gui"; view: string };
 
 export type ToWorker = InitRequest | RunRequest;
 
@@ -38,6 +44,8 @@ export type FromWorker =
   /** "in" echoes a supplied input line (scripted mode only); it is not part of the program's output. */
   | { type: "output"; id: number; stream: "out" | "err" | "in"; text: string }
   | { type: "input-request"; id: number }
+  /** Live mode: the windows are open and waiting. `view` is JSON (a GuiView); reply with a GuiEvent as JSON. */
+  | { type: "gui-request"; id: number; view: string }
   | {
       type: "done";
       id: number;
@@ -45,6 +53,9 @@ export type FromWorker =
       files: Files;
       outputChars: number;
       truncated: boolean;
+      pending?: Pending;
+      /** JSON: a GuiSummary, or null if tkinter wasn't used. */
+      gui: string;
       internalError?: string;
     };
 
