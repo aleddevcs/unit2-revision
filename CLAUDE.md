@@ -47,6 +47,12 @@ A front-end-only revision site for WJEC/Eduqas AS Computer Science Unit 2 (Secti
 - Plain, student-friendly language ("steps", not jargon).
 - Test on a college machine setup (browser version, firewall, storage, whether `SharedArrayBuffer` works through the service worker) before learners get it.
 
+## Commands and layout
+- `npm run dev` / `npm test` / `npm run build` (includes `scripts/check-dist.mjs`) / `npm run preview`.
+- `git` isn't on PATH on this machine. Use GitHub Desktop's copy at `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. Pushing needs GitHub Desktop (no stored credentials in the terminal).
+- Python runner: `src/runner/` (`PythonRunner.ts` on the page, `worker.ts` + `harness.py` in the worker). Checks: `src/checker/`. Pyodide is copied from `node_modules` into `public/pyodide/` at build (gitignored).
+- The Claude browser pane is already cross-origin isolated, so it never exercises the coi-serviceworker path. Test that on GitHub Pages in real Chrome/Edge using `#/check`.
+
 ## Working agreements
 - Don't build ahead of approval. Phase plans and the proof of concept get the teacher's sign-off first.
 - Never run destructive git operations (history rewrites, force pushes) without explicit approval.

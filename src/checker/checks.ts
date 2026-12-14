@@ -1,0 +1,161 @@
+// Check types for the proof of concept: "io" (output) and "file" (a file's contents after running).
+// The full engine (function, static, starter-intact, marks) comes later and will read these from /content.
+import type { RunResult } from "../runner/PythonRunner";
+
+export interface Match {
+  mode: "contains" | "exact" | "regex";
+  value: string;
+}
+
+export interface Normalise {
+  /** Ignore spaces at the ends of lines and blank lines at the start and end. */
+  trim?: boolean;
+  /** Treat runs of spaces or tabs as one space. */
+  collapseSpaces?: boolean;
+  ignoreCase?: boolean;
+}
+
+interface BaseCheck {
+  id: string;
+  title: string;
+  inputs: string[];
+  expect: Match;
+  /** What we expect, in plain words, shown when the check fails. */
+  expectText: string;
+  normalise?: Normalise;
+  hint?: string;
+}
+
+export interface IoCheck extends BaseCheck {
+  kind: "io";
+}
+
+export interface FileCheck extends BaseCheck {
+  kind: "file";
+  file: string;
+}
+
+export type Check = IoCheck | FileCheck;
+
+export interface Detail {
+  label: string;
+  text: string;
+}
+
+export interface CheckOutcome {
+  id: string;
+  title: string;
+  passed: boolean;
+  message: string;
+  details: Detail[];
+  warning?: string;
+  hint?: string;
+}
+
+export function normaliseText(text: string, options: Normalise = {}): string {
+  let result = text.replace(/\r\n?/g, "\n");
+  if (options.collapseSpaces) result = result.replace(/[ \t]+/g, " ");
+  if (options.trim) result = result.split("\n").map((line) => line.trimEnd()).join("\n").trim();
+  if (options.ignoreCase) result = result.toLowerCase();
+  return result;
+}
+
+export function matches(actual: string, expect: Match, options: Normalise = {}): boolean {
+  const text = normaliseText(actual, options);
+  if (expect.mode === "regex") {
+    return new RegExp(expect.value, options.ignoreCase ? "mi" : "m").test(text);
+  }
+  const wanted = normaliseText(expect.value, options);
+  return expect.mode === "exact" ? text === wanted : text.includes(wanted);
+}
+
+/** Find a file by name. Windows (and IDLE) ignore case in file names; the browser doesn't, so we match either way and warn. */
+export function findFile(files: Record<string, string>, wanted: string): { name: string; content: string; caseMismatch: boolean } | null {
+  if (wanted in files) return { name: wanted, content: files[wanted], caseMismatch: false };
+  const lower = wanted.toLowerCase();
+  const name = Object.keys(files).find((candidate) => candidate.toLowerCase() === lower);
+  return name === undefined ? null : { name, content: files[name], caseMismatch: true };
+}
+
+function show(text: string): string {
+  return text === "" ? "(nothing)" : text;
+}
+
+function inputsDetail(check: Check): Detail {
+  return {
+    label: "Inputs this check typed in",
+    text: check.inputs.length ? check.inputs.map((value) => `> ${value}`).join("\n") : "(none)",
+  };
+}
+
+/** Problems that stop the check before we look at output or files. */
+function runProblem(check: Check, run: RunResult, timeoutMs: number): CheckOutcome | null {
+  const base = { id: check.id, title: check.title, passed: false, hint: check.hint };
+  switch (run.status) {
+    case "timeout":
+      return {
+        ...base,
+        message: `Your program didn't finish within ${Math.round(timeoutMs / 1000)} seconds. Check for a loop that never ends.`,
+        details: [inputsDetail(check), { label: "Output before it was stopped", text: show(run.transcript) }],
+      };
+    case "need-input":
+      return {
+        ...base,
+        message:
+          "Your program asked for more input than this check gives. Often this means validation rejected a value it should have accepted, or the program asks for something the task didn't mention.",
+        details: [inputsDetail(check), { label: "Your program's output", text: show(run.transcript) }],
+      };
+    case "error":
+      return {
+        ...base,
+        message: "Your program stopped with an error before it finished. Read the last line of the error first.",
+        details: [inputsDetail(check), { label: "Your program's output", text: show(run.transcript) }],
+      };
+    case "stopped":
+      return { ...base, message: "The check was stopped.", details: [] };
+    default:
+      return null;
+  }
+}
+
+export function evaluateCheck(check: Check, run: RunResult, timeoutMs = 5_000): CheckOutcome {
+  const problem = runProblem(check, run, timeoutMs);
+  if (problem) return problem;
+  const base = { id: check.id, title: check.title, hint: check.hint };
+
+  if (check.kind === "io") {
+    if (matches(run.output, check.expect, check.normalise)) {
+      return { ...base, passed: true, message: "Passed.", details: [] };
+    }
+    return {
+      ...base,
+      passed: false,
+      message: `The output wasn't what we expected. ${check.expectText}`,
+      details: [inputsDetail(check), { label: "Your program printed", text: show(run.transcript) }],
+    };
+  }
+
+  const found = findFile(run.files, check.file);
+  if (!found) {
+    const names = Object.keys(run.files);
+    return {
+      ...base,
+      passed: false,
+      message: `After running, there's no file called ${check.file}.`,
+      details: [inputsDetail(check), { label: "Files after running", text: names.length ? names.join("\n") : "(none)" }],
+    };
+  }
+  const warning = found.caseMismatch
+    ? `Your file is called ${found.name} but the task says ${check.file}. IDLE on Windows won't notice the difference, but use the exact name.`
+    : undefined;
+  if (matches(found.content, check.expect, check.normalise)) {
+    return { ...base, passed: true, message: "Passed.", details: [], warning };
+  }
+  return {
+    ...base,
+    passed: false,
+    message: `${found.name} doesn't contain what we expected. ${check.expectText}`,
+    details: [inputsDetail(check), { label: `${found.name} after running`, text: show(found.content) }],
+    warning,
+  };
+}
