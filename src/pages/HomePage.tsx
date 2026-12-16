@@ -1,9 +1,12 @@
 import content from "virtual:content";
 import { STAGE_LABELS, type Question } from "../content/types";
+import { useProgress } from "../progress/store";
+import { StepStatus } from "./ProgressPage";
 
 const SECTION_NAMES = { A: "Section A: analysis and design", B: "Section B: programming in Python" } as const;
 
 function StepLink({ question }: { question: Question }) {
+  const { progress } = useProgress();
   return (
     <li>
       <a href={`#/q/${question.id}`}>{question.title}</a>
@@ -11,12 +14,14 @@ function StepLink({ question }: { question: Question }) {
         {question.section === "A" ? "Section A" : "Section B"} · {STAGE_LABELS[question.stage]} · {question.marks} mark
         {question.marks === 1 ? "" : "s"}
         {question.embargoed && " · embargoed"}
-      </span>
+      </span>{" "}
+      <StepStatus step={progress.steps[question.id]} />
     </li>
   );
 }
 
 export function HomePage() {
+  const { progress } = useProgress();
   const sections = (["A", "B"] as const).filter((section) => content.topics.some((t) => t.section === section));
   const inTopics = new Set(content.topics.flatMap((t) => t.steps));
   const others = Object.values(content.questions).filter((q) => !inTopics.has(q.id));
@@ -45,7 +50,8 @@ export function HomePage() {
                         <span className="step-meta">
                           {STAGE_LABELS[question.stage]} · {question.marks} mark{question.marks === 1 ? "" : "s"}
                           {question.embargoed && " · embargoed"}
-                        </span>
+                        </span>{" "}
+                        <StepStatus step={progress.steps[id]} />
                       </li>
                     );
                   })}

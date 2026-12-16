@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CheckOutcome } from "../checker/checks";
 import { marksFromChecks } from "../checker/marks";
 import { runOneCheck } from "../checker/runCheck";
@@ -7,6 +7,8 @@ import { appendChunk, Console, type ConsoleChunk, type ConsoleKind } from "../co
 import { RunnerStatus } from "../components/RunnerStatus";
 import { TkWindows } from "../components/TkWindows";
 import { STAGE_LABELS, type Question, type Topic } from "../content/types";
+import { withCheck, withCode } from "../progress/model";
+import { progressStore, useProgress } from "../progress/store";
 import type { GuiEvent, GuiView } from "../runner/gui";
 import { runner } from "../runner/instance";
 import { describeStatus, type RunResult } from "../runner/PythonRunner";
@@ -14,6 +16,9 @@ import { useRunnerState } from "../runner/useRunner";
 
 const RUN_TIMEOUT_MS = 10_000;
 const CHECK_TIMEOUT_MS = 5_000;
+const AUTOSAVE_MS = 600;
+
+const SAVE_LABELS = { loading: "", saving: "Saving…", saved: "Saved in this browser", "memory-only": "Not saved: export before you leave" } as const;
 
 interface Props {
   question: Question;
@@ -24,7 +29,14 @@ interface Props {
 export function QuestionPage({ question, topic }: Props) {
   const { state } = useRunnerState();
   const [docVersion, setDocVersion] = useState(0);
-  const code = useRef<string>(question.starter?.code ?? "");
+  const starterCode = question.starter?.code ?? "";
+  // Open with the learner's saved code, if any (read once: later saves don't reset the editor).
+  const [saved] = useState(() => progressStore.current.progress.steps[question.id]);
+  const code = useRef<string>(saved?.code ?? starterCode);
+  const { saveState } = useProgress();
+  const [showRestored, setShowRestored] = useState(saved?.code !== undefined && saved.code !== starterCode);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const unsaved = useRef(false);
   const [chunks, setChunks] = useState<ConsoleChunk[]>([]);
   const [busy, setBusy] = useState<null | "run" | "check">(null);
   const [inputResolver, setInputResolver] = useState<((line: string | null) => void) | null>(null);
@@ -34,11 +46,35 @@ export function QuestionPage({ question, topic }: Props) {
   const [guiResolver, setGuiResolver] = useState<((event: GuiEvent | null) => void) | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
 
+  // Autosave: shortly after typing stops, and when leaving the page.
+  const saveNow = useCallback(() => {
+    clearTimeout(saveTimer.current);
+    if (!unsaved.current) return;
+    unsaved.current = false;
+    const latest = code.current;
+    void progressStore.update((p) => withCode(p, question.id, latest));
+  }, [question.id]);
+  const codeChanged = (value: string) => {
+    code.current = value;
+    unsaved.current = true;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(saveNow, AUTOSAVE_MS);
+  };
+  useEffect(() => {
+    window.addEventListener("pagehide", saveNow);
+    return () => {
+      window.removeEventListener("pagehide", saveNow);
+      saveNow();
+    };
+  }, [saveNow]);
+
   const write = useCallback((kind: ConsoleKind, text: string) => setChunks((current) => appendChunk(current, kind, text)), []);
 
   const startAgain = () => {
     if (!window.confirm("Start again? Your code will go back to how it started.")) return;
-    code.current = question.starter?.code ?? "";
+    codeChanged(starterCode);
+    saveNow();
+    setShowRestored(false);
     setDocVersion((v) => v + 1);
     setChunks([]);
     setOutcomes(null);
@@ -104,6 +140,14 @@ export function QuestionPage({ question, topic }: Props) {
       setOutcomes([...results]);
     }
     setOutcomes(results);
+    if (results.length === question.tests.length) {
+      const marks = question.markScheme ? marksFromChecks(question.markScheme, results) : null;
+      const summary = { earned: marks?.earned ?? 0, available: marks?.available ?? 0, passed: results.filter((o) => o.passed).length, total: results.length };
+      clearTimeout(saveTimer.current);
+      unsaved.current = false;
+      const checked = code.current;
+      void progressStore.update((p) => withCheck(p, question.id, summary, checked));
+    }
     setBusy(null);
   };
 
@@ -239,11 +283,20 @@ export function QuestionPage({ question, topic }: Props) {
             Start again
           </button>
           <RunnerStatus />
+          <span className={`save-state ${saveState}`} role="status">
+            {SAVE_LABELS[saveState]}
+          </span>
         </div>
+        {showRestored && saved && (
+          <p className="restored" role="status">
+            Your saved code from {new Date(saved.lastAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} is loaded.
+            Use Start again for a fresh copy.
+          </p>
+        )}
         <CodeEditor
           docKey={`${question.id}-${docVersion}`}
           initialValue={code.current}
-          onChange={(value) => (code.current = value)}
+          onChange={codeChanged}
           label="Python code editor"
         />
         {guiView && (

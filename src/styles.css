@@ -347,6 +347,99 @@ button.secondary {
   border-top: 1px solid var(--border);
 }
 
+/* ---- progress */
+.status {
+  display: inline-block;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.status.started {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+  color: #5c4500;
+}
+.status.completed {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+  color: var(--pass);
+}
+.export-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--warn-bg);
+  border-bottom: 2px solid var(--warn);
+}
+.export-reminder p {
+  margin: 0;
+  flex: 1 1 20rem;
+}
+.cypher-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cypher-form input {
+  font: inherit;
+  font-family: var(--mono, monospace);
+  text-transform: uppercase;
+  width: 10rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.ok-text {
+  color: var(--pass);
+}
+.warn-text {
+  color: var(--fail);
+}
+.ok-box,
+.warn-box {
+  padding: 0.5rem 0.8rem;
+  border-radius: 4px;
+}
+.ok-box {
+  background: var(--pass-bg);
+  border-left: 4px solid var(--pass);
+}
+.warn-box {
+  background: var(--fail-bg);
+  border-left: 4px solid var(--fail);
+}
+button.danger {
+  color: var(--fail);
+  border-color: var(--fail);
+}
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.progress-table th,
+.progress-table td {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.save-state {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.save-state.memory-only {
+  color: var(--fail);
+  font-weight: 700;
+}
+.restored {
+  font-size: 0.9rem;
+  margin: 0 0 0.4rem;
+}
+
 /* ---- tkinter windows (a Windows-style look, like IDLE on college machines) */
 .tk-area {
   position: relative;

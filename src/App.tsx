@@ -2,15 +2,19 @@ import { useEffect, useState } from "react";
 import content from "virtual:content";
 import type { Question, Topic } from "./content/types";
 import { DiagnosticsPage } from "./pages/DiagnosticsPage";
+import { ExportReminder } from "./components/ExportReminder";
 import { HomePage } from "./pages/HomePage";
+import { ProgressPage } from "./pages/ProgressPage";
 import { QuestionPage } from "./pages/QuestionPage";
 
 // Hash routes, because GitHub Pages can't rewrite paths for a single-page app:
 //   #/          topics
 //   #/q/<id>    one question
+//   #/progress  my progress: cypher, export and import
 //   #/check     college machine check
 const navLinks = [
   { to: "/", label: "Topics" },
+  { to: "/progress", label: "My progress" },
   { to: "/check", label: "College machine check" },
 ];
 
@@ -33,6 +37,7 @@ function findTopic(id: string): { topic: Topic; previous?: Question; next?: Ques
 
 function Page({ path }: { path: string }) {
   if (path === "/check") return <DiagnosticsPage />;
+  if (path === "/progress") return <ProgressPage />;
   const match = /^\/q\/([a-z0-9-]+)$/.exec(path);
   if (match) {
     const question = content.questions[match[1]];
@@ -63,7 +68,7 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const section = path === "/check" ? "/check" : "/";
+  const section = path === "/check" || path === "/progress" ? path : "/";
   return (
     <>
       <a className="skip-link" href="#main">
@@ -85,6 +90,7 @@ export function App() {
           ))}
         </nav>
       </header>
+      {path !== "/progress" && <ExportReminder />}
       <main id="main" tabIndex={-1}>
         <Page path={path} />
       </main>
