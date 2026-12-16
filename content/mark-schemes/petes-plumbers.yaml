@@ -1,0 +1,61 @@
+# Marking points for petes-plumbers, in our own words.
+points:
+  - text: Saves a fixed-width record with the right widths.
+    marks: 1
+    tests:
+      - saves
+  - text: Appends, keeping the plumbers already saved.
+    marks: 1
+    tests:
+      - keeps
+  - text: "Validates the plumber ID: presence, type and length."
+    marks: 1
+    tests:
+      - id-checks
+  - text: Validates the first name and surname.
+    marks: 1
+    tests:
+      - name-checks
+  - text: Validates the speciality.
+    marks: 1
+    tests:
+      - speciality-checks
+  - text: Validates both rates as numbers, allowing decimals.
+    marks: 1
+    tests:
+      - rate-checks
+  - text: Searches by ID and shows the matching plumber's details.
+    marks: 1
+    tests:
+      - search
+  - text: Says when no plumber matches.
+    marks: 1
+    tests:
+      - search-missing
+  - text: Counts the plumbers with a speciality.
+    marks: 1
+    tests:
+      - count
+  - text: The count ignores capitals, and gives 0 when none match.
+    marks: 1
+    tests:
+      - count-case
+  - text: A menu that repeats until 4, and rejects invalid choices.
+    marks: 1
+    tests:
+      - menu
+  - text: Opens the file with with open each time.
+    marks: 1
+    tests:
+      - with-open
+  - text: Organised into functions, with main() running the menu.
+    marks: 1
+    tests:
+      - functions
+  - text: Clear prompts and messages, and sensible names and comments (teacher or AI feedback).
+    marks: 1
+    tests: []
+common-errors:
+  - Uses isdigit() for the rates, so 55.50 is rejected.
+  - Opens the file with "w", wiping the other plumbers.
+  - Compares the speciality without lower(), so GAS BOILERS isn't counted.

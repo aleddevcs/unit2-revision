@@ -1,0 +1,14 @@
+# Marking points for rec-save-write, in our own words.
+points:
+  - text: Builds the record with each field padded to its width.
+    marks: 1
+    tests:
+      - record-widths
+  - text: Appends the record, with a new line, to pets.txt using with open.
+    marks: 1
+    tests:
+      - appends
+      - with-open
+common-errors:
+  - Forgets the "\n", so all the pets end up on one line.
+  - Mixes up the widths.

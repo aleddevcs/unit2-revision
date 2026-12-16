@@ -1,0 +1,19 @@
+# A skill pathway: the steps learners work through, in order.
+id: records
+title: Records and files
+section: B
+order: 3
+description: "Join validated details into a fixed-width record with ljust, save it to a text file, then read the file back to search and count."
+steps:
+  - rec-ljust
+  - rec-record
+  - rec-write
+  - rec-append
+  - rec-save-write
+  - rec-read
+  - rec-slice
+  - rec-search
+  - rec-count
+  - rec-no-file
+  - rec-retrieve-write
+  - rec-members

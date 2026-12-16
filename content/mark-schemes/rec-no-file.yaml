@@ -1,0 +1,8 @@
+# Marking points for rec-no-file, in our own words.
+points:
+  - text: Catches FileNotFoundError and shows a message.
+    marks: 1
+    tests:
+      - handles-missing
+common-errors:
+  - Catches the wrong error, so the program still crashes.

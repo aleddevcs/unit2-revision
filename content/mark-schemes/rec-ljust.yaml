@@ -1,0 +1,9 @@
+# Marking points for rec-ljust, in our own words.
+points:
+  - text: Pads the town to 15 characters with ljust(15).
+    marks: 1
+    tests:
+      - pads-15
+common-errors:
+  - Uses the wrong width.
+  - Writes ljust without a number in the brackets.

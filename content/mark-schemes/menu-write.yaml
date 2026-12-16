@@ -1,0 +1,17 @@
+# Marking points for menu-write, in our own words.
+points:
+  - text: Options 1, 2 and 3 call the right functions.
+    marks: 1
+    tests:
+      - all-options
+  - text: The menu is shown again after each choice, until 4 is chosen.
+    marks: 1
+    tests:
+      - shows-menu
+  - text: Other choices show "Invalid option."
+    marks: 1
+    tests:
+      - invalid
+common-errors:
+  - Asks for the option before the loop, so the same choice repeats for ever.
+  - Prints the menu once, before the loop.

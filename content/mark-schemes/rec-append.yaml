@@ -1,0 +1,9 @@
+# Marking points for rec-append, in our own words.
+points:
+  - text: Opens the file to append, so the old customers are kept and the new one is added at the end.
+    marks: 1
+    tests:
+      - keeps-old
+      - adds-new
+common-errors:
+  - Uses "w", which wipes every customer already saved.

@@ -1,0 +1,9 @@
+# Marking points for rec-slice, in our own words.
+points:
+  - text: Slices the first name from the right positions and strips the spaces.
+    marks: 1
+    tests:
+      - first-names
+common-errors:
+  - Uses the width as the end, line[20:25], so long names are cut short.
+  - Forgets strip(), so the names have spaces after them.

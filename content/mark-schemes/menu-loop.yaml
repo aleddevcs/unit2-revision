@@ -1,0 +1,10 @@
+# Marking points for menu-loop, in our own words.
+points:
+  - text: The loop shows the menu again until 3 is chosen.
+    marks: 1
+    tests:
+      - repeats
+      - stops
+common-errors:
+  - Uses == "3", so the menu never shows.
+  - Uses while True with no way out, so the program never ends.

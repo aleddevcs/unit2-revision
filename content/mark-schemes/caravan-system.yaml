@@ -1,0 +1,37 @@
+# Marking points for caravan-system, in our own words.
+points:
+  - text: Saves a fixed-width record with the right widths.
+    marks: 1
+    tests:
+      - saves
+  - text: Validates the customer ID.
+    marks: 1
+    tests:
+      - id-checks
+  - text: Validates the name.
+    marks: 1
+    tests:
+      - name-checks
+  - text: Validates the postcode.
+    marks: 1
+    tests:
+      - postcode-checks
+  - text: Validates the number of nights.
+    marks: 1
+    tests:
+      - nights-checks
+  - text: Recalls a customer's details from the file.
+    marks: 1
+    tests:
+      - recalls
+  - text: Handles no file and no match.
+    marks: 1
+    tests:
+      - no-match
+  - text: A menu that repeats until Exit, and rejects invalid choices.
+    marks: 1
+    tests:
+      - menu
+common-errors:
+  - Checks the range of the nights before the type, so typing a word crashes it.
+  - Gets the slice positions wrong when recalling.

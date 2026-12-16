@@ -1,0 +1,10 @@
+# Marking points for rec-search, in our own words.
+points:
+  - text: Sets found = True on a match, so the not-found message only shows when there's no match.
+    marks: 1
+    tests:
+      - finds
+      - not-found
+common-errors:
+  - Puts the not-found message inside the loop, so it shows for every other customer.
+  - Never sets found = True, so the not-found message always shows.

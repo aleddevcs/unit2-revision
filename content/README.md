@@ -31,7 +31,7 @@ video: https://www.youtube.com/watch?v=...
 
 The home page links to the learn page as "Learn: read this first", and every step in the topic links back to it.
 
-There's a worked example to copy: the **Reading and writing files** topic (`topics/file-handling.yaml` and `topics/file-handling/`).
+There's a worked example to copy: the **Comma-separated files** topic (`topics/file-handling.yaml` and `topics/file-handling/`).
 
 ## A question file
 

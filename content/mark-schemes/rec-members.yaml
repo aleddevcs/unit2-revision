@@ -1,0 +1,30 @@
+# Marking points for rec-members, in our own words.
+points:
+  - text: "Validates the member ID: presence, type and length."
+    marks: 1
+    tests:
+      - id-checks
+  - text: "Validates the name: presence and length."
+    marks: 1
+    tests:
+      - name-checks
+  - text: Builds a fixed-width record and appends it to the file.
+    marks: 1
+    tests:
+      - saves
+      - keeps
+  - text: Searches the file and shows the matching member's name.
+    marks: 1
+    tests:
+      - finds
+  - text: Says when no member matches.
+    marks: 1
+    tests:
+      - not-found
+  - text: Split into add_member() and find_member() functions.
+    marks: 1
+    tests:
+      - functions
+common-errors:
+  - Opens the file with "w", wiping the other members.
+  - Slices the name with the wrong positions.

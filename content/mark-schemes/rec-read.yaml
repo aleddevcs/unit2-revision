@@ -1,0 +1,8 @@
+# Marking points for rec-read, in our own words.
+points:
+  - text: Loops through every line of the file.
+    marks: 1
+    tests:
+      - shows-all
+common-errors:
+  - Reads only one line with readline(), so only the first customer is shown.

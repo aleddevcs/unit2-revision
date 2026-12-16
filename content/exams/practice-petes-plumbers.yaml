@@ -1,0 +1,9 @@
+# A practice paper in our own words (not from a past paper): a whole system written in IDLE.
+id: practice-petes-plumbers
+title: "Practice: Pete's Plumbers"
+section: B
+minutes: 45
+description: "A whole system written in IDLE against the clock, like the exam: validate six details, save fixed-width records, search for one plumber and count matching ones, all from a menu. Do the Menus and whole systems topic first."
+parts:
+  - question: petes-plumbers
+    file: PetesPlumbers.py

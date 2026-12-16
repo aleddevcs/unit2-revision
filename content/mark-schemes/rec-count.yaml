@@ -1,0 +1,10 @@
+# Marking points for rec-count, in our own words.
+points:
+  - text: Adds one to the count for each matching line.
+    marks: 1
+    tests:
+      - counts
+      - any-case
+common-errors:
+  - Sets count = 1 instead of adding one, so the count is never more than 1.
+  - Prints the count inside the loop.

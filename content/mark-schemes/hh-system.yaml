@@ -1,0 +1,30 @@
+# Marking points for hh-system, in our own words.
+points:
+  - text: Builds the fixed-width record and saves it to the file.
+    marks: 1
+    tests:
+      - saves
+  - text: Appends, so earlier customers are kept.
+    marks: 1
+    tests:
+      - appends
+  - text: Retrieves a customer by ID, slicing out each detail.
+    marks: 1
+    tests:
+      - retrieves
+  - text: Says when no customer matches, after checking every line.
+    marks: 1
+    tests:
+      - not-found
+  - text: Handles the file not existing yet with try / except.
+    marks: 1
+    tests:
+      - no-file
+  - text: The menu repeats until 3, and rejects invalid choices.
+    marks: 1
+    tests:
+      - menu
+common-errors:
+  - Opens the file with "w", so only the last customer is kept.
+  - Forgets try / except, so retrieving before adding crashes.
+  - Slices with the wrong positions.

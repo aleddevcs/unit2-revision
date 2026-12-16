@@ -1,0 +1,3 @@
+with open("customers.txt", "r") as file:
+    ...
+        print(line.strip())

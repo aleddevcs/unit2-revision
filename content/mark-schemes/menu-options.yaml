@@ -1,0 +1,9 @@
+# Marking points for menu-options, in our own words.
+points:
+  - text: Option 2 calls retrieve_customer(); other choices are invalid.
+    marks: 1
+    tests:
+      - option-2
+      - invalid
+common-errors:
+  - Compares with the number 2 instead of the text "2", so option 2 is never matched.

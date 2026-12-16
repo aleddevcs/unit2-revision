@@ -1,0 +1,18 @@
+# Marking points for rec-retrieve-write, in our own words.
+points:
+  - text: Slices and shows all five details of the matching customer.
+    marks: 1
+    tests:
+      - shows-details
+      - with-open
+  - text: Compares the ID field with the search, so only the matching customer is shown.
+    marks: 1
+    tests:
+      - only-match
+  - text: Uses a found flag to say when there's no match, after the loop.
+    marks: 1
+    tests:
+      - not-found
+common-errors:
+  - Puts the not-found message inside the loop.
+  - Slices with the wrong positions, so fields run into each other.

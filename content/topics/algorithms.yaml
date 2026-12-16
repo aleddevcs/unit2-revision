@@ -2,7 +2,7 @@
 id: algorithms
 title: From algorithm to code
 section: B
-order: 8
+order: 10
 description: Section B can ask you to turn an algorithm (like the ones you design in Section A) into a working Python program.
 steps:
   - noise-classify

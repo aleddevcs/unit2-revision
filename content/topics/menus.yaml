@@ -1,0 +1,13 @@
+# A skill pathway: the steps learners work through, in order.
+id: menus
+title: Menus and whole systems
+section: B
+order: 4
+description: "Run a program from a menu in main(), then put validation, records and files together into a whole system: Happy Hols with help, then a caravan park on your own."
+steps:
+  - menu-loop
+  - menu-options
+  - menu-call
+  - menu-write
+  - hh-system
+  - caravan-system

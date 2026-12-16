@@ -1,0 +1,9 @@
+# Marking points for rec-record, in our own words.
+points:
+  - text: Adds the first name at 25 characters wide, so every record is 45 characters.
+    marks: 1
+    tests:
+      - builds-record
+      - length-45
+common-errors:
+  - Forgets ljust on one field, so the record length changes with the name.

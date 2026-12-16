@@ -1,0 +1,9 @@
+# Marking points for menu-call, in our own words.
+points:
+  - text: Calls main() at the bottom, so the menu shows.
+    marks: 1
+    tests:
+      - starts
+common-errors:
+  - Writes main without brackets.
+  - Indents the call, so it ends up inside retrieve_customer().

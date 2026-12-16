@@ -1,0 +1,9 @@
+# Marking points for rec-write, in our own words.
+points:
+  - text: Writes the record to the file.
+    marks: 1
+    tests:
+      - saves-record
+common-errors:
+  - Prints the record instead of writing it, so nothing is saved.
+  - Writes file.write without indenting it inside the with.

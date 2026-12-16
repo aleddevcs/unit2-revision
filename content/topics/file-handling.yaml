@@ -1,10 +1,10 @@
 # A skill pathway: the steps learners work through, in order.
 # Each step is the id of a question file in content/topics/ or content/papers/.
 id: file-handling
-title: Reading and writing files
+title: Comma-separated files
 section: B
-order: 3
-description: Save records to a text file, then read the file back to count or search them.
+order: 5
+description: "Some past papers store each record with commas between the fields, like Dee,87. Save records that way, and read them back with split(\",\")."
 steps:
   - save-record-reorder
   - cafe-stock-count
