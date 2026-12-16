@@ -28,10 +28,27 @@ export interface StepProgress {
   aiFeedbackAt?: string;
 }
 
+/** One exam paper: the latest attempt, and the best score so far. */
+export interface ExamProgress {
+  /** When the latest attempt started (the timer runs from here). */
+  startedAt: string;
+  /** The answers uploaded in the latest attempt: question id -> code. */
+  answers: Record<string, string>;
+  /** Set when the latest attempt was marked. */
+  finishedAt?: string;
+  earned?: number;
+  available?: number;
+  bestScore?: number;
+  /** Attempts that were finished and marked. */
+  attempts: number;
+}
+
 export interface Progress {
   /** College cypher or initials, upper case. Empty until the learner types one. */
   cypher: string;
   steps: Record<string, StepProgress>;
+  /** Exam papers, by exam id. Missing in files exported before exams existed. */
+  exams?: Record<string, ExamProgress>;
   /** Last change to anything above. */
   updatedAt: string | null;
   /** When this browser last exported (not part of the exported progress). */
@@ -106,13 +123,54 @@ export function withFeedback(progress: Progress, id: string, text: string, now =
   return next;
 }
 
+/** The learner started (or restarted) an exam: the timer starts and earlier uploads are cleared. */
+export function withExamStart(progress: Progress, examId: string, now = new Date().toISOString()): Progress {
+  const next = structuredClone(progress);
+  const before = next.exams?.[examId];
+  next.exams = { ...next.exams, [examId]: { startedAt: now, answers: {}, attempts: before?.attempts ?? 0, bestScore: before?.bestScore } };
+  if (next.exams[examId].bestScore === undefined) delete next.exams[examId].bestScore;
+  next.updatedAt = now;
+  return next;
+}
+
+/** The learner uploaded an answer for one part of an exam. */
+export function withExamAnswer(progress: Progress, examId: string, questionId: string, code: string, now = new Date().toISOString()): Progress {
+  const next = structuredClone(progress);
+  const exam = next.exams?.[examId];
+  if (!exam || exam.finishedAt) return progress;
+  exam.answers[questionId] = code.slice(0, MAX_CODE_CHARS);
+  next.updatedAt = now;
+  return next;
+}
+
+/** An exam was marked: record the total, and each part's result as a step. */
+export function withExamFinish(
+  progress: Progress,
+  examId: string,
+  parts: { questionId: string; result: CheckSummary }[],
+  now = new Date().toISOString(),
+): Progress {
+  let next = structuredClone(progress);
+  const exam = next.exams?.[examId];
+  if (!exam) return progress;
+  for (const part of parts) next = withCheck(next, part.questionId, part.result, exam.answers[part.questionId] ?? "", now);
+  const finished = next.exams![examId];
+  finished.finishedAt = now;
+  finished.earned = parts.reduce((sum, p) => sum + p.result.earned, 0);
+  finished.available = parts.reduce((sum, p) => sum + p.result.available, 0);
+  finished.bestScore = Math.max(finished.bestScore ?? 0, finished.earned);
+  finished.attempts += 1;
+  next.updatedAt = now;
+  return next;
+}
+
 export function withCypher(progress: Progress, cypher: string, now = new Date().toISOString()): Progress {
   return { ...progress, cypher, updatedAt: now };
 }
 
 /** There's work this browser hasn't exported yet. */
 export function hasUnexportedWork(progress: Progress): boolean {
-  if (!progress.updatedAt || Object.keys(progress.steps).length === 0) return false;
+  if (!progress.updatedAt || (Object.keys(progress.steps).length === 0 && Object.keys(progress.exams ?? {}).length === 0)) return false;
   return !progress.lastExportAt || progress.updatedAt > progress.lastExportAt;
 }
 
@@ -146,8 +204,24 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
       delete steps[id].aiFeedbackAt;
     }
   }
+  const exams: Record<string, ExamProgress> = structuredClone(mine.exams ?? {});
+  for (const [id, other] of Object.entries(theirs.exams ?? {})) {
+    const here = exams[id];
+    if (!here) {
+      exams[id] = structuredClone(other);
+      continue;
+    }
+    const best = Math.max(here.bestScore ?? -1, other.bestScore ?? -1);
+    exams[id] = {
+      ...structuredClone(other.startedAt > here.startedAt ? other : here),
+      attempts: Math.max(here.attempts, other.attempts),
+    };
+    if (best >= 0) exams[id].bestScore = best;
+  }
   const updated = [mine.updatedAt, theirs.updatedAt].filter((t): t is string => !!t).sort().pop() ?? null;
-  return { cypher: mine.cypher || theirs.cypher, steps, updatedAt: updated, lastExportAt: mine.lastExportAt };
+  const merged: Progress = { cypher: mine.cypher || theirs.cypher, steps, updatedAt: updated, lastExportAt: mine.lastExportAt };
+  if (Object.keys(exams).length > 0) merged.exams = exams;
+  return merged;
 }
 
 // ---- Export file ----
@@ -224,6 +298,29 @@ function readStep(id: string, raw: unknown): StepProgress | string {
   return step;
 }
 
+function readExam(id: string, raw: unknown): ExamProgress | string {
+  const where = `the exam "${id}"`;
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return `${where} isn't in the right format.`;
+  const e = raw as Record<string, unknown>;
+  if (typeof e.startedAt !== "string" || !ISO_TIME.test(e.startedAt)) return `${where} has a wrong start time.`;
+  if (e.finishedAt !== undefined && (typeof e.finishedAt !== "string" || !ISO_TIME.test(e.finishedAt))) return `${where} has a wrong finish time.`;
+  if (!Number.isInteger(e.attempts) || (e.attempts as number) < 0) return `${where} has a wrong number of attempts.`;
+  if (e.answers === null || typeof e.answers !== "object" || Array.isArray(e.answers)) return `${where} has its answers missing.`;
+  const answers: Record<string, string> = {};
+  for (const [question, code] of Object.entries(e.answers as Record<string, unknown>)) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(question) || typeof code !== "string" || code.length > MAX_CODE_CHARS) return `${where} has a damaged answer.`;
+    answers[question] = code;
+  }
+  const exam: ExamProgress = { startedAt: e.startedAt, answers, attempts: e.attempts as number };
+  if (typeof e.finishedAt === "string") exam.finishedAt = e.finishedAt;
+  for (const key of ["earned", "available", "bestScore"] as const) {
+    if (e[key] === undefined) continue;
+    if (!Number.isInteger(e[key]) || (e[key] as number) < 0) return `${where} has a wrong ${key}.`;
+    exam[key] = e[key] as number;
+  }
+  return exam;
+}
+
 /** Read an exported file. Errors are in plain words for learners. */
 export async function readExport(text: string): Promise<ImportResult> {
   let data: unknown;
@@ -266,5 +363,18 @@ export async function readExport(text: string): Promise<ImportResult> {
     steps[id] = step;
   }
   const updatedAt = typeof raw.updatedAt === "string" && ISO_TIME.test(raw.updatedAt) ? raw.updatedAt : null;
-  return { ok: true, progress: { cypher, steps, updatedAt, lastExportAt: null }, exportedAt: file.exportedAt };
+  const progress: Progress = { cypher, steps, updatedAt, lastExportAt: null };
+  if (raw.exams !== undefined) {
+    if (raw.exams === null || typeof raw.exams !== "object" || Array.isArray(raw.exams)) {
+      return { ok: false, error: "This progress file is damaged: the exams aren't in the right format." };
+    }
+    progress.exams = {};
+    for (const [id, value] of Object.entries(raw.exams as Record<string, unknown>)) {
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) return { ok: false, error: `This progress file is damaged: "${id}" isn't an exam id.` };
+      const exam = readExam(id, value);
+      if (typeof exam === "string") return { ok: false, error: `This progress file is damaged: ${exam}` };
+      progress.exams[id] = exam;
+    }
+  }
+  return { ok: true, progress, exportedAt: file.exportedAt };
 }

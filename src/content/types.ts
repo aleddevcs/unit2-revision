@@ -56,8 +56,29 @@ export interface Topic {
   steps: string[];
 }
 
+export interface ExamPart {
+  /** The question id. */
+  question: string;
+  /** The file name learners save their answer as and upload, e.g. q1.py. */
+  file: string;
+}
+
+export interface Exam {
+  id: string;
+  title: string;
+  section: "A" | "B";
+  minutes: number;
+  description: string;
+  source: { text: string; url: string } | null;
+  embargoed: boolean;
+  /** Total of the parts' marks. */
+  marks: number;
+  parts: ExamPart[];
+}
+
 export interface ContentBundle {
   topics: Topic[];
+  exams: Exam[];
   questions: Record<string, Question>;
   /** AI-feedback prompt templates from content/prompts/, by file name. "feedback" is the default. */
   prompts: Record<string, string>;
@@ -86,6 +107,7 @@ export interface LoadedTopic extends Topic {
 export interface LoadedContent {
   questions: LoadedQuestion[];
   topics: LoadedTopic[];
+  exams: (Exam & { private: boolean; path: string })[];
   prompts: Record<string, string>;
   /** Mistakes in the content files, in plain words, each starting with the file name. */
   errors: string[];

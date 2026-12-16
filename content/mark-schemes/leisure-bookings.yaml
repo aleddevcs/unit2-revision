@@ -1,0 +1,19 @@
+# Marking points for leisure-bookings, in our own words.
+points:
+  - text: Appends the booking to the file, with the fields separated by a comma and a new line at the end.
+    marks: 1
+    tests: [saves-booking]
+  - text: Uses with open(...) in append mode, so the file is closed and old records are kept.
+    marks: 1
+    tests: [save-uses-with, shows-count]
+  - text: Compares the class field with class_name and adds one only when they match.
+    marks: 2
+    tests: [counts-class]
+  - text: Displays the count by calling count_bookings().
+    marks: 1
+    tests: [shows-count]
+common-errors:
+  - Opens the file in "w" mode, which wipes the earlier bookings.
+  - Forgets the new line, so the next booking joins the same line.
+  - Adds one for every line, not just the matching class.
+  - Compares the whole line with the class name instead of the class field.

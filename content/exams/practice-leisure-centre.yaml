@@ -1,0 +1,11 @@
+# An exam paper: its questions have "stage: exam" and live in papers/.
+# Learners do it in IDLE against the clock, then upload each answer to be marked.
+id: practice-leisure-centre
+title: "Practice paper: the leisure centre"
+section: B
+minutes: 20
+description: A short practice paper in the style of recent Section B questions. Complete a program that saves and counts records, then write a validation routine of your own.
+parts:
+  - question: leisure-bookings
+  - question: leisure-member-id
+    file: member_id.py

@@ -49,12 +49,13 @@ describe("what the site gets", () => {
 
   it("reads public and private content", () => {
     expect(content.errors).toEqual([]);
-    expect(content.questions.map((q) => q.id).sort()).toEqual(["hidden-mock-question", "visible-step"]);
+    expect(content.questions.map((q) => q.id).sort()).toEqual(["hidden-exam-part", "hidden-mock-question", "visible-step"]);
   });
 
-  it("leaves embargoed questions out, including from topic steps", () => {
+  it("leaves embargoed questions out, including from topic steps and exams", () => {
     const bundle = buildBundle(content);
     expect(Object.keys(bundle.questions)).toEqual(["visible-step"]);
+    expect(bundle.exams).toEqual([]);
     expect(bundle.topics[0].steps).toEqual(["visible-step"]);
     expect(bundle.preview).toBe(false);
     expect(JSON.stringify(bundle)).not.toContain("octopus");
@@ -69,7 +70,8 @@ describe("what the site gets", () => {
 
   it("only shows embargoed questions in a local preview, and says so", () => {
     const bundle = buildBundle(content, { includeEmbargoed: true });
-    expect(Object.keys(bundle.questions).sort()).toEqual(["hidden-mock-question", "visible-step"]);
+    expect(Object.keys(bundle.questions).sort()).toEqual(["hidden-exam-part", "hidden-mock-question", "visible-step"]);
+    expect(bundle.exams).toMatchObject([{ id: "mock-2026", marks: 2, minutes: 4, parts: [{ question: "hidden-exam-part", file: "q1.py" }] }]);
     expect(bundle.preview).toBe(true);
   });
 
@@ -85,6 +87,7 @@ describe("what the site gets", () => {
     const fingerprints = leakFingerprints(content).map((f) => f.text);
     expect(fingerprints.some((f) => f.includes("purple octopus timetable"))).toBe(true);
     expect(fingerprints.some((f) => f.includes("zebra parade"))).toBe(true);
+    expect(fingerprints.some((f) => f.includes("walrus mock exam"))).toBe(true);
     // The starter's own lines are public, so they aren't treated as leaks.
     expect(fingerprints.some((f) => f.startsWith("name input"))).toBe(false);
   });
@@ -113,5 +116,9 @@ describe("mistakes in content files", () => {
     has("the points add up to 1 marks, but the question is worth 2");
     has('the step "no-such-question" doesn\'t match any question id');
     has("add a model answer at solutions/<id>/model.py");
+    has('broken-exam.yaml, part 1: "nowhere" doesn\'t match any question id');
+    has('broken-exam.yaml, part 3: "fine-step" needs "stage: exam" to be in an exam');
+    has("broken-exam.yaml, part 2: file should be the name learners save their answer as, ending .py");
+    has("no-time.yaml: minutes must be a whole number");
   });
 });

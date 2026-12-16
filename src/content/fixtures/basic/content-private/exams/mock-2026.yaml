@@ -1,0 +1,8 @@
+id: mock-2026
+title: The walrus mock exam for the tests
+section: B
+minutes: 4
+embargoed: true
+parts:
+  - question: hidden-exam-part
+    file: q1.py

@@ -10,6 +10,6 @@ if (content.errors.length) {
 }
 const embargoed = content.questions.filter((q) => q.embargoed).length;
 console.log(
-  `Content OK: ${content.questions.length} question(s) in ${content.topics.length} topic(s)` +
+  `Content OK: ${content.questions.length} question(s) in ${content.topics.length} topic(s) and ${content.exams.length} exam(s)` +
     (embargoed ? `, ${embargoed} embargoed (kept out of the site).` : "."),
 );

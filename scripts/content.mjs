@@ -27,6 +27,8 @@ const TEST_KEYS = [
   "rule", "in", "count", "if-elif", "names", "min", "new-only", "every-function",
 ];
 const TOPIC_KEYS = ["id", "title", "section", "description", "steps"];
+const EXAM_KEYS = ["id", "title", "section", "minutes", "description", "source", "embargoed", "parts"];
+const PART_KEYS = ["question", "file"];
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** The content folders, public first. content-private/ only exists on the teacher's PC. */
@@ -66,6 +68,7 @@ export function loadContent(root = process.cwd(), { withSolutions = false } = {}
   const errors = [];
   const questions = [];
   const topics = [];
+  const exams = [];
   const prompts = {};
   const dirs = contentDirs(root);
   const publicDir = dirs.find((d) => !d.private)?.dir ?? resolve(root, "content");
@@ -93,6 +96,12 @@ export function loadContent(root = process.cwd(), { withSolutions = false } = {}
         if (topic) topics.push(topic);
       }
     }
+    for (const path of walk(join(dir, "exams"))) {
+      const ext = extname(path).toLowerCase();
+      if (ext !== ".yaml" && ext !== ".yml") continue;
+      const exam = readExam(path, { isPrivate, errors, show });
+      if (exam) exams.push(exam);
+    }
   }
 
   // Ids must be unique, and topic steps must point at real questions.
@@ -112,8 +121,9 @@ export function loadContent(root = process.cwd(), { withSolutions = false } = {}
       if (!byId.has(step)) errors.push(`${topic.path}: the step "${step}" doesn't match any question id.`);
     }
   }
+  checkExams(exams, byId, topics, questions, errors);
   if (!prompts[DEFAULT_PROMPT]) errors.push(`content/prompts/${DEFAULT_PROMPT}.md: this AI-feedback prompt template is missing.`);
-  return { questions, topics, prompts, errors };
+  return { questions, topics, exams, prompts, errors };
 }
 
 /** AI-feedback prompt templates. {{name}} placeholders are filled in on the page. */
@@ -191,6 +201,113 @@ function readTopic(path, { isPrivate, errors, show }) {
   };
 }
 
+function readSource(value, where, errors) {
+  if (!isObject(value) || typeof value.text !== "string" || typeof value.url !== "string") {
+    errors.push(`${where}: source needs a text and a url.`);
+  } else if (!/^Based on /.test(value.text)) {
+    errors.push(`${where}: source text should start "Based on", for example "Based on WJEC Eduqas AS Unit 2, Summer 2023, Q4".`);
+  } else if (!/^https:\/\//.test(value.url)) {
+    errors.push(`${where}: source url should be the official paper's https:// link.`);
+  } else {
+    return { text: value.text, url: value.url };
+  }
+  return null;
+}
+
+/** An exam paper: questions with stage "exam", done in IDLE against the clock, then uploaded and marked. */
+function readExam(path, { isPrivate, errors, show }) {
+  const where = show(path);
+  const data = parse(readText(path), where, errors);
+  if (!isObject(data)) {
+    if (data !== undefined) errors.push(`${where}: an exam file needs settings like id, title, minutes and parts.`);
+    return null;
+  }
+  const before = errors.length;
+  unknownKeys(data, EXAM_KEYS, where, errors);
+  if (typeof data.id !== "string" || !ID_PATTERN.test(data.id)) {
+    errors.push(`${where}: id must be lower-case words joined by hyphens, like "summer-2025".`);
+  } else if (basename(path, extname(path)) !== data.id) {
+    errors.push(`${where}: the file name should match the id, so call it ${data.id}${extname(path)}.`);
+  }
+  if (typeof data.title !== "string" || !data.title.trim()) errors.push(`${where}: give the exam a title.`);
+  if (!SECTIONS.includes(data.section)) errors.push(`${where}: section must be A or B.`);
+  if (!Number.isInteger(data.minutes) || data.minutes < 1) errors.push(`${where}: minutes must be a whole number, like 30.`);
+  if (data.embargoed !== undefined && typeof data.embargoed !== "boolean") errors.push(`${where}: embargoed must be true or false.`);
+  const embargoed = data.embargoed === true;
+  if (isPrivate && !embargoed) errors.push(`${where}: everything in content-private/ must have "embargoed: true".`);
+  if (!isPrivate && embargoed) errors.push(`${where}: embargoed exams must live in content-private/, not content/.`);
+  const source = data.source === undefined ? null : readSource(data.source, where, errors);
+  // Mistakes in the exam's own settings drop it; mistakes in a part are reported, and the other parts still checked.
+  const settingsOk = errors.length === before;
+
+  const parts = [];
+  if (!Array.isArray(data.parts) || data.parts.length === 0) {
+    errors.push(`${where}: parts must be a list of questions, each like "- question: summer-2025-q1".`);
+  } else {
+    data.parts.forEach((part, index) => {
+      const at = `${where}, part ${index + 1}`;
+      if (!isObject(part)) {
+        errors.push(`${at}: write each part as "- question: <question id>", with "file: <name>.py" on the next line if needed.`);
+        return;
+      }
+      unknownKeys(part, PART_KEYS, at, errors);
+      if (typeof part.question !== "string") errors.push(`${at}: give the question id, like "question: summer-2025-q1".`);
+      if (part.file !== undefined && (typeof part.file !== "string" || !/^[\w.-]+\.py$/.test(part.file))) {
+        errors.push(`${at}: file should be the name learners save their answer as, ending .py, with no folders.`);
+      }
+      if (typeof part.question === "string") parts.push({ question: part.question, file: typeof part.file === "string" && /\.py$/.test(part.file) ? part.file : null, badFile: part.file !== undefined && !/^[\w.-]+\.py$/.test(String(part.file)) });
+    });
+  }
+  if (!settingsOk) return null;
+  return {
+    id: data.id,
+    title: data.title,
+    section: data.section,
+    minutes: data.minutes,
+    description: typeof data.description === "string" ? data.description : "",
+    source,
+    embargoed,
+    parts,
+    marks: 0,
+    private: isPrivate,
+    path: where,
+  };
+}
+
+/** Exams must point at exam-stage questions, and every exam-stage question must be in an exam (not a topic). */
+function checkExams(exams, byId, topics, questions, errors) {
+  const inExam = new Set();
+  for (const exam of exams) {
+    const files = new Set();
+    for (const [index, part] of exam.parts.entries()) {
+      const at = `${exam.path}, part ${index + 1}`;
+      const question = byId.get(part.question);
+      if (!question) {
+        errors.push(`${at}: "${part.question}" doesn't match any question id.`);
+        continue;
+      }
+      inExam.add(question.id);
+      if (question.stage !== "exam") errors.push(`${at}: "${question.id}" needs "stage: exam" to be in an exam.`);
+      if (question.embargoed && !exam.embargoed) errors.push(`${at}: "${question.id}" is embargoed, so this exam must be embargoed too.`);
+      if (question.type !== "code") errors.push(`${at}: exam parts must be code questions.`);
+      if (part.badFile) continue; // already reported
+      part.file ??= question.starter?.name ?? null;
+      if (!part.file) errors.push(`${at}: "${question.id}" has no starter, so give the file name learners save their answer as, like "file: q2.py".`);
+      else if (files.has(part.file.toLowerCase())) errors.push(`${at}: another part is also saved as ${part.file}. Give each part its own file name.`);
+      else files.add(part.file.toLowerCase());
+      exam.marks += question.marks;
+    }
+  }
+  for (const question of questions.filter((q) => q.stage === "exam" && !inExam.has(q.id))) {
+    errors.push(`${question.path}: this question has "stage: exam" but isn't a part of any exam in exams/.`);
+  }
+  for (const topic of topics) {
+    for (const step of topic.steps.filter((s) => byId.get(s)?.stage === "exam")) {
+      errors.push(`${topic.path}: "${step}" is an exam question, so it's opened from its exam, not a topic.`);
+    }
+  }
+}
+
 function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
   const where = show(path);
   const split = splitFrontMatter(readText(path));
@@ -239,16 +356,8 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
   // Attribution: needed for anything based on a past paper.
   let source = null;
   if (data.source !== undefined) {
-    if (!isObject(data.source) || typeof data.source.text !== "string" || typeof data.source.url !== "string") {
-      errors.push(`${where}: source needs a text and a url.`);
-    } else if (!/^Based on /.test(data.source.text)) {
-      errors.push(`${where}: source text should start "Based on", for example "Based on WJEC Eduqas AS Unit 2, Summer 2023, Q4".`);
-    } else if (!/^https:\/\//.test(data.source.url)) {
-      errors.push(`${where}: source url should be the official paper's https:// link.`);
-    } else {
-      source = { text: data.source.text, url: data.source.url };
-    }
-  } else if (paper !== null || data.stage === "past-paper" || data.stage === "exam") {
+    source = readSource(data.source, where, errors);
+  } else if (paper !== null || data.stage === "past-paper") {
     errors.push(`${where}: questions based on a past paper need a source with the attribution text and a link to the official paper.`);
   }
 
@@ -745,7 +854,20 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
     .filter((t) => includeEmbargoed || !t.private)
     .map((t) => ({ id: t.id, title: t.title, section: t.section, description: t.description, steps: t.steps.filter((s) => ids.has(s)) }))
     .filter((t) => t.steps.length > 0);
-  return { topics, questions, prompts: content.prompts, preview: includeEmbargoed && content.questions.some((q) => q.embargoed) };
+  const exams = (content.exams ?? [])
+    .filter((e) => includeEmbargoed || !e.embargoed)
+    .map((e) => ({
+      id: e.id,
+      title: e.title,
+      section: e.section,
+      minutes: e.minutes,
+      description: e.description,
+      source: e.source,
+      embargoed: e.embargoed,
+      marks: e.marks,
+      parts: e.parts.map((p) => ({ question: p.question, file: p.file })),
+    }));
+  return { topics, questions, exams, prompts: content.prompts, preview: includeEmbargoed && content.questions.some((q) => q.embargoed) };
 }
 
 /** Letters and digits only, so text matches however the build quotes or escapes it. */
@@ -770,6 +892,9 @@ export function leakFingerprints(content) {
     for (const text of [q.prompt, q.starter?.code ?? "", ...Object.values(q.files), ...(q.reorder ? [...q.reorder.lines, ...q.reorder.distractors] : [])]) {
       for (const line of text.split("\n")) publicText.add(fingerprintText(line));
     }
+  }
+  for (const exam of (content.exams ?? []).filter((e) => e.embargoed)) {
+    add(`${exam.title}\n${exam.description}`, `embargoed exam ${exam.id}`);
   }
   for (const q of content.questions) {
     if (q.embargoed) {

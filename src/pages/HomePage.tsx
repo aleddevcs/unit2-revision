@@ -24,7 +24,7 @@ export function HomePage() {
   const { progress } = useProgress();
   const sections = (["A", "B"] as const).filter((section) => content.topics.some((t) => t.section === section));
   const inTopics = new Set(content.topics.flatMap((t) => t.steps));
-  const others = Object.values(content.questions).filter((q) => !inTopics.has(q.id));
+  const others = Object.values(content.questions).filter((q) => !inTopics.has(q.id) && q.stage !== "exam");
   const years = [...new Set(others.filter((q) => q.paper).map((q) => q.paper!))].sort().reverse();
   const loose = others.filter((q) => !q.paper);
   return (
@@ -60,6 +60,29 @@ export function HomePage() {
             ))}
         </section>
       ))}
+      {content.exams.length > 0 && (
+        <section aria-labelledby="exam-practice">
+          <h3 id="exam-practice">Exam practice</h3>
+          <p>Do a paper in IDLE against the clock, like the real exam, then upload your answers to be marked.</p>
+          <ul className="step-list">
+            {content.exams.map((exam) => {
+              const attempt = progress.exams?.[exam.id];
+              return (
+                <li key={exam.id}>
+                  <a href={`#/exam/${exam.id}`}>{exam.title}</a>
+                  <span className="step-meta">
+                    {exam.marks} marks · {exam.minutes} minutes
+                    {exam.embargoed && " · embargoed"}
+                  </span>{" "}
+                  <span className={`status ${attempt?.finishedAt ? "completed" : attempt ? "started" : "not-started"}`}>
+                    {attempt?.finishedAt ? `✓ Marked · best ${attempt.bestScore}/${attempt.available}` : attempt ? "In progress" : "Not started"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {years.length > 0 && (
         <section aria-labelledby="past-papers">
           <h3 id="past-papers">Past papers</h3>

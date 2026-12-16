@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import content from "virtual:content";
 import type { Question, Topic } from "./content/types";
 import { DiagnosticsPage } from "./pages/DiagnosticsPage";
+import { ExamPage } from "./pages/ExamPage";
 import { ExportReminder } from "./components/ExportReminder";
 import { HomePage } from "./pages/HomePage";
 import { ProgressPage } from "./pages/ProgressPage";
@@ -10,6 +11,7 @@ import { QuestionPage } from "./pages/QuestionPage";
 // Hash routes, because GitHub Pages can't rewrite paths for a single-page app:
 //   #/          topics
 //   #/q/<id>    one question
+//   #/exam/<id> an exam paper, done in IDLE against the clock
 //   #/progress  my progress: cypher, export and import
 //   #/check     college machine check
 const navLinks = [
@@ -38,6 +40,21 @@ function findTopic(id: string): { topic: Topic; previous?: Question; next?: Ques
 function Page({ path }: { path: string }) {
   if (path === "/check") return <DiagnosticsPage />;
   if (path === "/progress") return <ProgressPage />;
+  const examMatch = /^\/exam\/([a-z0-9-]+)$/.exec(path);
+  if (examMatch) {
+    const exam = content.exams.find((e) => e.id === examMatch[1]);
+    if (!exam) {
+      return (
+        <div className="page">
+          <h2>Exam not found</h2>
+          <p>
+            There's no exam called "{examMatch[1]}". <a href="#/">Back to the topics</a>.
+          </p>
+        </div>
+      );
+    }
+    return <ExamPage key={exam.id} exam={exam} />;
+  }
   const match = /^\/q\/([a-z0-9-]+)$/.exec(path);
   if (match) {
     const question = content.questions[match[1]];
@@ -47,6 +64,17 @@ function Page({ path }: { path: string }) {
           <h2>Step not found</h2>
           <p>
             There's no step called "{match[1]}". <a href="#/">Back to the topics</a>.
+          </p>
+        </div>
+      );
+    }
+    const exam = content.exams.find((e) => e.parts.some((p) => p.question === question.id));
+    if (question.stage === "exam" && exam) {
+      return (
+        <div className="page">
+          <h2>{question.title}</h2>
+          <p>
+            This question is part of an exam, so it's done in IDLE against the clock. <a href={`#/exam/${exam.id}`}>Go to {exam.title}</a>.
           </p>
         </div>
       );

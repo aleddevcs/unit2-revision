@@ -12,6 +12,7 @@ Everything learners see comes from the files in this folder. You can add or chan
 | `mark-schemes/` | Marking points for each question, written in our own words. One file per question, named after its id. |
 | `solutions/` | A model answer and at least one wrong answer per code question. Only the automatic checks use these. They are never put on the site. |
 | `prompts/` | The AI-feedback prompt template (`feedback.md`). |
+| `exams/` | Exam papers: one `.yaml` file each, listing its questions. Learners do them in IDLE against the clock. |
 
 There's a worked example to copy: the **Reading and writing files** topic (`topics/file-handling.yaml` and `topics/file-handling/`).
 
@@ -213,6 +214,29 @@ Put a working answer in `solutions/<id>/model.py`, and at least one realistic wr
 ```
 
 The automatic checks make sure the model answer passes every test and each wrong answer is caught. That way you know the tests are right before learners see the question. Make sure wrong answers still finish: an endless loop would hold up the checks.
+
+## Exam papers
+
+An exam paper is done like the real exam: learners press Start, download the starter and data files, write their answers in IDLE against the clock, then upload each `.py` file. When they press **Finish and mark**, the checks mark every part, and they get AI feedback for the marks no check can award. The timer and uploads are saved, so they can close the page and come back.
+
+1. Write each question as usual, with `stage: exam`, in `papers/` (e.g. `papers/2025/`). Exam questions must be code questions, and they're only opened from their exam, never from a topic.
+2. Make `exams/<id>.yaml`:
+
+```yaml
+id: practice-leisure-centre
+title: "Practice paper: the leisure centre"
+section: B
+minutes: 20
+description: A short practice paper in the style of recent Section B questions.
+parts:
+  - question: leisure-bookings        # uses its starter's name, classes.py
+  - question: leisure-member-id
+    file: member_id.py                # no starter, so say what to save the answer as
+```
+
+`minutes` is the time allowed. The real paper is 120 minutes for 60 marks, so 2 minutes a mark is about right. A paper based on a past paper also needs a `source`, like a question. The example is `exams/practice-leisure-centre.yaml`.
+
+An embargoed exam (like the January mock) goes in `content-private/exams/` with `embargoed: true`, and so do its questions.
 
 ## Embargoed questions (e.g. the 2026 mock paper)
 

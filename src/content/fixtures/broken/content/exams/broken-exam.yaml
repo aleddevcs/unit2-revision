@@ -1,0 +1,10 @@
+id: broken-exam
+title: An exam with mistakes
+section: B
+minutes: 30
+parts:
+  - question: nowhere
+    file: q1.py
+  - question: fine-step
+    file: q2.txt
+  - question: fine-step

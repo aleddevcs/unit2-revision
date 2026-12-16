@@ -1,0 +1,22 @@
+# Marking points for leisure-member-id, in our own words.
+points:
+  - text: Accepts a valid ID and returns it from the function.
+    marks: 1
+    tests: [accepts-valid]
+  - text: Length check, rejecting IDs that aren't 4 characters.
+    marks: 1
+    tests: [rejects-wrong-length]
+  - text: Format check, rejecting IDs that don't start with M or don't end in 3 digits.
+    marks: 1
+    tests: [rejects-bad-format]
+  - text: A validation loop that keeps asking until the ID is valid, using an if/elif chain.
+    marks: 1
+    tests: [validation-shape]
+  - text: A clear, suitable message for each kind of mistake (HCI fit for purpose).
+    marks: 1
+    tests: []
+common-errors:
+  - Checks the length but not the format, or the other way round.
+  - Uses member_id[1:4].isdigit() before checking the length, so a short ID can slip through.
+  - Shows one message for every mistake, so the user can't tell what to fix.
+  - Returns the ID from inside the loop before it's been checked.

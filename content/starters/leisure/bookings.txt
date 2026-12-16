@@ -1,0 +1,4 @@
+M101,Spin
+M102,Yoga
+M103,Spin
+M104,Swim

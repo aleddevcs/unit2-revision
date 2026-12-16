@@ -30,7 +30,7 @@ A front-end-only revision site for WJEC/Eduqas AS Computer Science Unit 2 (Secti
 - tkinter doesn't run in Pyodide. GUI code is checked through a headless stub, or marked "run this one in IDLE". Keep logic in functions the engine can call.
 
 ## Content
-- Content lives in `/content` (`topics/`, `papers/`, `starters/`, `mark-schemes/`, `solutions/`, `prompts/`) as Markdown/YAML. The teacher must be able to add questions without touching code. `content/README.md` is the teacher's guide to the format: keep it up to date when the format changes.
+- Content lives in `/content` (`topics/`, `papers/`, `starters/`, `mark-schemes/`, `solutions/`, `prompts/`, `exams/`) as Markdown/YAML. The teacher must be able to add questions without touching code. `content/README.md` is the teacher's guide to the format: keep it up to date when the format changes.
 - Embargoed questions live in `content-private/` (gitignored, same layout, on the teacher's PC only), because the repo is public. Everything there must have `embargoed: true`, and nothing in `content/` may. CI fails if `content-private/` or an embargoed question is committed. `npm run preview-embargoed` (dev server only) shows them under a warning banner.
 - `scripts/content.mjs` reads and validates content (plain-English errors with file names) and builds the site bundle (`virtual:content`, in `vite.config.ts`). The bundle never includes solutions or embargoed questions. `check-dist` also fingerprints solution lines and embargoed text against `dist/`.
 - Question fields: `id`, `paper`, `section`, `marks`, `type`, `skill`, `stage`, `prompt`, `starter`, `tests`, `markScheme`, `hints[]`, `video`, `source`, `embargoed`.
@@ -59,7 +59,7 @@ The GitHub repo is the master copy. Work happens in two places:
 
 ## Commands and layout
 - `npm run dev` / `npm test` / `npm run build` (includes `scripts/check-dist.mjs`) / `npm run preview` / `npm run check-content` / `npm run preview-embargoed`.
-- Pages: `#/` topics and past papers (`src/pages/HomePage.tsx`), `#/q/<id>` a question (`QuestionPage.tsx`), `#/progress` cypher, export and import (`ProgressPage.tsx`), `#/check` diagnostics.
+- Pages: `#/` topics and past papers (`src/pages/HomePage.tsx`), `#/q/<id>` a question (`QuestionPage.tsx`), `#/exam/<id>` an exam paper done in IDLE against the clock, then uploaded and marked (`ExamPage.tsx`; attempts are `progress.exams`), `#/progress` cypher, export and import (`ProgressPage.tsx`), `#/check` diagnostics.
 - Progress: `src/progress/`. `model.ts` has the data and the export format (plain functions, tested). `store.ts` has IndexedDB: each change reads, changes and writes in one transaction, BroadcastChannel keeps tabs in step, and it falls back to memory only. `files.ts` has export and import. Changing the export format means bumping `SCHEMA_VERSION` while still reading older files.
 - Checks: `src/checker/runCheck.ts` runs any test type, for the site and for CI alike (`src/test/pyodideNode.ts` gives it Pyodide under Node). Function calls and static analysis happen in `harness.py` (`_harness_call`, `_harness_analyse`).
 - On the PC, don't edit files with `Get-Content`/`Set-Content` in Windows PowerShell 5.1. It reads UTF-8 as ANSI, which scrambles characters like ✓, and it adds a byte-order mark, which Python can't read in `harness.py`. Use the file-editing tools or `node`.
