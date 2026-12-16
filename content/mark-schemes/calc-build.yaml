@@ -1,37 +1,47 @@
 # Marking points for calc-build, in our own words.
 points:
-  - text: Only single digits 0 to 9 are accepted.
+  - text: Shows the stored result when the program starts.
     marks: 1
-    tests: [digit-check]
-  - text: Only the operators +, - and * are accepted.
+    tests:
+      - shows-last-first
+  - text: The first number must be a single digit, asked again until it is.
     marks: 1
-    tests: [operator-check]
-  - text: Invalid input is rejected with a message, and the user asked again, in a loop.
+    tests:
+      - first-digit
+  - text: The second number must be a single digit, asked again until it is.
     marks: 1
-    tests: [loops-course-style]
-  - text: The calculation is correct for each operator.
+    tests:
+      - second-digit
+  - text: Adds and subtracts correctly.
     marks: 1
-    tests: [calculates]
-  - text: The answer is displayed.
+    tests:
+      - add-subtract
+  - text: Multiplies and divides correctly.
     marks: 1
-    tests: [shows-answer]
-  - text: The result is stored in the file, replacing the previous one.
+    tests:
+      - multiply-divide
+  - text: Dividing by 0 shows a message instead of crashing.
     marks: 1
-    tests: [saves-last-result]
-  - text: Feedback tells the user the result has been stored.
+    tests:
+      - divide-zero
+  - text: Saves only the latest result, replacing the old one.
     marks: 1
-    tests: [save-feedback]
-  - text: The stored result is read back from the file as a number.
+    tests:
+      - saves
+  - text: Confirms the result was saved.
     marks: 1
-    tests: [recalls]
-  - text: The recalled result is shown to the user.
+    tests:
+      - confirms
+  - text: Recall reads the stored result back from the file.
     marks: 1
-    tests: [shows-last-first]
-  - text: The interface is fit for purpose (text or window), with clear prompts and messages.
+    tests:
+      - recalls
+  - text: A menu that repeats until Exit, and rejects other choices.
     marks: 1
-    tests: []
+    tests:
+      - menu
 common-errors:
-  - Checks the operator with "in", so a blank operator is accepted.
-  - Accepts 10 or 12 because it only checks isdigit(), not the length.
-  - Appends to lastResult.txt instead of replacing, so the file grows.
-  - Recalls the result as text, so it can't be used in a calculation.
+  - Saves with "a", so the file fills up with every result instead of holding the last one.
+  - "Accepts 12 as a number because isdigit() is True for it: a range check (0 to 9) is needed too."
+  - Divides without checking for 0, so the program crashes.
+  - Forgets to show the stored result when the program starts.

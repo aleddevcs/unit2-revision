@@ -1,57 +1,85 @@
-# should fail: shows-last-first
-RESULT_FILE = "lastResult.txt"
-
-
-def get_digit(prompt):
+# should fail: shows-last-first, recalls
+def get_number(prompt):
     valid = False
     while valid == False:
-        text = input(prompt)
-        if len(text) != 1:
-            print("Type one digit, from 0 to 9.")
-        elif not text.isdigit():
-            print("That isn't a digit. Type a number from 0 to 9.")
+        number = input(prompt)
+        if not number.isdigit():
+            print("Enter a whole number.")
+        elif int(number) < 0 or int(number) > 9:
+            print("Number must be between 0 and 9.")
         else:
             valid = True
-    return int(text)
-
-
-def get_operator():
-    valid = False
-    while valid == False:
-        operator = input("Operator (+, - or *): ")
-        if operator == "":
-            print("Type an operator: +, - or *.")
-        elif operator != "+" and operator != "-" and operator != "*":
-            print("Only +, - and * are allowed.")
-        else:
-            valid = True
-    return operator
-
-
-def calculate(first, operator, second):
-    if operator == "+":
-        result = first + second
-    elif operator == "-":
-        result = first - second
-    else:
-        result = first * second
-    return result
+    return int(number)
 
 
 def save_result(result):
-    with open(RESULT_FILE, "w") as result_file:
-        result_file.write(str(result) + "\n")
-    print("Result saved.")
+    with open("lastResult.txt", "w") as file:
+        file.write(str(result))
+    print("Result stored successfully.")
 
 
 def recall_result():
-    with open(RESULT_FILE, "r") as result_file:
-        return int(result_file.readline().strip())
+    try:
+        with open("lastResult.txt", "r") as file:
+            print("Last result:", file.read())
+    except FileNotFoundError:
+        print("No saved result found.")
 
 
-first = get_digit("First number (0 to 9): ")
-operator = get_operator()
-second = get_digit("Second number (0 to 9): ")
-answer = calculate(first, operator, second)
-print("Answer:", answer)
-save_result(answer)
+def main():
+    option = ""
+    result = 0
+
+    while option != "7":
+        print("\nYouthCalc")
+        print("1. Add")
+        print("2. Subtract")
+        print("3. Multiply")
+        print("4. Divide")
+        print("5. Save Result")
+        print("6. Recall Last Result")
+        print("7. Exit")
+
+        option = input("Choose option: ")
+
+        if option == "1":
+            num1 = get_number("Enter first number (0-9): ")
+            num2 = get_number("Enter second number (0-9): ")
+            result = num1 + num2
+            print("Result:", result)
+
+        elif option == "2":
+            num1 = get_number("Enter first number (0-9): ")
+            num2 = get_number("Enter second number (0-9): ")
+            result = num1 - num2
+            print("Result:", result)
+
+        elif option == "3":
+            num1 = get_number("Enter first number (0-9): ")
+            num2 = get_number("Enter second number (0-9): ")
+            result = num1 * num2
+            print("Result:", result)
+
+        elif option == "4":
+            num1 = get_number("Enter first number (0-9): ")
+            num2 = get_number("Enter second number (0-9): ")
+            if num2 == 0:
+                print("Cannot divide by zero.")
+            else:
+                result = num1 / num2
+                print("Result:", result)
+
+        elif option == "5":
+            save_result(result)
+
+        elif option == "6":
+            recall_result()
+
+        elif option == "7":
+            print("Calculator closed.")
+
+        else:
+            print("Invalid option.")
+
+
+main()

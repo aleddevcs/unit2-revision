@@ -1,6 +1,6 @@
 ---
 id: calc-build
-title: "Build a calculator that remembers"
+title: Build a calculator that remembers
 section: B
 type: code
 skill: calculators
@@ -9,107 +9,164 @@ marks: 10
 files:
   - calc/lastResult.txt
 hints:
-  - "Write and test one function at a time: get_digit, get_operator, calculate, save_result, recall_result. Then write the main program that uses them."
-  - "A single digit is exactly 1 character and all digits: check `len(text) != 1` and `not text.isdigit()`."
-  - "Watch out: `\"\" in \"+-*\"` is True in Python, because an empty string is inside every string. Check for a blank operator first, or compare with each operator in turn."
-  - "To keep only the last result, save with `\"w\"`, which replaces what's in the file."
-  - "Read the file back with `int(file.readline().strip())`, or `int(file.read().strip())`."
+  - "Plan the functions first, like KimsCalc: get_number(prompt) with a validation loop, save_result(result), recall_result(), then main() with the menu."
+  - One digit means all digits (isdigit) and from 0 to 9 (a range check). That also rejects 12 and 10.
+  - Before dividing, check whether the second number is 0. If it is, show a message instead.
+  - To keep only the last result, save with "w", which replaces what's in the file.
 tests:
-  - id: digit-check
-    type: function
-    title: get_digit() only accepts a single digit, 0 to 9
-    function: get_digit
-    cases:
-      - args: ["First number: "]
-        inputs: ["7"]
-        returns: 7
-      - args: ["First number: "]
-        inputs: ["12", a, "", "0"]
-        returns: 0
-        explain: 12 is two digits, a isn't a digit, and a blank isn't either, so all three should be rejected. 0 is a valid digit.
-    expected: get_digit(prompt) should keep asking until the user types one digit from 0 to 9, then return it as a number.
-  - id: operator-check
-    type: function
-    title: get_operator() only accepts +, - or *
-    function: get_operator
-    cases:
-      - inputs: ["*"]
-        returns: "*"
-      - inputs: ["", "/", "plus", "-"]
-        returns: "-"
-        explain: A blank, / and "plus" aren't allowed operators. Only +, - and * are.
-    expected: get_operator() should keep asking until the user types +, - or *, then return it.
-  - id: loops-course-style
-    type: static
-    title: The inputs are checked in validation loops
-    rule: validation-loop
-    count: 2
-    expected: get_digit() and get_operator() should each use a loop with valid = False.
-  - id: calculates
-    type: function
-    title: calculate() works for +, - and *
-    function: calculate
-    cases:
-      - args: [2, "+", 8]
-        returns: 10
-      - args: [3, "-", 5]
-        returns: -2
-      - args: [6, "*", 7]
-        returns: 42
-    expected: calculate(first, operator, second) should return the answer.
-  - id: shows-answer
-    type: io
-    title: Shows the answer
-    inputs: ["6", "*", "7"]
-    contains: "Answer: 42"
-    normalise: [collapse-spaces]
-    expected: 'For 6 * 7 the program should show "Answer: 42".'
-  - id: saves-last-result
-    type: file
-    title: Saves only the latest result to lastResult.txt
-    inputs: ["6", "*", "7"]
-    file: lastResult.txt
-    exact: "42"
-    normalise: [trim]
-    expected: After working out 6 * 7, lastResult.txt should hold just 42, replacing the 15 that was there.
-  - id: save-feedback
-    type: io
-    title: Tells the user the result was saved
-    inputs: ["6", "*", "7"]
-    contains: saved
-    normalise: [ignore-case]
-    expected: After saving, the program should tell the user, with a message that says "saved".
-  - id: recalls
-    type: function
-    title: recall_result() reads the stored result as a number
-    function: recall_result
-    cases:
-      - returns: 15
-        explain: lastResult.txt holds 15, so recall_result() should return the number 15.
-    expected: recall_result() should read lastResult.txt and return the number in it.
   - id: shows-last-first
     type: io
     title: Shows the last result when it starts
-    inputs: ["6", "*", "7"]
-    contains: "Last result: 15"
-    normalise: [collapse-spaces]
-    expected: 'Before asking for anything, the program should show the stored result: "Last result: 15".'
+    inputs:
+      - "7"
+    regex: "15"
+    normalise:
+      - ignore-case
+    expected: "lastResult.txt holds 15, so the program should show it straight away, like Last result: 15."
+  - id: first-digit
+    type: io
+    title: The first number must be one digit
+    inputs:
+      - "1"
+      - "12"
+      - a
+      - ""
+      - "3"
+      - "4"
+      - "7"
+    regex: result[^\n\d-]*7(?![\d.])
+    normalise:
+      - ignore-case
+    expected: 12 (two digits), a and a blank should all be rejected before 3 is accepted, then 3 + 4 shows 7.
+  - id: second-digit
+    type: io
+    title: The second number must be one digit
+    inputs:
+      - "1"
+      - "3"
+      - x
+      - "10"
+      - "4"
+      - "7"
+    regex: result[^\n\d-]*7(?![\d.])
+    normalise:
+      - ignore-case
+    expected: x and 10 should be rejected before 4 is accepted, then 3 + 4 shows 7.
+  - id: add-subtract
+    type: io
+    title: Adds and subtracts
+    inputs:
+      - "1"
+      - "2"
+      - "8"
+      - "2"
+      - "3"
+      - "5"
+      - "7"
+    regex: result[^\n\d-]*10(?![\d.])[\s\S]*result[^\n\d-]*\-2(?![\d.])
+    normalise:
+      - ignore-case
+    expected: 2 + 8 should show 10, and 3 - 5 should show -2.
+  - id: multiply-divide
+    type: io
+    title: Multiplies and divides
+    inputs:
+      - "3"
+      - "6"
+      - "7"
+      - "4"
+      - "7"
+      - "2"
+      - "7"
+    regex: result[^\n\d-]*42(?![\d.])[\s\S]*result[^\n\d-]*3\.5(?![\d.])
+    normalise:
+      - ignore-case
+    expected: 6 x 7 should show 42, and 7 / 2 should show 3.5.
+  - id: divide-zero
+    type: io
+    title: Dividing by 0 gives a message, not a crash
+    inputs:
+      - "4"
+      - "5"
+      - "0"
+      - "7"
+    regex: (?<![\s\S])(?![\s\S]*(traceback|zerodivision))[\s\S]*(zero|by 0|error|cannot|can't|not allowed)
+    normalise:
+      - ignore-case
+    expected: 5 / 0 can't be worked out, so the program should say so instead of crashing.
+  - id: saves
+    type: file
+    title: Saves only the latest result to lastResult.txt
+    inputs:
+      - "3"
+      - "6"
+      - "7"
+      - "5"
+      - "7"
+    file: lastResult.txt
+    exact: "42"
+    normalise:
+      - trim
+    expected: After 6 x 7 and Save, lastResult.txt should hold just 42, replacing the 15 that was there.
+  - id: confirms
+    type: io
+    title: Tells the user the result was saved
+    inputs:
+      - "3"
+      - "6"
+      - "7"
+      - "5"
+      - "7"
+    regex: saved|stored
+    normalise:
+      - ignore-case
+    expected: After saving, the program should say the result has been saved.
+  - id: recalls
+    type: io
+    title: Recall shows the result that was just saved
+    inputs:
+      - "1"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+      - "7"
+    regex: 15[\s\S]*result[^\n\d-]*7(?![\d.])[\s\S]*result[^\n\d-]*7(?![\d.])
+    normalise:
+      - ignore-case
+    expected: "After 3 + 4 and Save, Recall should show 7 (the new result), like Last result: 7."
+  - id: menu
+    type: io
+    title: The menu repeats, and rejects other choices
+    inputs:
+      - "9"
+      - "1"
+      - "2"
+      - "2"
+      - "7"
+    regex: (invalid|not (a )?valid|choose 1|try again)[\s\S]*result[^\n\d-]*4(?![\d.])
+    normalise:
+      - ignore-case
+    expected: Choosing 9 should say it isn't an option, then the menu should come back so 2 + 2 can show 4.
 ---
-A youth club wants a simple calculator for its younger members. Write it from scratch. It should:
+A youth club wants a simple calculator for its younger members. Write it from scratch, run from a menu that repeats until 7 is chosen:
 
-1. when it starts, **recall** the last result from `lastResult.txt` and show it, like `Last result: 15`,
-2. ask for a **single digit** (0 to 9), then an **operator** (`+`, `-` or `*`), then another single digit, rejecting anything else with a helpful message,
-3. work out and show the **answer**, like `Answer: 42`,
-4. **save** the answer to `lastResult.txt`, replacing the old one, and tell the user it's been saved.
+```text
+YouthCalc
+1. Add
+2. Subtract
+3. Multiply
+4. Divide
+5. Save Result
+6. Recall Last Result
+7. Exit
+```
 
-Use these functions so the checks can test each part:
+- **When it starts**, before the menu, it shows the last result stored in `lastResult.txt`, like `Last result: 15`.
+- **Options 1 to 4** ask for the first number, then the second. Each must be a **single digit** (0 to 9): anything else is rejected with a message and asked again. Then show the answer, like `Result: 42`.
+- **Dividing by 0** can't be done, so show a message instead of crashing.
+- **Save Result** stores the last answer in `lastResult.txt`, replacing the old one, and says it's been saved.
+- **Recall Last Result** reads `lastResult.txt` and shows it, like `Last result: 42`.
+- Any other choice shows **Invalid option.**
 
-| Function | What it does |
-| --- | --- |
-| `get_digit(prompt)` | asks with `prompt` until a single digit is typed, and returns it as a number |
-| `get_operator()` | asks until +, - or * is typed, and returns it |
-| `calculate(first, operator, second)` | returns the answer |
-| `save_result(result)` | saves the result to `lastResult.txt` and tells the user |
-| `recall_result()` | returns the number stored in `lastResult.txt` |
-
-A calculator like this, built from nothing and worth a lot of marks, has come up in a past paper. That one used a window, with a button for each digit and a Clear button. A text version like this one is marked the same way, as long as it's clear to use. If you want a challenge after this, build the window version in IDLE.
+It's like KimsCalc, with two new parts: Divide (and dividing by 0), and showing the stored result as soon as it starts. If you want a challenge after this, build it as a window in IDLE, with a button for each option.

@@ -10,49 +10,29 @@ files:
   - noise/lastReading.txt
 hints:
   - "Translate one line of the algorithm at a time. `set` becomes `=`, `output` becomes `print()`, and `while ... end while` becomes a `while` loop with the lines inside indented."
-  - "classify() is the if / else if / else part: `if reading < 55`, then `elif reading <= 85`, then `else`."
-  - "get_reading() is the validation loop from step 2: check for -1 first, then isdigit(), then the range."
+  - "The band is the if / else if / else part: `if reading < 55`, then `elif reading <= 85`, then `else`, as in step 1."
+  - "Checking a reading is the validation loop from step 2: check for -1 first, then isdigit(), then the range."
   - "Only save the last reading if at least one reading was typed. If the first thing typed is -1, the file should keep its old value."
 tests:
   - id: classifies
-    type: function
-    title: classify() puts readings in the right band
-    function: classify
-    cases:
-      - args: [40]
-        returns: Quiet
-      - args: [54]
-        returns: Quiet
-      - args: [55]
-        returns: Moderate
-        explain: 55 is the start of the Moderate band.
-      - args: [85]
-        returns: Moderate
-        explain: 85 is still Moderate.
-      - args: [86]
-        returns: Loud
-    expected: Below 55 is Quiet, 55 to 85 is Moderate, above 85 is Loud.
+    type: io
+    title: Puts readings in the right band, including the boundaries
+    inputs: ["40", "54", "55", "85", "86", "-1"]
+    regex: "Quiet: ?2\\b[\\s\\S]*Moderate: ?2\\b[\\s\\S]*Loud: ?1\\b"
+    normalise: [collapse-spaces]
+    expected: "40 and 54 are Quiet, 55 and 85 are Moderate (55 starts the band and 85 is still in it), and 86 is Loud, so the counts should be Quiet: 2, Moderate: 2, Loud: 1."
   - id: reading-check
-    type: function
-    title: get_reading() accepts 0 to 140, or -1 to stop
-    function: get_reading
-    cases:
-      - inputs: ["70"]
-        returns: 70
-      - inputs: ["-1"]
-        returns: -1
-        explain: -1 is the stop value, so it must be accepted.
-      - inputs: [loud, "150", "-5", "30"]
-        returns: 30
-        explain: loud isn't a number, 150 is above 140, and -5 isn't allowed (only -1 is), so all three should be rejected.
-    expected: Readings must be a whole number from 0 to 140, or -1 to stop.
+    type: io
+    title: Accepts 0 to 140, or -1 to stop
+    inputs: [loud, "150", "-5", "30", "-1"]
+    regex: "Quiet: ?1\\b[\\s\\S]*Moderate: ?0\\b[\\s\\S]*Loud: ?0\\b"
+    normalise: [collapse-spaces]
+    expected: "loud isn't a number, 150 is above 140 and -5 isn't allowed (only -1 is), so all three should be rejected. Then 30 is counted as Quiet, and -1 stops the program: Quiet: 1, Moderate: 0, Loud: 0."
   - id: reading-loop
     type: static
-    title: get_reading() uses a validation loop
+    title: The readings are checked in a validation loop
     rule: validation-loop
-    in: get_reading
-    if-elif: true
-    expected: Write get_reading() with valid = False, while valid == False, and an if/elif chain.
+    expected: Use valid = False, then while valid == False:, so a reading is asked again until it's valid.
   - id: counts-bands
     type: io
     title: Counts each band until -1 is typed
@@ -146,4 +126,4 @@ At the end it shows how many readings were in each band, and saves the **last re
 | `save_last(reading)` | writes the reading to `lastReading.txt`, replacing what was there | line 24 |
 | the main program | calls them in the order the algorithm gives | lines 01 to 25 (step 3, plus `last`) |
 
-Use those function names, so the checks can test each part. Show the counts on separate lines, like `Quiet: 1`. The checks start with 62 stored in `lastReading.txt`.
+Splitting it into functions like these is a good plan, but you can name and organise them however you like: the checks run the whole program. Show the counts on separate lines, like `Quiet: 1`. The checks start with 62 stored in `lastReading.txt`.

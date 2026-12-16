@@ -1,62 +1,70 @@
-REVIEWS_FILE = "reviews.txt"
-
-
-def get_title():
+def add_review():
     valid = False
     while valid == False:
-        title = input("Book title (1 to 30 characters): ")
-        if len(title) == 0:
-            print("Type the book's title.")
+        title = input("Title (1-30 characters): ")
+        if title == "":
+            print("Title cannot be empty.")
         elif len(title) > 30:
-            print("The title can't be more than 30 characters.")
+            print("Title must be no more than 30 characters.")
         else:
             valid = True
-    return title
 
-
-def get_author():
     valid = False
     while valid == False:
-        author = input("Author (1 to 25 characters): ")
-        if len(author) == 0:
-            print("Type the author's name.")
+        author = input("Author (1-25 characters): ")
+        if author == "":
+            print("Author cannot be empty.")
         elif len(author) > 25:
-            print("The author can't be more than 25 characters.")
+            print("Author must be no more than 25 characters.")
         else:
             valid = True
-    return author
 
-
-def get_rating():
     valid = False
     while valid == False:
-        rating = input("Rating (1 to 5): ")
+        rating = input("Rating (1-5): ")
         if not rating.isdigit():
-            print("Type a whole number for the rating.")
+            print("Rating must be a whole number.")
         elif int(rating) < 1 or int(rating) > 5:
-            print("The rating must be from 1 to 5.")
+            print("Rating must be between 1 and 5.")
         else:
             valid = True
-    return int(rating)
 
+    record = title.ljust(30) + author.ljust(25) + rating.ljust(1) + "\n"
 
-def save_review(title, author, rating):
-    with open(REVIEWS_FILE, "a") as reviews:
-        reviews.write(title + "," + author + "," + str(rating) + "\n")
-    print("Your review of", title, "has been saved.")
+    with open("reviews.txt", "a") as file:
+        file.write(record)
+
+    print("Review saved successfully.")
 
 
 def show_reviews():
-    print()
-    print("All reviews")
-    with open(REVIEWS_FILE, "r") as reviews:
-        for line in reviews:
-            fields = line.strip().split(",")
-            print(fields[0], "by", fields[1], "-", fields[2], "out of 5")
+    try:
+        with open("reviews.txt", "r") as file:
+            for line in file:
+                print(line[0:30].strip(), "by", line[30:55].strip(), "-", line[55:56].strip(), "out of 5")
+    except FileNotFoundError:
+        print("No reviews file exists yet.")
 
 
-title = get_title()
-author = get_author()
-rating = get_rating()
-save_review(title, author, rating)
-show_reviews()
+def main():
+    option = ""
+
+    while option != "3":
+        print("\nBook Club Reviews")
+        print("1. Add Review")
+        print("2. Show Reviews")
+        print("3. Exit")
+
+        option = input("Choose option: ")
+
+        if option == "1":
+            add_review()
+        elif option == "2":
+            show_reviews()
+        elif option == "3":
+            print("System closed.")
+        else:
+            print("Invalid option.")
+
+
+main()

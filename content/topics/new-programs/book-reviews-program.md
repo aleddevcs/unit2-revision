@@ -9,87 +9,127 @@ marks: 8
 files:
   - books/reviews.txt
 hints:
-  - "Plan before you code: list the functions (get_title, get_author, get_rating, save_review, show_reviews), then write and test them one at a time."
-  - Each get_ function is a validation loop like the ones in the Validating input topic.
-  - "For the rating, check it's a digit before you use int(), then check the range."
-  - "show_reviews() opens the file with \"r\", and prints each line in a readable way."
+  - "Plan before you code: which functions do you need? For example add_review(), show_reviews() and main(), like Happy Hols."
+  - Each detail gets its own valid = False loop, like the ones in the Validating input topic.
+  - For the rating, check it's all digits before you use int(), then check the range.
+  - 'show_reviews() opens the file with "r", then slices each line: the title is line[0:30], the author line[30:55] and the rating line[55:56].'
 tests:
   - id: title-length
-    type: function
-    title: get_title() accepts 1 to 30 characters
-    function: get_title
-    cases:
-      - inputs: [Holes]
-        returns: Holes
-      - inputs: ["", Holes]
-        returns: Holes
-        explain: A blank title should be rejected.
-      - inputs: [The Curious Incident of the Dog in the Night-Time, Holes]
-        returns: Holes
-        explain: That title is over 30 characters.
-    expected: Titles must be from 1 to 30 characters.
+    type: file
+    title: The title must be 1 to 30 characters
+    inputs:
+      - "1"
+      - ""
+      - The Curious Incident of the Dog in the Night-Time
+      - Holes
+      - Louis Sachar
+      - "5"
+      - "3"
+    file: reviews.txt
+    regex: ^Holes[,\s]*Louis Sachar[,\s]*5\s*$
+    expected: A blank title and "The Curious Incident of the Dog in the Night-Time" (over 30 characters) should both be rejected and asked again.
   - id: author-length
-    type: function
-    title: get_author() accepts 1 to 25 characters
-    function: get_author
-    cases:
-      - inputs: [Louis Sachar]
-        returns: Louis Sachar
-      - inputs: ["", Louis Sachar]
-        returns: Louis Sachar
-        explain: A blank author should be rejected.
-      - inputs: [Someone With A Very Long Name Indeed, Louis Sachar]
-        returns: Louis Sachar
-        explain: That's over 25 characters.
-    expected: Authors must be from 1 to 25 characters.
+    type: file
+    title: The author must be 1 to 25 characters
+    inputs:
+      - "1"
+      - Holes
+      - ""
+      - Someone With A Very Long Name Indeed
+      - Louis Sachar
+      - "5"
+      - "3"
+    file: reviews.txt
+    regex: ^Holes[,\s]*Louis Sachar[,\s]*5\s*$
+    expected: A blank author and "Someone With A Very Long Name Indeed" (over 25 characters) should both be rejected and asked again.
   - id: rating-check
-    type: function
-    title: get_rating() accepts a whole number from 1 to 5
-    function: get_rating
-    cases:
-      - inputs: ["5"]
-        returns: 5
-      - inputs: [five, "3"]
-        returns: 3
-        explain: five isn't a number, so it should be rejected (a type check).
-      - inputs: ["0", "6", "1"]
-        returns: 1
-        explain: 0 and 6 are out of range.
-    expected: Ratings must be a whole number from 1 to 5, returned as a number.
-  - id: loops-course-style
+    type: file
+    title: The rating must be a whole number from 1 to 5
+    inputs:
+      - "1"
+      - Holes
+      - Louis Sachar
+      - five
+      - "0"
+      - "6"
+      - "5"
+      - "3"
+    file: reviews.txt
+    regex: ^Holes[,\s]*Louis Sachar[,\s]*5\s*$
+    expected: five isn't a number (a type check), and 0 and 6 are out of range, so all three should be rejected before 5 is accepted.
+  - id: loops
     type: static
-    title: Each field has its own validation loop
+    title: The details are checked in validation loops
     rule: validation-loop
-    count: 3
-    expected: Write get_title(), get_author() and get_rating() each with a valid = False loop.
+    expected: Use valid = False, then while valid == False:, so each detail is asked again until it's right.
   - id: saves-review
     type: file
-    title: Saves the review to the end of reviews.txt
-    inputs: [Holes, Louis Sachar, "5"]
+    title: Saves the review as a new record, keeping the old ones
+    inputs:
+      - "1"
+      - Holes
+      - Louis Sachar
+      - "5"
+      - "3"
     file: reviews.txt
-    regex: "^Wonder,R J Palacio,4\\nHoles,Louis Sachar,5$"
-    expected: The new review should be added as a new line, Holes,Louis Sachar,5, keeping the review already in the file.
+    regex: ^Wonder[,\s]*R J Palacio[,\s]*4\s*$\nHoles[,\s]*Louis Sachar[,\s]*5\s*$
+    expected: "The Wonder review already in reviews.txt should still be there, with a new line for Holes, Louis Sachar, 5 after it: the title in 30 characters, the author in 25 and the rating in 1."
   - id: confirms
     type: io
     title: Tells the user the review is saved
-    inputs: [Holes, Louis Sachar, "5"]
-    contains: saved
-    normalise: [ignore-case]
-    expected: After saving, the program should tell the user, with a message that says "saved".
+    inputs:
+      - "1"
+      - Holes
+      - Louis Sachar
+      - "5"
+      - "3"
+    regex: saved|stored
+    normalise:
+      - ignore-case
+    expected: After saving, the program should say the review has been saved.
   - id: shows-reviews
     type: io
-    title: Shows every review on file
-    inputs: [Holes, Louis Sachar, "5"]
-    regex: "Wonder[\\s\\S]*Holes"
-    expected: At the end it should show all the reviews in the file, including Wonder (already there) and Holes (just added).
+    title: Option 2 shows every review on file
+    inputs:
+      - "1"
+      - Holes
+      - Louis Sachar
+      - "5"
+      - "2"
+      - "3"
+    regex: Wonder[\s\S]*Palacio[\s\S]*Holes[\s\S]*Sachar
+    expected: "After adding Holes, option 2 should show both reviews: Wonder (already on file) and Holes."
+  - id: menu
+    type: io
+    title: The menu repeats, and rejects other choices
+    inputs:
+      - "9"
+      - "2"
+      - "3"
+    regex: invalid|not (a )?valid|choose 1|try again[\s\S]*Wonder
+    normalise:
+      - ignore-case
+    expected: Choosing 9 should say it isn't an option, then the menu should come back so option 2 can show the reviews.
 ---
-A book club wants a program to record the reviews its members write. Write the whole program. It should:
+A book club wants a program to record the reviews its members write. Write the whole program, run from a menu:
 
-1. ask for the book's **title** (1 to 30 characters), its **author** (1 to 25 characters) and a **rating** (a whole number from 1 to 5), checking each one and asking again until it's right,
-2. **save** the review to the end of `reviews.txt`, as `title,author,rating` on its own line,
-3. **confirm** to the user that the review has been saved,
-4. **show** all the reviews in the file.
+```text
+Book Club Reviews
+1. Add Review
+2. Show Reviews
+3. Exit
+```
 
-Use these function names, so the checks can test each part: `get_title()`, `get_author()`, `get_rating()`, `save_review(title, author, rating)` and `show_reviews()`. Ask for the details in the order above.
+**1. Add Review** asks for these, in this order, checking each one and asking again until it's right, then appends the review to `reviews.txt` as a fixed-width record and confirms it's been saved:
+
+| Detail | Checks | Width |
+| --- | --- | --- |
+| Title | 1 to 30 characters | 30 |
+| Author | 1 to 25 characters | 25 |
+| Rating | a whole number from 1 to 5 | 1 |
+
+**2. Show Reviews** shows every review in the file, neatly. **3. Exit** ends the program, and any other choice shows **Invalid option.**
+
+`reviews.txt` already has one review in it.
 
 This is the "create a new program" question that's worth the most marks in Section B. In the exam, a text program like this or a tkinter window can both earn full marks, as long as it's clear to use. One mark here is for that, so use AI feedback or ask your teacher once the checks pass.
