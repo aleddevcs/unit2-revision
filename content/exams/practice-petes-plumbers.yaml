@@ -1,9 +1,12 @@
-# A practice paper in our own words (not from a past paper): a whole system written in IDLE.
+# Section B Q2 of the Summer 2017 paper, rebuilt in our own words, with a search for one plumber added.
 id: practice-petes-plumbers
-title: "Practice: Pete's Plumbers"
+title: "Summer 2017 Section B: Pete's Plumbers"
 section: B
 minutes: 45
-description: "A whole system written in IDLE against the clock, like the exam: validate six details, save fixed-width records, search for one plumber and count matching ones, all from a menu. Do the Menus and whole systems topic first."
+description: "A whole system written in IDLE against the clock, like the exam: validate six details, save fixed-width records, search for one plumber and count matching ones, all from a menu. The real question was worth 8 marks and asked for the count; the search for one plumber is added for practice. Do the Menus and whole systems topic first."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2017, Section B Q2
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
 parts:
   - question: petes-plumbers
     file: PetesPlumbers.py

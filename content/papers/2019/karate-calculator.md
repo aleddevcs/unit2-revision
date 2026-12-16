@@ -16,103 +16,169 @@ tests:
   - id: first-number
     type: io
     title: The first number must be a digit from 0 to 9
-    inputs: ["1", "12", "x", "3", "+", "4", "5"]
-    regex: "Result: 7\\b"
-    normalise: [collapse-spaces]
-    expected: 'For a first number of 12, then x, then 3, it should reject the first two and work out 3 + 4, showing "Result: 7".'
+    inputs:
+      - "1"
+      - "12"
+      - x
+      - "3"
+      - "4"
+      - "6"
+    regex: result[^\n\d-]*7(?![\d.])
+    normalise:
+      - ignore-case
+    expected: For a first number of 12, then x, then 3, it should reject the first two, then add 3 and 4 and show the result, 7.
   - id: second-number
     type: io
     title: The second number must be a digit from 0 to 9
-    inputs: ["1", "3", "+", "", "-4", "4", "5"]
-    regex: "Result: 7\\b"
-    normalise: [collapse-spaces]
-    expected: 'For a second number that''s blank, then -4, then 4, it should reject the first two and show "Result: 7".'
-  - id: operator-check
-    type: function
-    title: Only +, - and * are accepted
-    function: get_operator
-    cases:
-      - inputs: ["/", "", "+-", "*"]
-        returns: "*"
-        explain: /, a blank and +- should all be rejected.
-      - inputs: ["-"]
-        returns: "-"
-    expected: get_operator() should keep asking until +, - or * is typed, then return it.
+    inputs:
+      - "1"
+      - "3"
+      - ""
+      - "-4"
+      - "12"
+      - "4"
+      - "6"
+    regex: result[^\n\d-]*7(?![\d.])
+    normalise:
+      - ignore-case
+    expected: For a second number that's blank, then -4, then 12, then 4, it should reject the first three and show the result, 7.
   - id: adds
-    type: function
+    type: io
     title: Adds two numbers
-    function: calculate
-    cases:
-      - args: [3, "+", 4]
-        returns: 7
-      - args: [9, "+", 9]
-        returns: 18
-    expected: calculate(3, "+", 4) should return 7.
+    inputs:
+      - "1"
+      - "3"
+      - "4"
+      - "1"
+      - "9"
+      - "9"
+      - "6"
+    regex: result[^\n\d-]*7(?![\d.])[\s\S]*result[^\n\d-]*18(?![\d.])
+    normalise:
+      - ignore-case
+    expected: "Option 1 should add: 3 + 4 shows 7, and 9 + 9 shows 18."
   - id: subtracts
-    type: function
+    type: io
     title: Subtracts two numbers
-    function: calculate
-    cases:
-      - args: [9, "-", 2]
-        returns: 7
-      - args: [3, "-", 8]
-        returns: -5
-        explain: The second number is taken away from the first, so the answer can be negative.
-    expected: calculate(9, "-", 2) should return 7.
+    inputs:
+      - "2"
+      - "9"
+      - "2"
+      - "2"
+      - "3"
+      - "8"
+      - "6"
+    regex: result[^\n\d-]*7(?![\d.])[\s\S]*result[^\n\d-]*\-5(?![\d.])
+    normalise:
+      - ignore-case
+    expected: "Option 2 should take the second number from the first: 9 - 2 shows 7, and 3 - 8 shows -5."
   - id: multiplies
-    type: function
+    type: io
     title: Multiplies two numbers
-    function: calculate
-    cases:
-      - args: [6, "*", 7]
-        returns: 42
-      - args: [0, "*", 9]
-        returns: 0
-    expected: calculate(6, "*", 7) should return 42.
+    inputs:
+      - "3"
+      - "6"
+      - "7"
+      - "3"
+      - "0"
+      - "9"
+      - "6"
+    regex: result[^\n\d-]*42(?![\d.])[\s\S]*result[^\n\d-]*0(?![\d.])
+    normalise:
+      - ignore-case
+    expected: "Option 3 should multiply: 6 x 7 shows 42, and 0 x 9 shows 0."
   - id: menu-operations
     type: io
-    title: All three operations can be chosen from the menu
-    inputs: ["1", "9", "-", "2", "1", "6", "*", "7", "1", "8", "+", "8", "5"]
-    regex: "Result: 7\\b[\\s\\S]*Result: 42\\b[\\s\\S]*Result: 16\\b"
-    normalise: [collapse-spaces]
-    expected: 'Three calculations in a row, 9 - 2, 6 * 7 and 8 + 8, should show "Result: 7", "Result: 42" and "Result: 16".'
+    title: All three operations can be used, one after another
+    inputs:
+      - "2"
+      - "9"
+      - "2"
+      - "3"
+      - "6"
+      - "7"
+      - "1"
+      - "8"
+      - "8"
+      - "6"
+    regex: result[^\n\d-]*7(?![\d.])[\s\S]*result[^\n\d-]*42(?![\d.])[\s\S]*result[^\n\d-]*16(?![\d.])
+    normalise:
+      - ignore-case
+    expected: 9 - 2, then 6 x 7, then 8 + 8 should show 7, 42 and 16, with the menu shown again each time.
+  - id: menu-invalid
+    type: io
+    title: Other menu choices are rejected
+    inputs:
+      - "9"
+      - "6"
+    regex: invalid|not (a )?valid|choose 1|1 (to|-) ?7|try again
+    normalise:
+      - ignore-case
+    expected: Choosing 9 should say it isn't a valid option, then show the menu again.
   - id: saves
     type: file
-    title: Saves the result in lastResult.txt
-    inputs: ["1", "6", "*", "7", "2", "5"]
+    title: Saves the result in lastResult.txt, replacing what was there
+    inputs:
+      - "3"
+      - "6"
+      - "7"
+      - "4"
+      - "6"
     file: lastResult.txt
     exact: "42"
-    normalise: [trim]
-    expected: After working out 6 * 7 and choosing Save, lastResult.txt should hold just 42, replacing what was there.
+    normalise:
+      - trim
+    expected: After working out 6 x 7 and choosing Save, lastResult.txt should hold just 42, replacing the 23 that was there.
   - id: confirms
     type: io
     title: Confirms the result was saved
-    inputs: ["1", "6", "*", "7", "2", "5"]
-    regex: "saved"
-    normalise: [ignore-case]
+    inputs:
+      - "3"
+      - "6"
+      - "7"
+      - "4"
+      - "6"
+    regex: saved|stored
+    normalise:
+      - ignore-case
     expected: After saving, the program should say the result has been saved.
   - id: recalls
     type: io
     title: Recalls the last result from the file
-    inputs: ["3", "5"]
-    regex: "Last result: 23\\b"
-    normalise: [collapse-spaces]
-    expected: 'lastResult.txt starts with 23 in it, so Recall should show "Last result: 23".'
+    inputs:
+      - "5"
+      - "6"
+    regex: result[^\n\d-]*23(?![\d.])
+    normalise:
+      - ignore-case
+    expected: lastResult.txt starts with 23 in it, so Recall should show 23.
+  - id: recalls-new
+    type: io
+    title: Recalls a result that was just saved
+    inputs:
+      - "1"
+      - "3"
+      - "4"
+      - "4"
+      - "5"
+      - "6"
+    regex: (?<![\s\S])(?![\s\S]*\b23\b)[\s\S]*result[^\n\d-]*7(?![\d.])[\s\S]*result[^\n\d-]*7(?![\d.])
+    normalise:
+      - ignore-case
+    expected: After working out 3 + 4 and saving it, Recall should show 7, not the 23 that was there before.
   - id: clears-screen
     type: io
     title: Clear moves the old results off the screen
-    inputs: ["1", "3", "+", "4", "4", "5"]
-    regex: "Result: 7\\b[\\s\\S]*(\\n[ \\t]*){20}"
-    normalise: [collapse-spaces]
-    expected: Choosing Clear after a calculation should print enough blank lines (at least 20) to move the old result off the screen.
-  - id: clear-resets
-    type: file
-    title: Clear also resets the result
-    inputs: ["1", "3", "+", "4", "4", "2", "5"]
-    file: lastResult.txt
-    exact: "0"
-    normalise: [trim]
-    expected: After Clear, the result should go back to 0, so saving straight after it stores 0.
+    inputs:
+      - "1"
+      - "3"
+      - "4"
+      - "7"
+      - "6"
+    regex: result[^\n\d-]*7(?![\d.])[\s\S]*(\n[ \t]*){10}
+    normalise:
+      - ignore-case
+    expected: Choosing Clear Screen after a calculation should print enough blank lines (at least 10) to move the old result up out of sight.
 ---
 A karate club's staff often need to do quick sums. Write a new program, `KimsCalc.py`, that works as a simple calculator. It should let staff:
 
@@ -123,21 +189,27 @@ A karate club's staff often need to do quick sums. Write a new program, `KimsCal
 - **recall** the last result from `lastResult.txt` and show it,
 - **clear** the screen of previous results.
 
-In the exam you could build this as a window or as a text program, and both can get full marks. Here, so the checks can drive it, build it as a **text menu** that repeats until 5 is chosen:
+In the exam you could build this as a window or as a text program, and both can get full marks. Here, so the checks can drive it, build it as a **text menu** in a `main()` function, which repeats until 6 is chosen:
 
 ```text
-1 Calculate   2 Save result   3 Recall last result   4 Clear   5 Quit
-Choose 1 to 5:
+KimsCalc
+1. Add
+2. Subtract
+3. Multiply
+4. Save Result
+5. Recall Last Result
+6. Exit
+7. Clear Screen
 ```
 
 | Choice | What happens |
 | --- | --- |
-| 1 | ask for the first number, then the operator (`+`, `-` or `*`), then the second number, and show `Result: ` and the answer |
-| 2 | save the current result to `lastResult.txt` and confirm it |
-| 3 | read `lastResult.txt` and show `Last result: ` and the number |
-| 4 | clear the screen (in IDLE, print plenty of blank lines) and set the current result back to 0 |
-| 5 | end the program |
+| 1, 2 or 3 | ask for the first number, then the second number, and show the result, like `Result: 7` |
+| 4 | save the last result to `lastResult.txt` (replacing what was there) and confirm it |
+| 5 | read `lastResult.txt` and show it, like `Last result: 23` |
+| 6 | end the program |
+| 7 | clear the screen: in IDLE, print plenty of blank lines |
 
-Ask again whenever a number or operator isn't allowed. So the checks can test each part, use these functions: `get_digit(prompt)` returns a valid digit as a number, `get_operator()` returns a valid operator, and `calculate(first, operator, second)` returns the answer.
+Use a validation loop so a number that isn't a digit from 0 to 9 is rejected and asked again, and say so if the menu choice isn't one of the options.
 
 `lastResult.txt` starts with 23 in it.

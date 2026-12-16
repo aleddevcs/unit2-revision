@@ -7,6 +7,9 @@ skill: new-programs
 stage: partial
 marks: 6
 starter: menus/happy_hols.py
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2016, Section B Q2
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
 hints:
   - "Everything you need is in the Records and files steps: the record and append, then the search with a found flag and try / except."
   - "Then main(): copy the menu shape from the start of this topic."
@@ -109,7 +112,7 @@ tests:
     title: Keeps the code you were given
     expected: Only replace the ... gap. Leave the other lines as they are.
 ---
-Time to put the whole **Happy Hols Customer System** together: everything from the last three topics, in one program.
+Time to put the whole **Happy Hols Customer System** together: everything from the last three topics, in one program. This was a real exam question: input, validate, store and retrieve customer details.
 
 `add_customer()` already validates the five details. Fill in the three gaps:
 

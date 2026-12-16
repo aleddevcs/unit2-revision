@@ -1,51 +1,128 @@
-# should fail: length-check
-PET_FILE = "pets.txt"
-
-
-def get_text(prompt, shortest, longest):
+# should fail: other-lengths
+def add_pet():
     valid = False
     while valid == False:
-        text = input(prompt)
-        if text == "":
-            print("Type something.")
+        pet_id = input("Pet ID (5 characters, e.g. P0107): ")
+        if len(pet_id) != 5:
+            print("Pet ID must be exactly 5 characters.")
         else:
             valid = True
-    return text
+
+    valid = False
+    while valid == False:
+        full_name = input("Full name: ")
+        if full_name == "":
+            print("Full name cannot be empty.")
+        elif len(full_name) > 30:
+            print("Full name must be no more than 30 characters.")
+        else:
+            valid = True
+
+    valid = False
+    while valid == False:
+        nickname = input("Nickname: ")
+        if nickname == "":
+            print("Nickname cannot be empty.")
+        elif len(nickname) > 15:
+            print("Nickname must be no more than 15 characters.")
+        else:
+            valid = True
+
+    valid = False
+    while valid == False:
+        species = input("Species: ")
+        if species == "":
+            print("Species cannot be empty.")
+        elif len(species) > 15:
+            print("Species must be no more than 15 characters.")
+        else:
+            valid = True
+
+    valid = False
+    while valid == False:
+        born = input("Date of birth (DD/MM/YYYY): ")
+        if len(born) != 10:
+            print("Date of birth must be 10 characters, like 01/03/2022.")
+        else:
+            valid = True
+
+    valid = False
+    while valid == False:
+        size = input("Size: ")
+        if size == "":
+            print("Size cannot be empty.")
+        elif len(size) > 10:
+            print("Size must be no more than 10 characters.")
+        else:
+            valid = True
+
+    valid = False
+    while valid == False:
+        description = input("Description: ")
+        if description == "":
+            print("Description cannot be empty.")
+        else:
+            valid = True
+
+    record = (
+        pet_id.ljust(5) +
+        full_name.ljust(30) +
+        nickname.ljust(15) +
+        species.ljust(15) +
+        born.ljust(10) +
+        size.ljust(10) +
+        description.ljust(50) +
+        "\n"
+    )
+
+    with open("pets.txt", "a") as file:
+        file.write(record)
+
+    print("Pet details stored successfully.")
 
 
-def save_pet(record):
-    with open(PET_FILE, "a") as pet_file:
-        pet_file.write(",".join(record) + "\n")
-    print("Pet", record[0], "saved.")
+def find_pet():
+    search_id = input("Enter pet ID to find: ")
+    found = False
+
+    try:
+        with open("pets.txt", "r") as file:
+            for line in file:
+                if line[0:5].strip() == search_id:
+                    print("Pet ID:", line[0:5].strip())
+                    print("Full name:", line[5:35].strip())
+                    print("Nickname:", line[35:50].strip())
+                    print("Species:", line[50:65].strip())
+                    print("Date of birth:", line[65:75].strip())
+                    print("Size:", line[75:85].strip())
+                    print("Description:", line[85:135].strip())
+                    found = True
+
+        if found == False:
+            print("No matching pet found.")
+    except FileNotFoundError:
+        print("No pet file exists yet.")
 
 
-def find_pet(pet_id):
-    with open(PET_FILE, "r") as pet_file:
-        for line in pet_file:
-            fields = line.strip().split(",")
-            if fields[0] == pet_id:
-                return fields
-    return None
+def main():
+    option = ""
+
+    while option != "3":
+        print("\nPet Rescue")
+        print("1. Add Pet")
+        print("2. Find Pet")
+        print("3. Exit")
+
+        option = input("Choose option: ")
+
+        if option == "1":
+            add_pet()
+        elif option == "2":
+            find_pet()
+        elif option == "3":
+            print("System closed.")
+        else:
+            print("Invalid option.")
 
 
-def show_pet(fields):
-    labels = ["Pet ID", "Full name", "Nickname", "Species", "Date of birth", "Size", "Description"]
-    for position in range(len(labels)):
-        print(labels[position] + ":", fields[position])
-
-
-pet_id = get_text("Pet ID (5 characters, e.g. P0107): ", 5, 5)
-full_name = get_text("Full name (up to 30 characters): ", 1, 30)
-nickname = get_text("Nickname (up to 15 characters): ", 1, 15)
-species = get_text("Species (up to 15 characters): ", 1, 15)
-born = get_text("Date of birth (DD/MM/YYYY): ", 10, 10)
-size = get_text("Size (up to 10 characters): ", 1, 10)
-description = get_text("Description (up to 50 characters): ", 1, 50)
-save_pet([pet_id, full_name, nickname, species, born, size, description])
-
-search = get_text("Pet ID to find: ", 5, 5)
-found = find_pet(search)
-if found == None:
-    print("Pet", search, "was not found.")
-else:
-    show_pet(found)
+main()

@@ -232,6 +232,8 @@ Put a working answer in `solutions/<id>/model.py`, and at least one realistic wr
 
 The automatic checks make sure the model answer passes every test and each wrong answer is caught. That way you know the tests are right before learners see the question. Make sure wrong answers still finish: an endless loop would hold up the checks.
 
+If a question can be answered well in more than one way, add the other ways as `solutions/<id>/right-<what's different>.py`, for example `right-commas.py` for records separated by commas instead of padded with `ljust`. Each one must pass every test too, so the checks can't be tied to one style, one set of messages or one set of function names. The 2019, 2024 and 2025 exam questions have examples.
+
 ## Exam papers
 
 An exam paper is done like the real exam: learners press Start, download the starter and data files, write their answers in IDLE against the clock, then upload each `.py` file. When they press **Finish and mark**, the checks mark every part, and they get AI feedback for the marks no check can award. The timer and uploads are saved, so they can close the page and come back.

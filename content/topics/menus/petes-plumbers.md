@@ -8,6 +8,9 @@ stage: exam
 marks: 14
 files:
   - menus/petes-plumbers/plumberdetails.txt
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2017, Section B Q2, with a search for one plumber added
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
 tests:
   - id: saves
     type: file

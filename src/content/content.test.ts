@@ -28,6 +28,16 @@ describe("the real content in /content", () => {
         }
       });
 
+      for (const right of question.solutions!.right ?? []) {
+        it(`${question.id}: ${right.name} also passes every test`, async () => {
+          for (const test of question.tests) {
+            const outcome = await runCheck(right.code, test, context);
+            const details = outcome.details.map((d) => `${d.label}:\n${d.text}`).join("\n");
+            expect(outcome.passed, `${question.id}, test "${test.id}" failed on ${right.name}: ${outcome.message}\n${details}`).toBe(true);
+          }
+        });
+      }
+
       for (const wrong of question.solutions!.wrong) {
         it(`${question.id}: ${wrong.name} is caught`, async () => {
           const failed: string[] = [];

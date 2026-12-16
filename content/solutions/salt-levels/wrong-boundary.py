@@ -1,39 +1,67 @@
 # should fail: stop-addition
-RESULT_FILE = "saltResult.txt"
-STOP = 100
+def save_reading(value):
+    with open("saltResult.txt", "w") as file:
+        file.write(str(value))
+    print("Last reading stored successfully.")
 
 
-def salt_message(level):
-    if level < 0 or level > 10:
-        message = "Fault detected"
-    elif level > 6:
-        message = "Add water"
-    elif level > 4:
-        message = "Stop addition"
-    elif level >= 2:
-        message = "Level OK"
-    elif level >= 1:
-        message = "Add salt"
+def recall_reading():
+    try:
+        with open("saltResult.txt", "r") as file:
+            print("Last reading:", file.read())
+    except FileNotFoundError:
+        print("No saved reading found.")
+
+
+def process_reading(current_level):
+    if current_level < 0 or current_level > 10:
+        print("fault detected")
+    elif current_level > 6:
+        print("add water")
+    elif current_level > 4:
+        print("stop addition")
+    elif current_level >= 2:
+        print("add salt")
     else:
-        message = "Double the salt addition"
-    return message
+        print("double the salt addition")
 
 
-def save_reading(level):
-    with open(RESULT_FILE, "w") as result_file:
-        result_file.write(str(level) + "\n")
-    print("Reading saved.")
+def main():
+    option = ""
+
+    while option != "3":
+        print("\nAZ Salt Monitor")
+        print("1. Input Reading")
+        print("2. Recall Last Reading")
+        print("3. Exit")
+
+        option = input("Choose option: ")
+
+        if option == "1":
+            valid = False
+            while valid == False:
+                reading = input("Enter salinity reading (or 100 to terminate): ")
+                try:
+                    current_level = float(reading)
+                    valid = True
+                except ValueError:
+                    print("Enter a valid number.")
+
+            if current_level == 100:
+                print("program terminated")
+                option = "3"
+            else:
+                process_reading(current_level)
+                save_reading(current_level)
+
+        elif option == "2":
+            recall_reading()
+
+        elif option == "3":
+            print("System closed.")
+
+        else:
+            print("Invalid option.")
 
 
-def load_reading():
-    with open(RESULT_FILE, "r") as result_file:
-        return result_file.readline().strip()
-
-
-print("Last reading stored:", load_reading())
-level = float(input("Salinity reading (100 to stop): "))
-while level != STOP:
-    print(salt_message(level))
-    save_reading(level)
-    level = float(input("Salinity reading (100 to stop): "))
-print("Program terminated")
+main()

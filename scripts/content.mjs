@@ -840,13 +840,16 @@ function readMarkScheme(file, marks, tests, show, errors) {
 }
 
 function readSolutions(dir, where, type, errors) {
-  const solutions = { model: null, wrong: [] };
+  // right-*.py: other correct answers (another style, e.g. commas instead of fixed widths) that must also pass every test.
+  const solutions = { model: null, right: [], wrong: [] };
   if (dir) {
     for (const name of readdirSync(dir).sort()) {
       if (extname(name) !== ".py") continue;
       const code = readText(join(dir, name));
       if (name === "model.py") {
         solutions.model = code;
+      } else if (name.startsWith("right")) {
+        solutions.right.push({ name, code });
       } else if (name.startsWith("wrong")) {
         const header = /^#\s*should fail:\s*(.+)$/m.exec(code.split("\n").slice(0, 5).join("\n"));
         solutions.wrong.push({ name, code, shouldFail: header ? header[1].split(",").map((s) => s.trim()).filter(Boolean) : [] });
@@ -968,7 +971,7 @@ export function leakFingerprints(content) {
     const solutions = q.solutions;
     if (!solutions) continue;
     const starterLines = new Set((q.starter?.code ?? "").split("\n").map(fingerprintText));
-    for (const solution of [solutions.model ?? "", ...solutions.wrong.map((w) => w.code)]) {
+    for (const solution of [solutions.model ?? "", ...(solutions.right ?? []).map((r) => r.code), ...solutions.wrong.map((w) => w.code)]) {
       const own = solution
         .split("\n")
         .filter((line) => {

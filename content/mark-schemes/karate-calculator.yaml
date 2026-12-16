@@ -3,49 +3,58 @@
 points:
   - text: The first number is input, and only a digit from 0 to 9 is accepted.
     marks: 1
-    tests: [first-number]
-  - text: The second number is input after the operator, and only a digit from 0 to 9 is accepted.
+    tests:
+      - first-number
+  - text: The second number is input, and only a digit from 0 to 9 is accepted.
     marks: 1
-    tests: [second-number]
-  - text: The operator can be chosen, and only +, - or * is accepted.
-    marks: 1
-    tests: [operator-check]
+    tests:
+      - second-number
   - text: Addition works.
     marks: 1
-    tests: [adds]
+    tests:
+      - adds
   - text: Subtraction works.
     marks: 1
-    tests: [subtracts]
+    tests:
+      - subtracts
   - text: Multiplication works.
     marks: 1
-    tests: [multiplies]
-  - text: All three operations can be used from the program, one after another.
-    marks: 2
-    tests: [menu-operations]
+    tests:
+      - multiplies
   - text: The result is displayed on screen.
     marks: 1
-    tests: [first-number]
-  - text: There's an option to save, and it stores the result on disk in a file.
+    tests:
+      - first-number
+  - text: All three operations can be used from the menu, one after another.
     marks: 2
-    tests: [saves]
+    tests:
+      - menu-operations
+  - text: Menu choices that aren't options are rejected.
+    marks: 1
+    tests:
+      - menu-invalid
+  - text: There's an option to save, and it stores the result on disk, replacing the old one.
+    marks: 2
+    tests:
+      - saves
   - text: The user is told the result has been saved.
     marks: 1
-    tests: [confirms]
+    tests:
+      - confirms
   - text: The last result is read back from the file and displayed.
     marks: 1
-    tests: [recalls]
+    tests:
+      - recalls
+      - recalls-new
   - text: There's an option to clear the screen, and it moves the old results off the screen.
     marks: 1
-    tests: [clears-screen]
-  - text: Clearing also clears the previous result.
-    marks: 1
-    tests: [clear-resets]
-  - text: The program is clear to use (a menu, prompts that say what's allowed, helpful messages) and well structured.
-    marks: 1
+    tests:
+      - clears-screen
+  - text: The program is clear to use (a menu, prompts that say what's allowed, helpful messages) and well structured, with functions.
+    marks: 2
     tests: []
 common-errors:
   - Uses "a" to save, so the file fills up with every result instead of holding the last one.
   - Accepts 12 or -4 as a number because int() works on them.
-  - Checks the operator with `in "+-*"`, which lets a blank or "+-" through.
-  - Has no way to clear previous results.
   - Subtracts the numbers the wrong way round (second - first).
+  - Has no way to clear previous results, or prints only one or two blank lines.

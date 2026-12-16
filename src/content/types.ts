@@ -98,6 +98,8 @@ export interface LoadedQuestion extends Omit<Question, "promptHtml" | "hintsHtml
   path: string;
   solutions?: {
     model: string | null;
+    /** Other correct answers, in another style, that must also pass every test. */
+    right?: { name: string; code: string }[];
     wrong: { name: string; code: string; shouldFail: string[] }[];
   };
 }

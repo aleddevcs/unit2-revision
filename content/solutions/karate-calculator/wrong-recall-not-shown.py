@@ -1,76 +1,84 @@
-# should fail: recalls
-RESULT_FILE = "lastResult.txt"
-
-
-def get_digit(prompt):
+# should fail: recalls, recalls-new
+def get_number(prompt):
     valid = False
     while valid == False:
-        text = input(prompt)
-        if len(text) != 1:
-            print("Type one digit, from 0 to 9.")
-        elif not text.isdigit():
-            print("That isn't a digit. Type a number from 0 to 9.")
+        number = input(prompt)
+        if not number.isdigit():
+            print("Enter a whole number.")
+        elif int(number) < 0 or int(number) > 9:
+            print("Number must be between 0 and 9.")
         else:
             valid = True
-    return int(text)
-
-
-def get_operator():
-    valid = False
-    while valid == False:
-        operator = input("Operator (+, - or *): ")
-        if operator == "":
-            print("Type an operator.")
-        elif operator != "+" and operator != "-" and operator != "*":
-            print("Only +, - and * can be used.")
-        else:
-            valid = True
-    return operator
-
-
-def calculate(first, operator, second):
-    if operator == "+":
-        answer = first + second
-    elif operator == "-":
-        answer = first - second
-    else:
-        answer = first * second
-    return answer
+    return int(number)
 
 
 def save_result(result):
-    with open(RESULT_FILE, "w") as result_file:
-        result_file.write(str(result) + "\n")
-    print("Result", result, "saved to", RESULT_FILE)
+    with open("lastResult.txt", "w") as file:
+        file.write(str(result))
+    print("Result stored successfully.")
 
 
 def recall_result():
-    with open(RESULT_FILE, "r") as result_file:
-        return int(result_file.readline().strip())
+    try:
+        with open("lastResult.txt", "r") as file:
+            last = file.read()
+    except FileNotFoundError:
+        print("No saved result found.")
 
 
 def clear_screen():
-    print("\n" * 40)
+    print("Previous results cleared.")
+    print("\n" * 10)
 
 
-result = 0
-choice = ""
-while choice != "5":
-    print("1 Calculate   2 Save result   3 Recall last result   4 Clear   5 Quit")
-    choice = input("Choose 1 to 5: ")
-    if choice == "1":
-        first = get_digit("First number (0 to 9): ")
-        operator = get_operator()
-        second = get_digit("Second number (0 to 9): ")
-        result = calculate(first, operator, second)
-        print("Result:", result)
-    elif choice == "2":
-        save_result(result)
-    elif choice == "3":
-        recall_result()
-    elif choice == "4":
-        clear_screen()
-        result = 0
-    elif choice != "5":
-        print("Choose 1, 2, 3, 4 or 5.")
-print("Goodbye.")
+def main():
+    option = ""
+    result = 0
+
+    while option != "6":
+        print("\nKimsCalc")
+        print("1. Add")
+        print("2. Subtract")
+        print("3. Multiply")
+        print("4. Save Result")
+        print("5. Recall Last Result")
+        print("6. Exit")
+        print("7. Clear Screen")
+
+        option = input("Choose option: ")
+
+        if option == "1":
+            num1 = get_number("Enter first number (0-9): ")
+            num2 = get_number("Enter second number (0-9): ")
+            result = num1 + num2
+            print("Result:", result)
+
+        elif option == "2":
+            num1 = get_number("Enter first number (0-9): ")
+            num2 = get_number("Enter second number (0-9): ")
+            result = num1 - num2
+            print("Result:", result)
+
+        elif option == "3":
+            num1 = get_number("Enter first number (0-9): ")
+            num2 = get_number("Enter second number (0-9): ")
+            result = num1 * num2
+            print("Result:", result)
+
+        elif option == "4":
+            save_result(result)
+
+        elif option == "5":
+            recall_result()
+
+        elif option == "6":
+            print("Calculator closed.")
+
+        elif option == "7":
+            clear_screen()
+
+        else:
+            print("Invalid option.")
+
+
+main()

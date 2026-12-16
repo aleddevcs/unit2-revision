@@ -6,6 +6,9 @@ type: code
 skill: new-programs
 stage: independent
 marks: 8
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2018, Section B Q2
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
 hints:
   - "Plan first: write down each field, its checks and its width. Then the slice positions: 0 to 10, 10 to 40, 40 to 48, 48 to 52."
   - "Build it in the same order as Happy Hols: add_customer(), then recall_customer(), then main(). Run and test each part before moving on."
@@ -138,7 +141,7 @@ tests:
     regex: Invalid option\.[\s\S]*System closed\.
     expected: Choosing 5 should say "Invalid option.", then 3 should close the system.
 ---
-Now build a whole system **on your own**, the way you will in the exam.
+Now build a whole system **on your own**, the way you will in the exam. This was a real exam question too: validate the details using four different kinds of check, store them, and recall them.
 
 A caravan park wants a **Caravan Customer System** with this menu:
 

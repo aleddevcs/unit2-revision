@@ -1,32 +1,40 @@
 # Marking points for pet-rescue-pets, in our own words.
 # The original is band-marked: 7-8 marks for nearly all the functions, a well-structured program and a clear interface.
 points:
-  - text: A length check is carried out on the details typed in.
+  - text: A length check is carried out on the pet ID and full name.
     marks: 1
-    tests: [length-check]
-  - text: The length check repeats until the detail is valid.
+    tests:
+      - id-name-lengths
+  - text: A length check is carried out on every other detail.
     marks: 1
-    tests: [length-loop]
-  - text: The pet's details are input and stored as one record in pets.txt.
+    tests:
+      - other-lengths
+  - text: The length checks repeat until the detail is valid.
     marks: 1
-    tests: [saves-pet]
+    tests:
+      - length-loop
+  - text: The pet's details are stored as one record in pets.txt, and the user is told they've been stored.
+    marks: 1
+    tests:
+      - saves-pet
+      - confirms
   - text: New pets are added to the file, keeping the pets already stored.
     marks: 1
-    tests: [keeps-old]
-  - text: The user is told that the details have been stored.
+    tests:
+      - keeps-old
+  - text: A pet's details are read back from the file, showing only the pet asked for.
     marks: 1
-    tests: [confirms]
-  - text: Pet details are read back from the file.
+    tests:
+      - finds-pet
+  - text: The user is told if the pet isn't on file.
     marks: 1
-    tests: [finds-stored-pet]
-  - text: Only the pet asked for is shown, and the user is told if it isn't on file.
-    marks: 1
-    tests: [finds-new-pet, not-found]
-  - text: The program is clear to use (prompts say what's allowed, errors say what's wrong, details are shown neatly) and is well structured.
+    tests:
+      - not-found
+  - text: The program is clear to use (a menu, prompts that say what's allowed, errors that say what's wrong, details shown neatly) and is well structured.
     marks: 1
     tests: []
 common-errors:
-  - Only checks the length of one or two details. The question says every field.
+  - Only checks the length of one or two details. The question says every detail.
   - Opens pets.txt with "w", so only the last pet survives.
   - Shows every pet in the file instead of the one asked for.
   - Says "Not found" inside the loop, after checking only the first pet.

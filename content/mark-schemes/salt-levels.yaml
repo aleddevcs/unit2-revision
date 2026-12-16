@@ -1,45 +1,56 @@
 # Marking points for salt-levels, in our own words.
 # The original is band-marked out of 12: 9-12 marks for nearly all of these, well structured, with a clear interface.
 points:
-  - text: Readings are input repeatedly in a loop.
+  - text: Readings are input one after another.
     marks: 1
-    tests: [keeps-reading]
-  - text: 100 shows "Program terminated" and ends the program.
+    tests:
+      - keeps-reading
+  - text: 100 shows program terminated and ends the program.
     marks: 1
-    tests: [terminates]
-  - text: Levels above 6 give "Add water".
+    tests:
+      - terminates
+  - text: Levels above 6 give add water.
     marks: 1
-    tests: [add-water]
-  - text: Levels from 4 to 6 give "Stop addition".
+    tests:
+      - add-water
+  - text: Levels from 4 to 6 give stop addition.
     marks: 1
-    tests: [stop-addition]
-  - text: Levels from 2 up to 4 are reported as fine.
+    tests:
+      - stop-addition
+  - text: Levels from 2 up to 4 give add salt.
     marks: 1
-    tests: [level-ok]
-  - text: Levels below 2 give "Add salt".
+    tests:
+      - add-salt
+  - text: Levels below 2 give double the salt addition.
     marks: 1
-    tests: [add-salt]
-  - text: Levels below 1 give "Double the salt addition".
-    marks: 1
-    tests: [double-salt]
+    tests:
+      - double-salt
   - text: Levels below 0 or above 10 are reported as a fault.
     marks: 1
-    tests: [fault]
+    tests:
+      - fault
   - text: The last reading is stored in a text file, replacing the one before.
     marks: 1
-    tests: [stores-last]
+    tests:
+      - stores-last
   - text: The user is told the reading has been stored.
     marks: 1
-    tests: [confirms]
+    tests:
+      - confirms
   - text: The last reading is retrieved from the file and shown.
     marks: 1
-    tests: [retrieves]
+    tests:
+      - retrieves
+  - text: A reading that has just been stored is the one retrieved.
+    marks: 1
+    tests:
+      - retrieves-new
   - text: The program is clear to use (prompts say what to type, including how to stop) and well structured.
     marks: 1
     tests: []
 common-errors:
-  - Checks "above 6" after "4 to 6", or "below 2" before "below 1", so some messages can never appear.
-  - Checks for a fault last, so 11 gives "Add water" instead of "Fault detected".
+  - Checks "above 6" after "4 to 6", or "below 1" before "below 2", so some messages can never appear.
+  - Checks for a fault last, so 11 gives add water instead of fault detected.
   - Uses int() instead of float(), so a reading like 4.5 crashes the program.
   - Stores 100 in the file when the program ends.
   - Opens the file with "a", so the file fills up with every reading instead of holding the last one.
