@@ -11,7 +11,7 @@ Everything learners see comes from the files in this folder. You can add or chan
 | `starters/` | Starter `.py` files and data files (e.g. `stockDetails.txt`) that questions use. |
 | `mark-schemes/` | Marking points for each question, written in our own words. One file per question, named after its id. |
 | `solutions/` | A model answer and at least one wrong answer per code question. Only the automatic checks use these. They are never put on the site. |
-| `prompts/` | AI feedback prompt templates (coming later). |
+| `prompts/` | The AI-feedback prompt template (`feedback.md`). |
 
 There's a worked example to copy: the **Reading and writing files** topic (`topics/file-handling.yaml` and `topics/file-handling/`).
 
@@ -191,7 +191,18 @@ points:
   - text: Adds one to the count for each line in the file.
     marks: 1
     tests: [shows-count]
+common-errors:
+  - Opens the file in "w" mode, which wipes it, instead of "a".
+  - Counts every line, not just the matching ones.
 ```
+
+`common-errors` is optional. It lists mistakes learners often make, and it goes into the AI-feedback prompt so the AI looks out for them.
+
+## AI feedback
+
+When a question has a point that no test can award (`tests: []`), learners see **Get AI feedback** after they check. It builds a prompt for them to copy into an AI tool themselves, and they can paste the reply back to keep it with their progress. The site never sends anything to an AI service, and it always reminds learners not to paste personal information.
+
+The prompt comes from `prompts/feedback.md`. You can reword it. These placeholders are filled in: `{{title}}`, `{{marks}}`, `{{question}}`, `{{mark_scheme}}`, `{{common_errors}}`, `{{checks}}` (the results of their last check) and `{{answer}}` (their code). `{{question}}` and `{{answer}}` must be there.
 
 ## Model and wrong answers
 

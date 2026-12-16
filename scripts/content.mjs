@@ -66,6 +66,7 @@ export function loadContent(root = process.cwd(), { withSolutions = false } = {}
   const errors = [];
   const questions = [];
   const topics = [];
+  const prompts = {};
   const dirs = contentDirs(root);
   const publicDir = dirs.find((d) => !d.private)?.dir ?? resolve(root, "content");
   const show = (path) => relative(root, path).replace(/\\/g, "/");
@@ -73,6 +74,14 @@ export function loadContent(root = process.cwd(), { withSolutions = false } = {}
   for (const { dir, private: isPrivate } of dirs) {
     // Find a starter, data, mark-scheme or solution file: in this folder first, then in content/.
     const find = (...parts) => [join(dir, ...parts), join(publicDir, ...parts)].find((p) => existsSync(p));
+
+    if (!isPrivate) {
+      for (const path of walk(join(dir, "prompts"))) {
+        if (extname(path).toLowerCase() !== ".md" || basename(path).toLowerCase() === "readme.md") continue;
+        const prompt = readPromptTemplate(path, show, errors);
+        if (prompt) prompts[basename(path, ".md")] = prompt;
+      }
+    }
 
     for (const path of [...walk(join(dir, "topics")), ...walk(join(dir, "papers"))]) {
       const ext = extname(path).toLowerCase();
@@ -103,7 +112,27 @@ export function loadContent(root = process.cwd(), { withSolutions = false } = {}
       if (!byId.has(step)) errors.push(`${topic.path}: the step "${step}" doesn't match any question id.`);
     }
   }
-  return { questions, topics, errors };
+  if (!prompts[DEFAULT_PROMPT]) errors.push(`content/prompts/${DEFAULT_PROMPT}.md: this AI-feedback prompt template is missing.`);
+  return { questions, topics, prompts, errors };
+}
+
+/** AI-feedback prompt templates. {{name}} placeholders are filled in on the page. */
+export const PROMPT_PLACEHOLDERS = ["title", "marks", "question", "mark_scheme", "common_errors", "checks", "answer"];
+export const DEFAULT_PROMPT = "feedback";
+
+function readPromptTemplate(path, show, errors) {
+  const where = show(path);
+  const text = readText(path).trim();
+  const used = [...text.matchAll(/\{\{\s*([a-z_]+)\s*\}\}/g)].map((m) => m[1]);
+  const unknown = used.filter((name) => !PROMPT_PLACEHOLDERS.includes(name));
+  if (unknown.length) {
+    errors.push(`${where}: {{${unknown[0]}}} isn't a placeholder we know. Use: ${PROMPT_PLACEHOLDERS.map((p) => `{{${p}}}`).join(", ")}.`);
+    return null;
+  }
+  for (const needed of ["question", "answer"]) {
+    if (!used.includes(needed)) errors.push(`${where}: the template needs {{${needed}}}, or the AI can't see what to mark.`);
+  }
+  return text;
 }
 
 function splitFrontMatter(text) {
@@ -270,7 +299,9 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
   const prompt = split.body.trim();
   if (!prompt) errors.push(`${where}: write the question under the settings (after the second ---).`);
 
-  const markScheme = typeof data.id === "string" ? readMarkScheme(find("mark-schemes", `${data.id}.yaml`), data.marks, tests, show, errors) : null;
+  const scheme = typeof data.id === "string" ? readMarkScheme(find("mark-schemes", `${data.id}.yaml`), data.marks, tests, show, errors) : null;
+  const markScheme = scheme?.points ?? null;
+  const commonErrors = scheme?.commonErrors ?? [];
   const solutions = withSolutions && typeof data.id === "string" ? readSolutions(find("solutions", data.id), where, data.type, errors) : undefined;
   // A reorder question's model answer is its lines, in order.
   if (solutions && reorder && !solutions.model) solutions.model = reorderModel(reorder);
@@ -290,6 +321,7 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
     files,
     tests,
     markScheme,
+    commonErrors,
     hints,
     reorder,
     video,
@@ -627,6 +659,15 @@ function readMarkScheme(file, marks, tests, show, errors) {
     if (data !== undefined) errors.push(`${where}: a mark scheme needs a list called points.`);
     return null;
   }
+  unknownKeys(data, ["points", "common-errors"], where, errors);
+  let commonErrors = [];
+  if (data["common-errors"] !== undefined) {
+    if (!Array.isArray(data["common-errors"]) || data["common-errors"].some((e) => typeof e !== "string")) {
+      errors.push(`${where}: common-errors should be a list, one mistake per line starting with "- ". Put a line in quotes if it contains a colon.`);
+    } else {
+      commonErrors = data["common-errors"];
+    }
+  }
   const testIds = new Set(tests.map((t) => t.id));
   const points = [];
   let total = 0;
@@ -647,7 +688,7 @@ function readMarkScheme(file, marks, tests, show, errors) {
   if (Number.isInteger(marks) && points.length === data.points.length && total !== marks) {
     errors.push(`${where}: the points add up to ${total} marks, but the question is worth ${marks}.`);
   }
-  return points;
+  return { points, commonErrors };
 }
 
 function readSolutions(dir, where, type, errors) {
@@ -691,6 +732,7 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
       files: q.files,
       tests: q.tests,
       markScheme: q.markScheme,
+      commonErrors: q.commonErrors,
       promptText: q.prompt,
       reorder: q.reorder ? reorderPieces(q.reorder, q.id) : null,
       hintsHtml: q.hints.map((hint) => marked.parseInline(hint, { async: false })),
@@ -703,7 +745,7 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
     .filter((t) => includeEmbargoed || !t.private)
     .map((t) => ({ id: t.id, title: t.title, section: t.section, description: t.description, steps: t.steps.filter((s) => ids.has(s)) }))
     .filter((t) => t.steps.length > 0);
-  return { topics, questions, preview: includeEmbargoed && content.questions.some((q) => q.embargoed) };
+  return { topics, questions, prompts: content.prompts, preview: includeEmbargoed && content.questions.some((q) => q.embargoed) };
 }
 
 /** Letters and digits only, so text matches however the build quotes or escapes it. */

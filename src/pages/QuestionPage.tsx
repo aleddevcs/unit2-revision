@@ -2,13 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CheckOutcome } from "../checker/checks";
 import { marksFromChecks } from "../checker/marks";
 import { runOneCheck } from "../checker/runCheck";
+import { AiFeedback } from "../components/AiFeedback";
 import { CodeEditor } from "../components/CodeEditor";
+import content from "virtual:content";
 import { arrangementCode, initialArrangement, ReorderEditor } from "../components/ReorderEditor";
 import { appendChunk, Console, type ConsoleChunk, type ConsoleKind } from "../components/Console";
 import { RunnerStatus } from "../components/RunnerStatus";
 import { TkWindows } from "../components/TkWindows";
 import { STAGE_LABELS, type Question, type Topic } from "../content/types";
-import { withCheck, withCode } from "../progress/model";
+import { withCheck, withCode, withFeedback } from "../progress/model";
 import { progressStore, useProgress } from "../progress/store";
 import type { GuiEvent, GuiView } from "../runner/gui";
 import { runner } from "../runner/instance";
@@ -35,7 +37,8 @@ export function QuestionPage({ question, topic }: Props) {
   // Open with the learner's saved code, if any (read once: later saves don't reset the editor).
   const [saved] = useState(() => progressStore.current.progress.steps[question.id]);
   const code = useRef<string>(saved?.code ?? starterCode);
-  const { saveState } = useProgress();
+  const { saveState, progress } = useProgress();
+  const step = progress.steps[question.id];
   const [showRestored, setShowRestored] = useState(saved?.code !== undefined && saved.code !== starterCode);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const unsaved = useRef(false);
@@ -242,6 +245,16 @@ export function QuestionPage({ question, topic }: Props) {
                   ))}
                 </ul>
               </details>
+            )}
+            {marks && marks.notAuto > 0 && (
+              <AiFeedback
+                question={question}
+                template={content.prompts.feedback}
+                getAnswer={() => code.current}
+                outcomes={outcomes}
+                saved={step?.aiFeedback && step.aiFeedbackAt ? { text: step.aiFeedback, at: step.aiFeedbackAt } : null}
+                onSave={(text) => void progressStore.update((p) => withFeedback(p, question.id, text))}
+              />
             )}
             <ul>
               {outcomes.map((outcome) => (

@@ -39,6 +39,8 @@ export interface Question {
   files: Record<string, string>;
   tests: Check[];
   markScheme: MarkPoint[] | null;
+  /** Mistakes learners often make, from the mark scheme file, for the AI-feedback prompt. */
+  commonErrors: string[];
   hintsHtml: string[];
   video: string | null;
   source: { text: string; url: string } | null;
@@ -57,6 +59,8 @@ export interface Topic {
 export interface ContentBundle {
   topics: Topic[];
   questions: Record<string, Question>;
+  /** AI-feedback prompt templates from content/prompts/, by file name. "feedback" is the default. */
+  prompts: Record<string, string>;
   /** True only on a local preview that includes embargoed questions. Never in a real build. */
   preview: boolean;
 }
@@ -82,6 +86,7 @@ export interface LoadedTopic extends Topic {
 export interface LoadedContent {
   questions: LoadedQuestion[];
   topics: LoadedTopic[];
+  prompts: Record<string, string>;
   /** Mistakes in the content files, in plain words, each starting with the file name. */
   errors: string[];
 }

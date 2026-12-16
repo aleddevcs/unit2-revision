@@ -23,6 +23,9 @@ export interface StepProgress {
   lastTotal?: number;
   firstAt: string;
   lastAt: string;
+  /** Feedback the learner pasted back from an AI tool, and when. */
+  aiFeedback?: string;
+  aiFeedbackAt?: string;
 }
 
 export interface Progress {
@@ -94,6 +97,15 @@ export function withCheck(progress: Progress, id: string, result: CheckSummary, 
   return next;
 }
 
+/** The learner saved AI feedback. Returns a new Progress. */
+export function withFeedback(progress: Progress, id: string, text: string, now = new Date().toISOString()): Progress {
+  const next = structuredClone(progress);
+  const step = touch(next, id, now);
+  step.aiFeedback = text.slice(0, MAX_FEEDBACK_CHARS);
+  step.aiFeedbackAt = now;
+  return next;
+}
+
 export function withCypher(progress: Progress, cypher: string, now = new Date().toISOString()): Progress {
   return { ...progress, cypher, updatedAt: now };
 }
@@ -117,6 +129,7 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
       continue;
     }
     const newer = other.lastAt > here.lastAt ? other : here;
+    const feedback = [here, other].filter((s) => s.aiFeedbackAt).sort((a, b) => (a.aiFeedbackAt! < b.aiFeedbackAt! ? 1 : -1))[0];
     steps[id] = {
       ...structuredClone(newer),
       status: here.status === "completed" || other.status === "completed" ? "completed" : "started",
@@ -125,7 +138,13 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
       available: newer.available ?? here.available ?? other.available,
       firstAt: here.firstAt < other.firstAt ? here.firstAt : other.firstAt,
       lastAt: newer.lastAt,
+      aiFeedback: feedback?.aiFeedback,
+      aiFeedbackAt: feedback?.aiFeedbackAt,
     };
+    if (!feedback) {
+      delete steps[id].aiFeedback;
+      delete steps[id].aiFeedbackAt;
+    }
   }
   const updated = [mine.updatedAt, theirs.updatedAt].filter((t): t is string => !!t).sort().pop() ?? null;
   return { cypher: mine.cypher || theirs.cypher, steps, updatedAt: updated, lastExportAt: mine.lastExportAt };
@@ -176,6 +195,7 @@ export function exportFileName(cypher: string, now = new Date()): string {
 export type ImportResult = { ok: true; progress: Progress; exportedAt: string } | { ok: false; error: string };
 
 const MAX_CODE_CHARS = 200_000;
+const MAX_FEEDBACK_CHARS = 20_000;
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
 
 function readStep(id: string, raw: unknown): StepProgress | string {
@@ -190,6 +210,12 @@ function readStep(id: string, raw: unknown): StepProgress | string {
   if (s.code !== undefined && (typeof s.code !== "string" || s.code.length > MAX_CODE_CHARS)) return `${where} has code that's too long or not text.`;
   const step: StepProgress = { status: s.status, attempts: s.attempts as number, firstAt: s.firstAt, lastAt: s.lastAt };
   if (typeof s.code === "string") step.code = s.code;
+  if (s.aiFeedback !== undefined) {
+    if (typeof s.aiFeedback !== "string" || s.aiFeedback.length > MAX_FEEDBACK_CHARS) return `${where} has AI feedback that's too long or not text.`;
+    if (typeof s.aiFeedbackAt !== "string" || !ISO_TIME.test(s.aiFeedbackAt)) return `${where} has a wrong date for its AI feedback.`;
+    step.aiFeedback = s.aiFeedback;
+    step.aiFeedbackAt = s.aiFeedbackAt;
+  }
   for (const key of ["bestScore", "available", "lastScore", "lastPassed", "lastTotal"] as const) {
     if (s[key] === undefined) continue;
     if (!Number.isInteger(s[key]) || (s[key] as number) < 0) return `${where} has a wrong ${key}.`;
