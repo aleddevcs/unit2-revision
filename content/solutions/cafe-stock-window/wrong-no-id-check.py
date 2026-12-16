@@ -1,4 +1,4 @@
-﻿# should fail: gui-rejects-blank-id
+# should fail: gui-rejects-blank-id
 # Forgets to check the item ID is filled in.
 # College cafe stock: window version
 # Type an item's details and press Save to add it to stockDetails.txt.

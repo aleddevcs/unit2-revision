@@ -1,4 +1,4 @@
-﻿# College cafe stock: window version
+# College cafe stock: window version
 # Type an item's details and press Save to add it to stockDetails.txt.
 # Count shows how many items are on file. One part is missing, marked with ...
 from tkinter import *

@@ -1,25 +1,24 @@
-﻿// Runs the real harness and browser tkinter in Pyodide under Node, the way the worker does in scripted (check) mode.
+// Runs the real harness and browser tkinter in Pyodide under Node, the way the worker does in scripted (check) mode.
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadContent } from "../../scripts/content.mjs";
-import { evaluateCheck } from "../checker/checks";
-import { runInNode as run, startPython } from "../test/pyodideNode";
+import { evaluateCheck, type RunCheckKind } from "../checker/checks";
+import { runCheck, runInNode as run, startPython } from "../test/pyodideNode";
 
 beforeAll(startPython, 60_000);
 
 // The window demo question from /content.
 const windowQuestion = loadContent(".", { withSolutions: true }).questions.find((q) => q.id === "cafe-stock-window")!;
-const stockWindowChecks = windowQuestion.tests;
+const stockWindowChecks = windowQuestion.tests.filter((c): c is RunCheckKind => ["io", "file", "message"].includes(c.kind));
 const stockWindowFiles = windowQuestion.files;
 const stockWindowStarter = windowQuestion.starter!.code;
 const modelAnswer = windowQuestion.solutions!.model!;
 
 describe("browser tkinter: the window demo task", () => {
-  it("every check passes against a model answer", () => {
+  it("every check passes against a model answer", async () => {
     expect(modelAnswer).not.toBe(stockWindowStarter);
-    for (const check of stockWindowChecks) {
-      const result = run(modelAnswer, { inputs: check.inputs, events: check.steps, files: stockWindowFiles });
-      const outcome = evaluateCheck(check, result);
-      expect(outcome, `${check.id}: ${outcome.message}\n${result.transcript}`).toMatchObject({ passed: true });
+    for (const check of windowQuestion.tests) {
+      const outcome = await runCheck(modelAnswer, check, { files: stockWindowFiles, starter: stockWindowStarter });
+      expect(outcome, `${check.id}: ${outcome.message}`).toMatchObject({ passed: true });
     }
   });
 

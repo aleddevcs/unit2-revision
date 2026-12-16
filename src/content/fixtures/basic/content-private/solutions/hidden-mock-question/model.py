@@ -1,1 +1,1 @@
-﻿print("Total", 3 + 4)
+print("Total", 3 + 4)

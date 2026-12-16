@@ -12,16 +12,19 @@ import { parse as parseYaml } from "yaml";
 
 export const STAGES = ["guided", "reorder", "partial", "independent", "past-paper", "exam"];
 export const QUESTION_TYPES = ["code"];
-export const TEST_TYPES = ["io", "file", "message"];
+export const TEST_TYPES = ["io", "file", "message", "function", "static", "starter-intact"];
 export const SECTIONS = ["A", "B"];
 const NORMALISE = { trim: "trim", "collapse-spaces": "collapseSpaces", "ignore-case": "ignoreCase" };
 const QUESTION_KEYS = [
   "id", "title", "section", "type", "skill", "stage", "marks", "paper", "starter", "files",
   "tests", "hints", "video", "source", "embargoed",
 ];
+const COMMON_TEST_KEYS = ["id", "type", "title", "expected", "hint"];
 const TEST_KEYS = [
-  "id", "type", "title", "inputs", "steps", "file", "box", "contains", "exact", "regex",
-  "normalise", "expected", "hint",
+  ...COMMON_TEST_KEYS,
+  "inputs", "steps", "file", "box", "contains", "exact", "regex", "normalise",
+  "function", "cases",
+  "rule", "in", "count", "if-elif", "names", "min", "new-only", "every-function",
 ];
 const TOPIC_KEYS = ["id", "title", "section", "description", "steps"];
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -43,7 +46,8 @@ function walk(dir) {
 }
 
 function readText(path) {
-  return readFileSync(path, "utf8").replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  // Drop the byte-order mark some Windows editors add, and use \n line endings.
+  return readFileSync(path, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
 }
 
 function isObject(value) {
@@ -258,7 +262,7 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
     }
   }
 
-  const tests = readTests(data.tests, where, errors);
+  const tests = readTests(data.tests, where, errors, starter !== null);
   if (data.type === "code" && tests.length === 0 && errors.length === before) {
     errors.push(`${where}: a code question needs at least one test.`);
   }
@@ -293,7 +297,35 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
   };
 }
 
-function readTests(list, where, errors) {
+const RUN_KEYS = ["inputs", "steps", "file", "box", "contains", "exact", "regex", "normalise"];
+const KEYS_BY_TYPE = {
+  io: RUN_KEYS,
+  file: RUN_KEYS,
+  message: RUN_KEYS,
+  function: ["function", "cases"],
+  static: ["rule", "in", "count", "if-elif", "names", "min", "new-only", "every-function"],
+  "starter-intact": [],
+};
+const STATIC_RULES = ["with-open", "validation-loop", "uses", "avoids", "defines", "comments"];
+const CASE_KEYS = ["args", "inputs", "returns", "prints", "explain"];
+const PY_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+function readInputs(value, at, errors) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.some((v) => typeof asString(v) !== "string")) {
+    errors.push(`${at}: inputs should be a list of what to type, like [C103, Flapjack].`);
+    return [];
+  }
+  return value.map(asString);
+}
+
+function isPlain(value) {
+  if (value === null || ["string", "number", "boolean"].includes(typeof value)) return true;
+  if (Array.isArray(value)) return value.every(isPlain);
+  return isObject(value) && Object.values(value).every(isPlain);
+}
+
+function readTests(list, where, errors, hasStarter) {
   if (list === undefined) return [];
   if (!Array.isArray(list)) {
     errors.push(`${where}: tests should be a list, each test starting with "- id:".`);
@@ -312,66 +344,187 @@ function readTests(list, where, errors) {
     if (typeof test.id !== "string" || !ID_PATTERN.test(test.id)) errors.push(`${at}: give the test an id made of lower-case words joined by hyphens.`);
     else if (ids.has(test.id)) errors.push(`${at}: two tests have the id "${test.id}".`);
     ids.add(test.id);
-    if (!TEST_TYPES.includes(test.type)) errors.push(`${at}: type must be one of: ${TEST_TYPES.join(", ")}.`);
+    if (!TEST_TYPES.includes(test.type)) {
+      errors.push(`${at}: type must be one of: ${TEST_TYPES.join(", ")}.`);
+      return;
+    }
     if (typeof test.title !== "string" || !test.title.trim()) errors.push(`${at}: give the test a title. Learners see it in their results.`);
     if (typeof test.expected !== "string" || !test.expected.trim()) {
       errors.push(`${at}: add "expected:", saying in plain words what should happen. Learners see it when the test fails.`);
     }
-    const matchKeys = ["contains", "exact", "regex"].filter((key) => test[key] !== undefined);
-    if (matchKeys.length !== 1) {
-      errors.push(`${at}: give exactly one of contains, exact or regex.`);
-    } else if (typeof asString(test[matchKeys[0]]) !== "string") {
-      errors.push(`${at}: ${matchKeys[0]} should be some text.`);
-    } else if (matchKeys[0] === "regex") {
-      try {
-        new RegExp(test.regex);
-      } catch {
-        errors.push(`${at}: the regex isn't valid.`);
-      }
-    }
-    if (test.type === "file" && (typeof test.file !== "string" || !test.file)) errors.push(`${at}: a file test needs the name of the file to look in.`);
-    if (test.type !== "file" && test.file !== undefined) errors.push(`${at}: only file tests use "file".`);
-    if (test.box !== undefined && (test.type !== "message" || !["info", "warning", "error", "question"].includes(test.box))) {
-      errors.push(`${at}: box is for message tests, and must be info, warning, error or question.`);
-    }
-    let inputs = [];
-    if (test.inputs !== undefined) {
-      if (!Array.isArray(test.inputs) || test.inputs.some((v) => typeof asString(v) !== "string")) {
-        errors.push(`${at}: inputs should be a list of what to type, like [C103, Flapjack].`);
-      } else {
-        inputs = test.inputs.map(asString);
-      }
-    }
-    const normalise = {};
-    if (test.normalise !== undefined) {
-      if (!Array.isArray(test.normalise) || test.normalise.some((n) => !(n in NORMALISE))) {
-        errors.push(`${at}: normalise can list: ${Object.keys(NORMALISE).join(", ")}.`);
-      } else {
-        for (const option of test.normalise) normalise[NORMALISE[option]] = true;
-      }
-    }
-    const steps = readSteps(test.steps, at, errors);
     if (test.hint !== undefined && typeof test.hint !== "string") errors.push(`${at}: hint should be some text.`);
-    if (errors.length > before) return;
-
-    const mode = matchKeys[0];
-    tests.push({
-      kind: test.type,
+    for (const key of Object.keys(test)) {
+      if (TEST_KEYS.includes(key) && !COMMON_TEST_KEYS.includes(key) && !KEYS_BY_TYPE[test.type].includes(key)) {
+        errors.push(`${at}: "${key}" isn't used by ${test.type} tests.`);
+      }
+    }
+    const common = {
       id: test.id,
       title: test.title,
-      inputs,
-      ...(steps.length ? { steps } : {}),
-      expect: { mode, value: asString(test[mode]) },
       expectText: test.expected,
-      ...(Object.keys(normalise).length ? { normalise } : {}),
       ...(test.hint ? { hint: test.hint } : {}),
-      ...(test.type === "file" ? { file: test.file } : {}),
-      ...(test.box ? { messageKind: test.box } : {}),
-    });
+    };
+    const read = { io: readRunTest, file: readRunTest, message: readRunTest, function: readFunctionTest, static: readStaticTest, "starter-intact": readStarterTest }[test.type];
+    const parsed = read(test, at, errors, hasStarter);
+    if (errors.length > before || !parsed) return;
+    tests.push({ kind: test.type, ...common, ...parsed });
   });
   return tests;
 }
 
+/** io, file and message tests: run the whole program. */
+function readRunTest(test, at, errors) {
+  const matchKeys = ["contains", "exact", "regex"].filter((key) => test[key] !== undefined);
+  if (matchKeys.length !== 1) {
+    errors.push(`${at}: give exactly one of contains, exact or regex.`);
+  } else if (typeof asString(test[matchKeys[0]]) !== "string") {
+    errors.push(`${at}: ${matchKeys[0]} should be some text.`);
+  } else if (matchKeys[0] === "regex") {
+    try {
+      new RegExp(test.regex);
+    } catch {
+      errors.push(`${at}: the regex isn't valid.`);
+    }
+  }
+  if (test.type === "file" && (typeof test.file !== "string" || !test.file)) errors.push(`${at}: a file test needs the name of the file to look in.`);
+  if (test.type !== "file" && test.file !== undefined) errors.push(`${at}: only file tests use "file".`);
+  if (test.box !== undefined && (test.type !== "message" || !["info", "warning", "error", "question"].includes(test.box))) {
+    errors.push(`${at}: box is for message tests, and must be info, warning, error or question.`);
+  }
+  const inputs = readInputs(test.inputs, at, errors);
+  const normalise = {};
+  if (test.normalise !== undefined) {
+    if (!Array.isArray(test.normalise) || test.normalise.some((n) => !(n in NORMALISE))) {
+      errors.push(`${at}: normalise can list: ${Object.keys(NORMALISE).join(", ")}.`);
+    } else {
+      for (const option of test.normalise) normalise[NORMALISE[option]] = true;
+    }
+  }
+  const steps = readSteps(test.steps, at, errors);
+  const mode = matchKeys[0];
+  if (!mode) return null;
+  return {
+    inputs,
+    ...(steps.length ? { steps } : {}),
+    expect: { mode, value: asString(test[mode]) },
+    ...(Object.keys(normalise).length ? { normalise } : {}),
+    ...(test.type === "file" ? { file: test.file } : {}),
+    ...(test.box ? { messageKind: test.box } : {}),
+  };
+}
+
+/** function tests: call one function, once per case. */
+function readFunctionTest(test, at, errors) {
+  if (typeof test.function !== "string" || !PY_NAME.test(test.function)) {
+    errors.push(`${at}: give the name of the function to call, like "function: get_quantity" (no brackets).`);
+  }
+  if (!Array.isArray(test.cases) || test.cases.length === 0) {
+    errors.push(`${at}: a function test needs cases: a list, each one with args and/or inputs, and returns and/or prints.`);
+    return null;
+  }
+  const cases = [];
+  test.cases.forEach((c, index) => {
+    const label = `${at}, case ${index + 1}`;
+    if (!isObject(c)) {
+      errors.push(`${label}: each case needs settings like args and returns.`);
+      return;
+    }
+    unknownKeys(c, CASE_KEYS, label, errors);
+    if (c.args !== undefined && (!Array.isArray(c.args) || !c.args.every(isPlain))) {
+      errors.push(`${label}: args should be a list of values to pass in, like [C1, 5]. Use [] for none.`);
+    }
+    if ("returns" in c && !isPlain(c.returns)) errors.push(`${label}: returns should be a value, like 5, "5" (text), true or a list.`);
+    if (c.prints !== undefined && typeof asString(c.prints) !== "string") errors.push(`${label}: prints should be some text.`);
+    if (c.explain !== undefined && typeof c.explain !== "string") errors.push(`${label}: explain should be some text.`);
+    cases.push({
+      args: Array.isArray(c.args) ? c.args : [],
+      inputs: readInputs(c.inputs, label, errors),
+      ...("returns" in c ? { returns: { value: c.returns ?? null } } : {}),
+      ...(c.prints !== undefined ? { prints: asString(c.prints) } : {}),
+      ...(c.explain ? { explain: c.explain } : {}),
+    });
+  });
+  return { function: test.function, cases };
+}
+
+function readNames(value, at, errors) {
+  if (!Array.isArray(value) || value.length === 0 || value.some((n) => typeof n !== "string" || !PY_NAME.test(n))) {
+    errors.push(`${at}: names should be a list like [for, strip] (no brackets after function names).`);
+    return [];
+  }
+  return value;
+}
+
+function readFlag(value, fallback, name, at, errors) {
+  if (value === undefined) return fallback;
+  if (typeof value !== "boolean") errors.push(`${at}: ${name} must be true or false.`);
+  return value === true;
+}
+
+function readCount(value, fallback, name, at, errors) {
+  if (value === undefined) return fallback;
+  if (!Number.isInteger(value) || value < 1) errors.push(`${at}: ${name} must be a whole number, 1 or more.`);
+  return value;
+}
+
+/** static tests: look at the code without running it. */
+function readStaticTest(test, at, errors) {
+  if (!STATIC_RULES.includes(test.rule)) {
+    errors.push(`${at}: rule must be one of: ${STATIC_RULES.join(", ")}.`);
+    return null;
+  }
+  const scoped = ["with-open", "validation-loop", "uses", "avoids"].includes(test.rule);
+  const allowed = {
+    "with-open": ["in"],
+    "validation-loop": ["in", "count", "if-elif"],
+    uses: ["in", "names"],
+    avoids: ["in", "names"],
+    defines: ["names"],
+    comments: ["min", "new-only", "every-function"],
+  }[test.rule];
+  for (const key of KEYS_BY_TYPE.static) {
+    if (key !== "rule" && test[key] !== undefined && !allowed.includes(key)) errors.push(`${at}: "${key}" isn't used by the ${test.rule} rule.`);
+  }
+  const scope = scoped && test.in !== undefined ? test.in : undefined;
+  if (scope !== undefined && (typeof scope !== "string" || !PY_NAME.test(scope))) {
+    errors.push(`${at}: "in" should be a function name, like count_items (no brackets).`);
+  }
+  const where = scope ? { in: scope } : {};
+  switch (test.rule) {
+    case "with-open":
+      return { rule: { type: "with-open", ...where } };
+    case "validation-loop":
+      return {
+        rule: {
+          type: "validation-loop",
+          ...where,
+          count: readCount(test.count, 1, "count", at, errors),
+          ifElif: readFlag(test["if-elif"], false, "if-elif", at, errors),
+        },
+      };
+    case "uses":
+    case "avoids":
+      return { rule: { type: test.rule, ...where, names: readNames(test.names, at, errors) } };
+    case "defines":
+      return { rule: { type: "defines", names: readNames(test.names, at, errors) } };
+    case "comments":
+      return {
+        rule: {
+          type: "comments",
+          min: readCount(test.min, 1, "min", at, errors),
+          newOnly: readFlag(test["new-only"], true, "new-only", at, errors),
+          everyFunction: readFlag(test["every-function"], false, "every-function", at, errors),
+        },
+      };
+  }
+  return null;
+}
+
+/** starter-intact tests: the given code is still there. */
+function readStarterTest(test, at, errors, hasStarter) {
+  if (!hasStarter) errors.push(`${at}: a starter-intact test needs the question to have a starter.`);
+  return {};
+}
 /** Window steps, written as `type: C103` + `into: Item ID`, `click: Save` or `answer: Yes`. */
 function readSteps(list, at, errors) {
   if (list === undefined) return [];

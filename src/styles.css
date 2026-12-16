@@ -318,6 +318,26 @@ button.secondary {
 .marks-summary {
   font-size: 1.05rem;
 }
+.mark-points {
+  margin: 0 0 0.8rem;
+}
+.mark-points ul {
+  list-style: none;
+  padding-left: 0.4rem;
+}
+.mark-points li {
+  margin: 0.3rem 0;
+}
+.mark-result {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mark-points .awarded .mark-result {
+  color: var(--pass);
+}
+.mark-points .not-yet .mark-result {
+  color: var(--fail);
+}
 .step-nav {
   display: flex;
   justify-content: space-between;

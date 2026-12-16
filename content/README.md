@@ -55,7 +55,20 @@ Always rewrite past-paper questions in our own words, keeping the scenario, stru
 
 ## Tests
 
-Each test runs the learner's code and checks one thing. Every test needs an `id`, a `type`, a `title` (learners see it), what to look for, and `expected`: what should happen, in plain words, shown when the test fails.
+Each test checks one thing about the learner's code. Every test needs an `id`, a `type`, a `title` (learners see it), and `expected`: what should happen, in plain words, shown when the test fails. You can add a `hint` too, shown when it fails.
+
+| Type | What it checks |
+| --- | --- |
+| `io` | What the whole program prints |
+| `file` | What's in a file after the program runs |
+| `message` | A tkinter message box |
+| `function` | What one function returns or prints, for given arguments and inputs |
+| `static` | The shape of the code, without running it (e.g. `with open`, a validation loop) |
+| `starter-intact` | The code the question gives hasn't been changed |
+
+There's a worked example of the last three in `topics/validation/cafe-order-quantity.md`.
+
+### Running the whole program
 
 **What the program prints** (`type: io`):
 
@@ -86,9 +99,73 @@ Use `contains:` (the text appears somewhere), `exact:` (the whole output matches
       - answer: "Yes"        # clicks a button in a message box
 ```
 
+### Calling one function (`type: function`)
+
+Calls one function, once for each case, and checks what it returns and/or prints. Only the program's `def`s, imports and simple values (like `FILE = "stock.txt"`) are run first, so the main program at the bottom doesn't get in the way. That means a question can test `get_quantity()` before the learner has written the rest.
+
+```yaml
+  - id: rejects-out-of-range
+    type: function
+    title: Rejects quantities below 1 or above 20
+    function: get_quantity          # just the name, no brackets
+    cases:
+      - inputs: ["0", "3"]          # typed in when the function calls input()
+        returns: 3
+        explain: 0 is too small, so it should be rejected and the user asked again.
+      - args: [C1, 5]               # values passed in: get_quantity("C1", 5)
+        returns: true
+      - args: [Sam]
+        prints: Hello Sam           # its output should contain this
+    expected: Out-of-range quantities should be rejected, and the loop should ask again.
+```
+
+`explain` is optional, but it makes the feedback much more useful: learners see what was called, what came back, and why that matters, e.g. *get_quantity() with inputs 0, 3 returned 0, but it should return 3. 0 is too small, so it should be rejected.*
+
+**Numbers and text are different.** `returns: 5` means the number 5; `returns: "5"` means the text "5". If a learner returns the text by mistake, the feedback says so. Use `returns: true`/`false` for True and False, `returns: null` for None, and `[1, 2]` for a list (a tuple counts as a list).
+
+If a validation loop never accepts a value, the case runs out of inputs, and the feedback says the function asked for more input than the check gives.
+
+### Looking at the code (`type: static`)
+
+Doesn't run anything: it reads the code and checks one `rule`. Add `in: <function name>` to only look inside that function (for `with-open`, `validation-loop`, `uses` and `avoids`).
+
+| Rule | Passes when | Settings |
+| --- | --- | --- |
+| `with-open` | every `open()` is in a `with` statement, and there's at least one | |
+| `validation-loop` | there's a loop written the course way: `valid = False`, `while valid == False:` (or `while not valid:`), and `valid = True` inside | `count:` how many (default 1); `if-elif: true` to also need an if/elif chain inside |
+| `uses` | it uses all of these | `names: [for, elif, strip]` |
+| `avoids` | it uses none of these | `names: [break, global]` |
+| `defines` | it has these functions | `names: [get_quantity, save_order]` |
+| `comments` | it has enough comments | `min:` (default 1); `new-only:` don't count the starter's own (default true); `every-function: true` needs a comment on each function |
+
+`names` can be constructs (`for`, `while`, `if`, `elif`, `else`, `def`, `return`, `try`, `with`, `break`, `continue`, `class`, `global`, `import`, `lambda`) or the names of functions and methods it calls (`input`, `int`, `strip`, `append`, `isdigit`, ...).
+
+```yaml
+  - id: if-elif-chain
+    type: static
+    title: Uses one validation loop with an if/elif chain
+    rule: validation-loop
+    in: get_quantity
+    if-elif: true
+    expected: Check each rule in turn with if and elif, and set valid = True in the final else.
+```
+
+If a learner writes `while True:` with `break` instead, the feedback explains the course's way of writing it.
+
+### Keeping the given code (`type: starter-intact`)
+
+Checks that every line of the starter is still there, in order. Lines with a `...` gap can change, and so can comments and blank lines. Learners can add as many lines as they like. It needs no other settings:
+
+```yaml
+  - id: keeps-starter
+    type: starter-intact
+    title: Keeps the code you were given
+    expected: Only replace the line with the ... gap.
+```
+
 ## Mark schemes
 
-`mark-schemes/<id>.yaml` lists the marking points, in our own words. `tests` says which tests show each point has been met. A point with no tests is left for you or AI feedback to mark. The marks must add up to the question's `marks`.
+`mark-schemes/<id>.yaml` lists the marking points, in our own words. `tests` says which tests show each point has been met: a point is awarded when all of its tests pass. A point with `tests: []` is left for you or AI feedback to mark, and learners are told so. The marks must add up to the question's `marks`. After a check, learners see their marks and which points they've met.
 
 ```yaml
 points:

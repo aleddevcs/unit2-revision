@@ -1,4 +1,4 @@
-﻿# should fail: gui-shows-count
+# should fail: gui-shows-count
 # Adds one outside the loop, so it always counts 1.
 # College cafe stock: window version
 # Type an item's details and press Save to add it to stockDetails.txt.

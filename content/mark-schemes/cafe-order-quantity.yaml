@@ -1,0 +1,17 @@
+# Marking points for cafe-order-quantity, in our own words.
+points:
+  - text: Rejects quantities below 1 and above 20, and asks again.
+    marks: 1
+    tests: [rejects-out-of-range]
+  - text: Rejects input that isn't a whole number, without crashing.
+    marks: 1
+    tests: [rejects-non-numbers]
+  - text: Accepts every valid quantity, including 1 and 20, and returns it.
+    marks: 1
+    tests: [accepts-valid]
+  - text: Uses an if/elif chain inside the loop, setting valid = True only in the final else.
+    marks: 1
+    tests: [if-elif-chain]
+  - text: Shows a suitable message for each kind of mistake.
+    marks: 1
+    tests: []

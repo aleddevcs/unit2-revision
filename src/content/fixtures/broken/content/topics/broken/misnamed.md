@@ -18,6 +18,30 @@ tests:
     title: Second test
     expected: Something
     contains: Hi
+  - id: three
+    type: io
+    title: Third test
+    expected: Something
+    contains: Hi
     exact: Hi
+  - id: four
+    type: function
+    title: Function test
+    expected: Something
+    function: get_quantity()
+    cases:
+      - inputs: ["5"]
+        retuns: 5
+  - id: five
+    type: static
+    title: Static test
+    expected: Something
+    rule: validation-loop
+    names: [for]
+  - id: six
+    type: starter-intact
+    title: Starter test
+    expected: Something
+    contains: Hi
 ---
 The question text.

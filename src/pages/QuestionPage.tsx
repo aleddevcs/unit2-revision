@@ -1,10 +1,12 @@
 import { useCallback, useRef, useState } from "react";
-import { evaluateCheck, type CheckOutcome } from "../checker/checks";
+import type { CheckOutcome } from "../checker/checks";
+import { marksFromChecks } from "../checker/marks";
+import { runOneCheck } from "../checker/runCheck";
 import { CodeEditor } from "../components/CodeEditor";
 import { appendChunk, Console, type ConsoleChunk, type ConsoleKind } from "../components/Console";
 import { RunnerStatus } from "../components/RunnerStatus";
 import { TkWindows } from "../components/TkWindows";
-import { STAGE_LABELS, type MarkPoint, type Question, type Topic } from "../content/types";
+import { STAGE_LABELS, type Question, type Topic } from "../content/types";
 import type { GuiEvent, GuiView } from "../runner/gui";
 import { runner } from "../runner/instance";
 import { describeStatus, type RunResult } from "../runner/PythonRunner";
@@ -17,17 +19,6 @@ interface Props {
   question: Question;
   /** The topic this step belongs to, with the steps either side, for the Back / Next links. */
   topic?: { topic: Topic; previous?: Question; next?: Question };
-}
-
-/** Marks shown by the checks: a marking point counts when all of its tests pass. Points with no tests aren't auto-marked. */
-function marksFromChecks(points: MarkPoint[], outcomes: CheckOutcome[]) {
-  const passed = new Set(outcomes.filter((o) => o.passed).map((o) => o.id));
-  const auto = points.filter((p) => p.tests.length > 0);
-  return {
-    earned: auto.filter((p) => p.tests.every((id) => passed.has(id))).reduce((sum, p) => sum + p.marks, 0),
-    available: auto.reduce((sum, p) => sum + p.marks, 0),
-    notAuto: points.filter((p) => p.tests.length === 0).reduce((sum, p) => sum + p.marks, 0),
-  };
 }
 
 export function QuestionPage({ question, topic }: Props) {
@@ -100,10 +91,16 @@ export function QuestionPage({ question, topic }: Props) {
     setBusy("check");
     setOutcomes(null);
     const results: CheckOutcome[] = [];
+    const context = { files: question.files, starter: question.starter?.code };
     for (const item of question.tests) {
-      const result = await runner.runScripted(code.current, question.files, item.inputs, CHECK_TIMEOUT_MS, item.steps ?? []);
-      if (result.status === "stopped") break;
-      results.push(evaluateCheck(item, result, CHECK_TIMEOUT_MS));
+      let outcome: CheckOutcome | null;
+      try {
+        outcome = await runOneCheck(item, code.current, context, runner, CHECK_TIMEOUT_MS);
+      } catch (error) {
+        outcome = { id: item.id, title: item.title, passed: false, message: `The checker hit a problem: ${String(error)}. Try again.`, details: [] };
+      }
+      if (outcome === null) break; // stopped
+      results.push(outcome);
       setOutcomes([...results]);
     }
     setOutcomes(results);
@@ -179,8 +176,24 @@ export function QuestionPage({ question, topic }: Props) {
             {marks && (
               <p className="marks-summary">
                 Marks shown by the checks: <strong>{marks.earned}</strong> of {marks.available}
-                {marks.notAuto > 0 && ` (${marks.notAuto} more mark${marks.notAuto === 1 ? "" : "s"} need a teacher or AI feedback)`}
+                {marks.notAuto > 0 && ` (${marks.notAuto} more mark${marks.notAuto === 1 ? " needs" : "s need"} a teacher or AI feedback)`}
               </p>
+            )}
+            {marks && (
+              <details className="mark-points">
+                <summary>How the marks were worked out</summary>
+                <ul>
+                  {marks.points.map(({ point, result }, index) => (
+                    <li key={index} className={result}>
+                      <span className="mark-result">
+                        {result === "awarded" ? "✓" : result === "not-yet" ? "✗" : "?"} {point.marks} mark{point.marks === 1 ? "" : "s"}
+                      </span>{" "}
+                      {point.text}
+                      {result === "not-checked" && <em> (needs a teacher or AI feedback)</em>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
             <ul>
               {outcomes.map((outcome) => (

@@ -1,4 +1,4 @@
-﻿# should fail: shows-count
+# should fail: shows-count
 # Prints the function itself instead of calling it.
 # College cafe stock
 # This program adds one item to stockDetails.txt, then shows how many

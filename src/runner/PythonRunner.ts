@@ -2,6 +2,7 @@
 // - One run at a time, each with a time limit (time spent waiting for input doesn't count).
 // - Stop or timeout: terminate the worker and start a fresh one.
 // - input() and tkinter windows: "live" mode if SharedArrayBuffer works, otherwise the "replay" fallback.
+import type { CallResult, CodeFacts } from "./facts";
 import type { GuiEvent, GuiSummary, GuiView } from "./gui";
 import {
   INPUT_BYTES,
@@ -36,8 +37,16 @@ export interface RunResult {
   truncated: boolean;
   /** What the tkinter windows did, if the program used them. */
   gui: GuiSummary | null;
+  /** When a check called one function: what happened (null if the run didn't get that far). */
+  call?: CallResult | null;
   /** Set when something went wrong in the runner itself rather than the learner's program. */
   internalError?: string;
+}
+
+/** A function for a check to call: its name and arguments. */
+export interface CallSpec {
+  name: string;
+  args: unknown[];
 }
 
 export interface InteractiveHandlers {
@@ -55,6 +64,7 @@ interface OnceResult {
   truncated: boolean;
   pending?: Pending;
   gui: GuiSummary | null;
+  call?: CallResult | null;
   internalError?: string;
 }
 
@@ -88,6 +98,7 @@ export class PythonRunner {
   private resolveReady!: (info: ReadyInfo) => void;
   private rejectReady!: (error: Error) => void;
   private active: ActiveRun | null = null;
+  private analyses = new Map<number, (facts: CodeFacts) => void>();
   private nextId = 1;
   private listeners = new Set<(state: RunnerState, info?: ReadyInfo, error?: string) => void>();
   private _state: RunnerState = "loading";
@@ -192,14 +203,40 @@ export class PythonRunner {
    * Run for a check: inputs and window events are given up front.
    * Status "need-input" means the program asked for more input; leftover windows are left open and the run ends.
    */
-  async runScripted(code: string, files: Files, inputs: string[], timeoutMs = 5_000, events: GuiEvent[] = []): Promise<RunResult> {
+  async runScripted(
+    code: string,
+    files: Files,
+    inputs: string[],
+    timeoutMs = 5_000,
+    events: GuiEvent[] = [],
+    call?: CallSpec,
+  ): Promise<RunResult> {
     let output = "";
     let transcript = "";
-    const result = await this.runOnce({ code, files, mode: "scripted", inputs, events, skipChars: 0 }, timeoutMs, (stream, text) => {
+    const request = { code, files, mode: "scripted" as const, inputs, events, skipChars: 0, call: call ? JSON.stringify(call) : undefined };
+    const result = await this.runOnce(request, timeoutMs, (stream, text) => {
       if (stream !== "in") output += text;
       transcript += text;
     });
     return { ...result, output, transcript };
+  }
+
+  /** Look at code without running it (static checks). Rejects if Python stops or doesn't answer in time. */
+  async analyse(code: string, starter = "", timeoutMs = 10_000): Promise<CodeFacts> {
+    if (this.active) throw new Error("Python is already running a program.");
+    await this.readyPromise;
+    const id = this.nextId++;
+    return new Promise<CodeFacts>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.analyses.delete(id);
+        reject(new Error("Python took too long to read the code."));
+      }, timeoutMs);
+      this.analyses.set(id, (facts) => {
+        clearTimeout(timer);
+        resolve(facts);
+      });
+      this.worker.postMessage({ type: "analyse", id, code, starter });
+    });
   }
 
   /** Stop the current program by replacing the worker. */
@@ -264,15 +301,20 @@ export class PythonRunner {
             truncated: message.truncated,
             pending: message.pending,
             gui: parseGui(message.gui),
+            call: message.call === undefined ? undefined : (JSON.parse(message.call) as CallResult | null),
             internalError: message.internalError,
           });
         }
+        break;
+      case "analysed":
+        this.analyses.get(message.id)?.(JSON.parse(message.facts) as CodeFacts);
+        this.analyses.delete(message.id);
         break;
     }
   }
 
   private async runOnce(
-    request: { code: string; files: Files; mode: RunMode; inputs: string[]; events: GuiEvent[]; skipChars: number },
+    request: { code: string; files: Files; mode: RunMode; inputs: string[]; events: GuiEvent[]; skipChars: number; call?: string },
     timeoutMs: number,
     onOutput: (stream: Stream, text: string) => void,
     requestInput?: () => Promise<string | null>,

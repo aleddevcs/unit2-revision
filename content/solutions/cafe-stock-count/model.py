@@ -1,4 +1,4 @@
-﻿# College cafe stock
+# College cafe stock
 # This program adds one item to stockDetails.txt, then shows how many
 # items are on file. Two parts are missing: each is marked with ...
 

@@ -2,9 +2,11 @@
 // the way worker.ts does for a check (scripted mode). Never imported by the site.
 import { loadPyodide, type PyodideInterface } from "pyodide";
 import type { Check } from "../checker/checks";
+import { runOneCheck, type CheckContext, type CheckEngine } from "../checker/runCheck";
+import type { CallResult, CodeFacts } from "../runner/facts";
 import type { GuiEvent, GuiSummary } from "../runner/gui";
 import harnessSource from "../runner/harness.py?raw";
-import type { RunResult } from "../runner/PythonRunner";
+import type { CallSpec, RunResult } from "../runner/PythonRunner";
 
 // Loaded the same way as in worker.ts.
 const shimSources = import.meta.glob("../runner/tkinter/*.py", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -25,6 +27,8 @@ export interface NodeRunOptions {
   files?: Record<string, string>;
   /** Replay mode: running out of events stops the run instead of ending the window loop. */
   replay?: boolean;
+  /** Call one function instead of running the whole program. */
+  call?: CallSpec;
 }
 
 /** Mirrors worker.ts in scripted mode. Call startPython() first. */
@@ -57,13 +61,27 @@ export function runInNode(code: string, options: NodeRunOptions = {}): RunResult
   const note = (text: string) => {
     transcript += text;
   };
-  const status = py.globals.get("_harness_run")(code, readLine, options.files ?? {}, requestGui, note) as RunResult["status"];
+  const call = options.call ? JSON.stringify(options.call) : undefined;
+  const status = py.globals.get("_harness_run")(code, readLine, options.files ?? {}, requestGui, note, call) as RunResult["status"];
+  const callResult = call ? (JSON.parse(String(py.globals.get("_harness_call")())) as CallResult | null) : undefined;
   const files = py.globals.get("_harness_files")().toJs({ dict_converter: Object.fromEntries }) as Record<string, string>;
   const summary = JSON.parse(String(py.globals.get("_harness_gui")())) as GuiSummary | null;
-  return { status, output: stdout + stderr, transcript, files, truncated: false, gui: summary?.used ? summary : null, stdout, stderr };
+  return { status, output: stdout + stderr, transcript, files, truncated: false, gui: summary?.used ? summary : null, call: callResult, stdout, stderr };
 }
 
+/** Python under Node for runOneCheck(). There's no time limit here, so wrong answers must finish. */
+export const nodeEngine: CheckEngine = {
+  runScripted: async (code, files, inputs, _timeoutMs, events, call) => runInNode(code, { inputs, events, files, call }),
+  analyse: async (code, starter) => {
+    if (!py) throw new Error("Call startPython() first.");
+    return JSON.parse(String(py.globals.get("_harness_analyse")(code, starter))) as CodeFacts;
+  },
+};
+
 /** Run one check against some code, as the site does. */
-export function runCheck(code: string, check: Check, files: Record<string, string>) {
-  return runInNode(code, { inputs: check.inputs, events: check.steps, files });
+export async function runCheck(code: string, check: Check, context: CheckContext) {
+  await startPython();
+  const outcome = await runOneCheck(check, code, context, nodeEngine);
+  if (!outcome) throw new Error("Check was stopped");
+  return outcome;
 }

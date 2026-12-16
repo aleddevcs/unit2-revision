@@ -193,11 +193,13 @@ function run(request: RunRequest): void {
   let internalError: string | undefined;
   let files: Record<string, string> = {};
   let gui = "null";
+  let call: string | undefined;
   const harnessRun = py.globals.get("_harness_run");
   const harnessFiles = py.globals.get("_harness_files");
   const harnessGui = py.globals.get("_harness_gui");
+  const harnessCall = py.globals.get("_harness_call");
   try {
-    status = harnessRun(request.code, readLine, request.files, requestGui, note) as WorkerRunStatus;
+    status = harnessRun(request.code, readLine, request.files, requestGui, note, request.call) as WorkerRunStatus;
   } catch (error) {
     internalError = String(error);
   }
@@ -206,6 +208,13 @@ function run(request: RunRequest): void {
     gui = String(harnessGui());
   } catch (error) {
     internalError ??= String(error);
+  }
+  if (request.call) {
+    try {
+      call = String(harnessCall());
+    } catch (error) {
+      internalError ??= String(error);
+    }
   }
   try {
     const result = harnessFiles() as { toJs(options: object): unknown; destroy(): void };
@@ -217,6 +226,7 @@ function run(request: RunRequest): void {
   harnessRun.destroy?.();
   harnessFiles.destroy?.();
   harnessGui.destroy?.();
+  harnessCall.destroy?.();
   ctx.postMessage({
     type: "done",
     id: request.id,
@@ -226,9 +236,23 @@ function run(request: RunRequest): void {
     truncated,
     pending: status === "need-input" ? pending : undefined,
     gui,
+    call,
     internalError,
   });
   current = null;
+}
+
+function analyse(id: number, code: string, starter: string): void {
+  if (!py) return;
+  const harnessAnalyse = py.globals.get("_harness_analyse");
+  let facts: string;
+  try {
+    facts = String(harnessAnalyse(code, starter));
+  } catch (error) {
+    facts = JSON.stringify({ internalError: String(error) });
+  }
+  harnessAnalyse.destroy?.();
+  ctx.postMessage({ type: "analysed", id, facts });
 }
 
 ctx.onmessage = (event) => {
@@ -239,5 +263,7 @@ ctx.onmessage = (event) => {
     );
   } else if (message.type === "run") {
     run(message);
+  } else if (message.type === "analyse") {
+    analyse(message.id, message.code, message.starter);
   }
 };

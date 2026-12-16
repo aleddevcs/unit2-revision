@@ -1,8 +1,7 @@
-﻿// The content pipeline: real content is valid and its tests are proven against model and wrong answers;
+// The content pipeline: real content is valid and its tests are proven against model and wrong answers;
 // embargoed questions and solutions never reach the site; mistakes are explained in plain words.
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildBundle, leakFingerprints, loadContent } from "../../scripts/content.mjs";
-import { evaluateCheck } from "../checker/checks";
 import { runCheck, startPython } from "../test/pyodideNode";
 
 const fixtures = "src/content/fixtures";
@@ -19,17 +18,22 @@ describe("the real content in /content", () => {
     beforeAll(startPython, 60_000);
 
     for (const question of content.questions.filter((q) => q.type === "code")) {
-      it(`${question.id}: the model answer passes every test`, () => {
+      const context = { files: question.files, starter: question.starter?.code };
+
+      it(`${question.id}: the model answer passes every test`, async () => {
         for (const test of question.tests) {
-          const run = runCheck(question.solutions!.model!, test, question.files);
-          const outcome = evaluateCheck(test, run);
-          expect(outcome.passed, `${question.id}, test "${test.id}" failed on the model answer: ${outcome.message}\n${run.transcript}`).toBe(true);
+          const outcome = await runCheck(question.solutions!.model!, test, context);
+          const details = outcome.details.map((d) => `${d.label}:\n${d.text}`).join("\n");
+          expect(outcome.passed, `${question.id}, test "${test.id}" failed on the model answer: ${outcome.message}\n${details}`).toBe(true);
         }
       });
 
       for (const wrong of question.solutions!.wrong) {
-        it(`${question.id}: ${wrong.name} is caught`, () => {
-          const failed = question.tests.filter((test) => !evaluateCheck(test, runCheck(wrong.code, test, question.files)).passed).map((t) => t.id);
+        it(`${question.id}: ${wrong.name} is caught`, async () => {
+          const failed: string[] = [];
+          for (const test of question.tests) {
+            if (!(await runCheck(wrong.code, test, context)).passed) failed.push(test.id);
+          }
           expect(failed.length, `no test caught ${wrong.name}: the tests need to be stricter`).toBeGreaterThan(0);
           for (const id of wrong.shouldFail) {
             expect(failed, `${wrong.name} says it should fail "${id}", but that test passed`).toContain(id);
@@ -100,6 +104,11 @@ describe("mistakes in content files", () => {
     has('two tests have the id "one"');
     has("type must be one of: io, file, message");
     has("give exactly one of contains, exact or regex");
+    has('give the name of the function to call, like "function: get_quantity" (no brackets)');
+    has('case 1: "retuns" isn\'t a setting we know');
+    has('"names" isn\'t used by the validation-loop rule');
+    has('"contains" isn\'t used by starter-intact tests');
+    has("a starter-intact test needs the question to have a starter");
     has("need a source with the attribution text");
     has("the points add up to 1 marks, but the question is worth 2");
     has('the step "no-such-question" doesn\'t match any question id');

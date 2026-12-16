@@ -1,6 +1,10 @@
-// Check types so far: "io" (output), "file" (a file's contents after running) and "message" (tkinter message boxes).
-// Any check can drive a tkinter window first with `steps`.
-// The full engine (function, static, starter-intact, marks) comes later and will read these from /content.
+// Check types, as they come from /content (via scripts/content.mjs):
+//   io, file, message: run the whole program (this file). Any of them can drive a tkinter window first with `steps`.
+//   function: call one function with arguments and inputs (functionCheck.ts).
+//   static: look at the shape of the code without running it (staticCheck.ts).
+//   starter-intact: the supplied starter lines are still there (starterIntact.ts).
+// runCheck.ts runs any of them.
+import type { PlainValue } from "../runner/facts";
 import type { GuiEvent } from "../runner/gui";
 import type { RunResult } from "../runner/PythonRunner";
 
@@ -20,36 +24,83 @@ export interface Normalise {
   ignoreCase?: boolean;
 }
 
-interface BaseCheck {
+interface CheckBase {
   id: string;
   title: string;
+  /** What we expect, in plain words, shown when the check fails. */
+  expectText: string;
+  hint?: string;
+}
+
+interface WholeProgramCheck extends CheckBase {
   inputs: string[];
   /** Window steps, in order. Leave out for programs without a window. */
   steps?: CheckStep[];
   expect: Match;
-  /** What we expect, in plain words, shown when the check fails. */
-  expectText: string;
   normalise?: Normalise;
-  hint?: string;
 }
 
-export interface IoCheck extends BaseCheck {
+export interface IoCheck extends WholeProgramCheck {
   kind: "io";
 }
 
-export interface FileCheck extends BaseCheck {
+export interface FileCheck extends WholeProgramCheck {
   kind: "file";
   file: string;
 }
 
 /** Passes if a message box's text (title and message) matches. */
-export interface MessageCheck extends BaseCheck {
+export interface MessageCheck extends WholeProgramCheck {
   kind: "message";
   /** Only count boxes of this kind: info, warning, error, question. */
   messageKind?: string;
 }
 
-export type Check = IoCheck | FileCheck | MessageCheck;
+export interface FunctionCase {
+  args: PlainValue[];
+  /** Typed in if the function calls input(). */
+  inputs: string[];
+  /** The return value it should give. Wrapped so that "should return None" (null) differs from "not checked". */
+  returns?: { value: PlainValue };
+  /** Text its printed output should contain. */
+  prints?: string;
+  /** Why this case matters, in plain words, e.g. "0 is too small, so it should be rejected". */
+  explain?: string;
+}
+
+/** Calls one function, once per case, each time in a fresh program. */
+export interface FunctionCheck extends CheckBase {
+  kind: "function";
+  function: string;
+  cases: FunctionCase[];
+}
+
+export type StaticRule =
+  /** Every open() is in a `with` statement, and there's at least one. */
+  | { type: "with-open"; in?: string }
+  /** At least `count` validation loops that use a flag (valid = False ... while valid == False), optionally with an if/elif chain. */
+  | { type: "validation-loop"; in?: string; count: number; ifElif: boolean }
+  /** Uses these constructs (for, while, if, elif, def, return, try, with, break, ...) or calls these names (strip, append, len, ...). */
+  | { type: "uses"; names: string[]; in?: string }
+  | { type: "avoids"; names: string[]; in?: string }
+  /** Defines these functions. */
+  | { type: "defines"; names: string[] }
+  /** At least `min` comments; `newOnly` doesn't count the starter's own; `everyFunction` needs one in or just above each def. */
+  | { type: "comments"; min: number; newOnly: boolean; everyFunction: boolean };
+
+/** Looks at the code without running it. */
+export interface StaticCheck extends CheckBase {
+  kind: "static";
+  rule: StaticRule;
+}
+
+/** The starter's lines are all still there, in order (lines with a `...` gap may change). */
+export interface StarterIntactCheck extends CheckBase {
+  kind: "starter-intact";
+}
+
+export type RunCheckKind = IoCheck | FileCheck | MessageCheck;
+export type Check = RunCheckKind | FunctionCheck | StaticCheck | StarterIntactCheck;
 
 export interface Detail {
   label: string;
@@ -91,7 +142,7 @@ export function findFile(files: Record<string, string>, wanted: string): { name:
   return name === undefined ? null : { name, content: files[name], caseMismatch: true };
 }
 
-function show(text: string): string {
+export function show(text: string): string {
   return text === "" ? "(nothing)" : text;
 }
 
@@ -101,7 +152,7 @@ export function describeStep(step: CheckStep): string {
   return `Typed "${step.value}" into "${"field" in step ? step.field : step.var}"`;
 }
 
-function inputsDetail(check: Check): Detail {
+function inputsDetail(check: RunCheckKind): Detail {
   if (check.steps?.length) {
     const lines = [...check.inputs.map((value) => `> ${value}`), ...check.steps.map(describeStep)];
     return { label: "What this check did", text: lines.join("\n") };
@@ -118,7 +169,7 @@ function messagesText(run: RunResult): string {
 }
 
 /** Problems that stop the check before we look at output or files. */
-function runProblem(check: Check, run: RunResult, timeoutMs: number): CheckOutcome | null {
+function runProblem(check: RunCheckKind, run: RunResult, timeoutMs: number): CheckOutcome | null {
   const base = { id: check.id, title: check.title, passed: false, hint: check.hint };
   if (check.steps?.length && run.status !== "timeout" && run.status !== "stopped") {
     if (!run.gui && run.status !== "error") {
@@ -171,7 +222,7 @@ function runProblem(check: Check, run: RunResult, timeoutMs: number): CheckOutco
   }
 }
 
-export function evaluateCheck(check: Check, run: RunResult, timeoutMs = 5_000): CheckOutcome {
+export function evaluateCheck(check: RunCheckKind, run: RunResult, timeoutMs = 5_000): CheckOutcome {
   const problem = runProblem(check, run, timeoutMs);
   if (problem) return problem;
   const base = { id: check.id, title: check.title, hint: check.hint };

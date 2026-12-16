@@ -1,4 +1,4 @@
-﻿# should fail: shows-count
+# should fail: shows-count
 # Opens the file with "w" instead of "a", so saving wipes the other items.
 # College cafe stock
 # This program adds one item to stockDetails.txt, then shows how many
