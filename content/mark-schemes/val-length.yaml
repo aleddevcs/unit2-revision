@@ -1,0 +1,9 @@
+# Marking points for val-length, in our own words.
+points:
+  - text: Names over 30 characters are rejected; 30 is allowed.
+    marks: 1
+    tests:
+      - accepts-30
+      - rejects-long
+common-errors:
+  - Uses >= 30, so a 30-character name is wrongly rejected.

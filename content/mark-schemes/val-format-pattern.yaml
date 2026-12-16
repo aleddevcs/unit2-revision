@@ -1,0 +1,11 @@
+# Marking points for val-format-pattern, in our own words.
+points:
+  - text: Only a letter followed by digits is accepted.
+    marks: 1
+    tests:
+      - accepts-id
+      - rejects-digit-first
+      - rejects-letter-later
+common-errors:
+  - Uses and instead of or, so an ID with only one part wrong gets through.
+  - Counts positions from 1 instead of 0.

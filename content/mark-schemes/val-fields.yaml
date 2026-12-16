@@ -1,0 +1,18 @@
+# Marking points for val-fields, in our own words.
+points:
+  - text: The title is validated in its own loop (presence and length).
+    marks: 1
+    tests:
+      - title-checks
+  - text: The first name is validated in its own loop (presence and length).
+    marks: 1
+    tests:
+      - first-name-checks
+  - text: Each field has its own loop, starting with valid = False.
+    marks: 1
+    tests:
+      - three-loops
+      - accepts-all
+common-errors:
+  - Forgets valid = False before the second loop, so it never runs.
+  - Indents the new loops wrongly, so they end up outside the function.

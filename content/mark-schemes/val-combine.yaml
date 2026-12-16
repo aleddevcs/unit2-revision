@@ -1,0 +1,19 @@
+# Marking points for val-combine, in our own words.
+points:
+  - text: "Presence check: blank IDs are rejected."
+    marks: 1
+    tests:
+      - rejects-blank
+  - text: "Type check: IDs that aren't all digits are rejected."
+    marks: 1
+    tests:
+      - rejects-letters
+      - accepts-id
+  - text: "Length check in the same if / elif chain: more than 10 digits is rejected."
+    marks: 1
+    tests:
+      - rejects-long
+      - uses-loop
+common-errors:
+  - Leaves out one of the three checks.
+  - Writes separate loops for each check, so a later check can let an earlier mistake through.

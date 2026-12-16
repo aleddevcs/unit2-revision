@@ -1,0 +1,9 @@
+# Marking points for fs-decimals, in our own words.
+points:
+  - text: Multiplies the price by the number of tickets.
+    marks: 1
+    tests:
+      - total
+common-errors:
+  - Uses x for multiply instead of *.
+  - Adds instead of multiplying.

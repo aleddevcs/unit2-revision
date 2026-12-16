@@ -1,0 +1,9 @@
+# Marking points for fs-flag, in our own words.
+points:
+  - text: Sets the flag to True when the password is right, so the loop ends.
+    marks: 1
+    tests:
+      - stops-when-right
+common-errors:
+  - Sets the flag in the wrong branch, so the loop ends on a wrong password.
+  - Writes correct == True (a comparison) instead of correct = True (setting it).

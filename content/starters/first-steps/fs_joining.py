@@ -1,0 +1,3 @@
+name = input("Name: ")
+town = input("Town: ")
+...

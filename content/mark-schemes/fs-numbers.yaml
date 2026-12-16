@@ -1,0 +1,8 @@
+# Marking points for fs-numbers, in our own words.
+points:
+  - text: Converts the input to a whole number before adding to it.
+    marks: 1
+    tests:
+      - adds-one
+common-errors:
+  - Adds "1" to the text, giving 161.

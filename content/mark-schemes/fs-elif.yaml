@@ -1,0 +1,15 @@
+# Marking points for fs-elif, in our own words.
+points:
+  - text: Gives Merit for 50 to 69.
+    marks: 1
+    tests:
+      - merit
+      - merit-top
+  - text: Gives Pass for 40 to 49, and Fail below 40.
+    marks: 1
+    tests:
+      - pass
+      - fail
+common-errors:
+  - Uses > 50 instead of >= 50, so 50 gets a Pass.
+  - Puts the Pass check above the Merit check, so Merit never appears.

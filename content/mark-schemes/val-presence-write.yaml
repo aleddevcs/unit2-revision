@@ -1,0 +1,13 @@
+# Marking points for val-presence-write, in our own words.
+points:
+  - text: A blank town is rejected with a message, and a typed town accepted.
+    marks: 1
+    tests:
+      - accepts-town
+      - rejects-blank
+  - text: Uses the valid = False loop, so it asks again until something is typed.
+    marks: 1
+    tests:
+      - uses-loop
+common-errors:
+  - Checks once with an if, but has no loop, so a second blank gets through.

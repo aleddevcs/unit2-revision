@@ -1,0 +1,9 @@
+# Marking points for fs-print, in our own words.
+points:
+  - text: Prints both lines, in the right order.
+    marks: 1
+    tests:
+      - two-lines
+common-errors:
+  - Forgets the quotes around the text.
+  - Puts both sentences in one print(), so they come out on one line.

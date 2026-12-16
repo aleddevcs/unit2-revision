@@ -1,0 +1,16 @@
+# Marking points for val-range-write, in our own words.
+points:
+  - text: Text is rejected by a type check before the range check.
+    marks: 1
+    tests:
+      - rejects-text
+  - text: Numbers outside 1 to 28 are rejected; 1 and 28 are accepted.
+    marks: 1
+    tests:
+      - accepts-1
+      - accepts-28
+      - rejects-out-of-range
+      - uses-loop
+common-errors:
+  - Does the range check first, so typing a word crashes the program.
+  - Forgets one end of the range.

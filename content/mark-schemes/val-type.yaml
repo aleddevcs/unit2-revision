@@ -1,0 +1,11 @@
+# Marking points for val-type, in our own words.
+points:
+  - text: Anything that isn't a whole number is rejected before int() is used.
+    marks: 1
+    tests:
+      - accepts-number
+      - rejects-words
+      - rejects-decimal
+common-errors:
+  - Forgets not, so good numbers are rejected and words accepted.
+  - Uses int() before checking, so typing a word crashes the program.

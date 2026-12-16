@@ -1,0 +1,12 @@
+# Marking points for val-type-decimal, in our own words.
+points:
+  - text: Whole and decimal numbers are accepted; text and two decimal points are rejected.
+    marks: 1
+    tests:
+      - accepts-decimal
+      - accepts-whole
+      - rejects-words
+      - rejects-two-points
+common-errors:
+  - Uses isdigit() on its own, so 37.50 is rejected.
+  - Leaves out the 1, so 3.7.5 is accepted and float() crashes.

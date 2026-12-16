@@ -1,0 +1,9 @@
+# Marking points for fs-if, in our own words.
+points:
+  - text: The condition lets 17 and over through, and stops 16.
+    marks: 1
+    tests:
+      - old-enough
+      - too-young
+common-errors:
+  - Uses > 17, so 17 is wrongly told "Not yet."

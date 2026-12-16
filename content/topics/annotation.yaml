@@ -2,7 +2,7 @@
 id: annotation
 title: Annotating code
 section: B
-order: 4
+order: 5
 description: Explain what each part of a program does, with comments that say why, not just what.
 steps:
   - annotate-bike-hire

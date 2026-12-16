@@ -13,7 +13,7 @@ Everything learners see comes from the files in this folder. You can add or chan
 | `solutions/` | A model answer and at least one wrong answer per code question. Only the automatic checks use these. They are never put on the site. |
 | `prompts/` | The AI-feedback prompt template (`feedback.md`). |
 | `exams/` | Exam papers: one `.yaml` file each, listing its questions. Learners do them in IDLE against the clock. |
-| `learn/` | A short lesson for each topic, which learners read before step 1. One Markdown file per topic, named after the topic's id, e.g. `learn/validation.md`. |
+| `learn/` | A short lesson for each topic, which learners read before step 1. One Markdown file per topic, named after the topic's id, e.g. `learn/file-handling.md`. Optional: a topic made of `stage: learn` steps (like First steps and Validation) teaches inside the steps instead, so it doesn't need one. |
 
 Topics appear on the home page in the order of their `order:` setting (1 first). Topics without one come after, sorted by title.
 
@@ -44,7 +44,7 @@ title: "Cafe stock: count the items on file"
 section: B                      # A or B
 type: code
 skill: file-handling
-stage: guided                   # guided, reorder, partial, independent, past-paper or exam
+stage: guided                   # learn, guided, reorder, partial, independent, past-paper or exam
 marks: 2
 starter: cafe-stock/stock.py    # from starters/
 files:                          # data files the program can open, from starters/

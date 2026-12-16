@@ -1,0 +1,9 @@
+# Marking points for fs-functions, in our own words.
+points:
+  - text: Calls the function twice.
+    marks: 1
+    tests:
+      - called-twice
+common-errors:
+  - Writes greet without brackets, which doesn't call it.
+  - Indents the call, so it ends up inside the function.

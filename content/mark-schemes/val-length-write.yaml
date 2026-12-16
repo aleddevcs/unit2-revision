@@ -1,0 +1,15 @@
+# Marking points for val-length-write, in our own words.
+points:
+  - text: Blank postcodes are rejected, and so are postcodes over 8 characters.
+    marks: 1
+    tests:
+      - accepts-8
+      - rejects-blank
+      - rejects-long
+  - text: One validation loop with an if / elif chain, a message for each mistake.
+    marks: 1
+    tests:
+      - uses-loop
+common-errors:
+  - Only checks one of the two rules.
+  - Uses two separate if statements, so a blank postcode gets two messages.

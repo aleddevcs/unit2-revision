@@ -1,0 +1,14 @@
+# Marking points for val-lookup-write, in our own words.
+points:
+  - text: A list of allowed sizes, and a lookup check against it.
+    marks: 1
+    tests:
+      - rejects-other
+      - rejects-blank
+  - text: Any capitals are accepted, and the size is saved capitalised.
+    marks: 1
+    tests:
+      - accepts-size
+      - uses-loop
+common-errors:
+  - Saves the size as it was typed, so medium and Medium are stored differently.

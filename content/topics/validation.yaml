@@ -2,10 +2,26 @@
 id: validation
 title: Validating input
 section: B
-order: 1
-description: Keep asking until the user types something sensible, with a clear message each time they don't.
+order: 2
+description: "Keep asking until the user types something sensible: presence, length, type, range, lookup and format checks, one at a time, then all together."
 steps:
-  - cafe-order-quantity
+  - val-loop
+  - val-presence
+  - val-presence-write
+  - val-length
+  - val-length-range
+  - val-length-write
   - item-name-reorder
-  - club-signup-fields
-  - concert-seat-checks
+  - val-type
+  - val-type-decimal
+  - val-range
+  - val-range-write
+  - cafe-order-quantity
+  - val-lookup
+  - val-lookup-write
+  - val-format-letters
+  - val-format-pattern
+  - val-format-write
+  - val-combine
+  - val-fields
+  - val-member

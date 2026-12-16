@@ -1,0 +1,19 @@
+# A skill pathway: the steps learners work through, in order.
+id: first-steps
+title: First steps in Python
+section: B
+order: 1
+description: "Start here if you're new to Python: printing, asking questions, numbers, decisions, loops and functions, one small step at a time."
+steps:
+  - fs-print
+  - fs-input
+  - fs-joining
+  - fs-numbers
+  - fs-decimals
+  - fs-if
+  - fs-elif
+  - fs-while
+  - fs-flag
+  - fs-functions
+  - fs-return
+  - fs-cinema

@@ -1,0 +1,38 @@
+# Marking points for val-member, in our own words.
+points:
+  - text: A complete set of good details is accepted and shown.
+    marks: 1
+    tests:
+      - all-good
+  - text: "Member ID: presence, type and length checks."
+    marks: 1
+    tests:
+      - id-checks
+  - text: "Name: presence, length and format checks."
+    marks: 1
+    tests:
+      - name-checks
+  - text: "Membership type: lookup check, saved capitalised."
+    marks: 1
+    tests:
+      - type-lookup
+  - text: "Age: type and range checks, with the right boundaries."
+    marks: 1
+    tests:
+      - age-checks
+  - text: "Postcode: presence, length and format checks."
+    marks: 1
+    tests:
+      - postcode-checks
+  - text: One validation loop per field, each starting with valid = False.
+    marks: 1
+    tests:
+      - five-loops
+  - text: The program is in an add_member() function, with clear prompts and messages.
+    marks: 1
+    tests:
+      - has-function
+common-errors:
+  - Leaves out a check on one field.
+  - Does the range check before the type check, so typing a word crashes it.
+  - Uses > 16 instead of < 16, so 16-year-olds are rejected.

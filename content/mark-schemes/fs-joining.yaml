@@ -1,0 +1,8 @@
+# Marking points for fs-joining, in our own words.
+points:
+  - text: Joins the text and variables with the right spaces and full stop.
+    marks: 1
+    tests:
+      - joined
+common-errors:
+  - Leaves out the spaces, giving Samlives inSwansea.

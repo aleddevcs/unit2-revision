@@ -1,0 +1,12 @@
+# Marking points for val-range, in our own words.
+points:
+  - text: Ages below 1 or above 20 are rejected; 1 and 20 are accepted.
+    marks: 1
+    tests:
+      - accepts-lowest
+      - accepts-highest
+      - rejects-low
+      - rejects-high
+common-errors:
+  - Uses and instead of or, so nothing is ever out of range.
+  - Uses <= 1 or >= 20, so the boundaries are rejected.

@@ -1,0 +1,9 @@
+# Marking points for val-presence, in our own words.
+points:
+  - text: A blank name is rejected with a message; a typed name is accepted.
+    marks: 1
+    tests:
+      - accepts-name
+      - rejects-blank
+common-errors:
+  - Compares with " " (a space) instead of "" (nothing).

@@ -1,0 +1,14 @@
+# Marking points for val-format-write, in our own words.
+points:
+  - text: Postcodes without a space are rejected by a format check.
+    marks: 1
+    tests:
+      - accepts-postcode
+      - rejects-no-space
+  - text: Presence and length are checked too, in one if / elif chain.
+    marks: 1
+    tests:
+      - rejects-blank-long
+      - uses-loop
+common-errors:
+  - Writes " " in postcode instead of " " not in postcode, so the check is the wrong way round.

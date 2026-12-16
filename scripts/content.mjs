@@ -10,7 +10,7 @@ import { basename, extname, join, relative, resolve } from "node:path";
 import { marked } from "marked";
 import { parse as parseYaml } from "yaml";
 
-export const STAGES = ["guided", "reorder", "partial", "independent", "past-paper", "exam"];
+export const STAGES = ["guided", "reorder", "partial", "independent", "past-paper", "exam", "learn"];
 export const QUESTION_TYPES = ["code", "reorder"];
 export const TEST_TYPES = ["io", "file", "message", "function", "static", "starter-intact"];
 export const SECTIONS = ["A", "B"];

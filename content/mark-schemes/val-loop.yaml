@@ -1,0 +1,9 @@
+# Marking points for val-loop, in our own words.
+points:
+  - text: Sets valid = True for a good answer, so the loop ends; bad answers are asked again.
+    marks: 1
+    tests:
+      - accepts-good
+      - asks-again
+common-errors:
+  - Sets valid = True in the wrong branch, so bad answers are accepted.

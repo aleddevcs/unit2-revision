@@ -1,0 +1,10 @@
+# Marking points for val-length-range, in our own words.
+points:
+  - text: IDs of 1 to 10 characters are accepted; blank and longer IDs are rejected.
+    marks: 1
+    tests:
+      - accepts-10
+      - rejects-blank
+      - rejects-long
+common-errors:
+  - Only checks the upper limit, so a blank ID gets through.

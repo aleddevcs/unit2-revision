@@ -1,0 +1,8 @@
+# Marking points for fs-input, in our own words.
+points:
+  - text: Asks a second question, stores the answer in a variable and shows it.
+    marks: 1
+    tests:
+      - asks-food
+common-errors:
+  - Puts the variable name in quotes, so it prints the word "food" instead of the answer.

@@ -1,0 +1,11 @@
+# Marking points for val-lookup, in our own words.
+points:
+  - text: Only species on the list are accepted, whatever capitals are used.
+    marks: 1
+    tests:
+      - accepts-listed
+      - accepts-lowercase
+      - rejects-unlisted
+common-errors:
+  - Forgets capitalize(), so dog is rejected.
+  - Uses in instead of not in, so the check is the wrong way round.

@@ -1,9 +1,10 @@
 // The content the site is built with (made by scripts/content.mjs from the files in /content).
 import type { Check } from "../checker/checks";
 
-export type Stage = "guided" | "reorder" | "partial" | "independent" | "past-paper" | "exam";
+export type Stage = "learn" | "guided" | "reorder" | "partial" | "independent" | "past-paper" | "exam";
 
 export const STAGE_LABELS: Record<Stage, string> = {
+  learn: "Learn",
   guided: "Guided",
   reorder: "Reorder",
   partial: "Partly written",

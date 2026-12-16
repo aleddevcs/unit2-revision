@@ -1,0 +1,26 @@
+# Marking points for fs-cinema, in our own words.
+points:
+  - text: Under-12s are charged £5.
+    marks: 1
+    tests:
+      - child
+  - text: 12 to 17 are charged £7, including both ends of the band.
+    marks: 1
+    tests:
+      - teen
+  - text: 18 and over are charged £9.
+    marks: 1
+    tests:
+      - adult
+  - text: The loop keeps selling until "no", and counts the tickets sold.
+    marks: 1
+    tests:
+      - keeps-selling
+  - text: The steps for one ticket are grouped in a buy_ticket() function.
+    marks: 1
+    tests:
+      - has-function
+common-errors:
+  - Uses <= 12, so a 12-year-old pays the child price.
+  - Asks for another ticket only once, instead of in a loop.
+  - Forgets str() when joining the price with +, which causes an error.

@@ -1,0 +1,9 @@
+# Marking points for val-format-letters, in our own words.
+points:
+  - text: Names with anything other than letters and spaces are rejected.
+    marks: 1
+    tests:
+      - accepts-name
+      - rejects-digits
+common-errors:
+  - Uses isalpha() without removing spaces, so Sam Jones is rejected.

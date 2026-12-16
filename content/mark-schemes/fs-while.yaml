@@ -1,0 +1,9 @@
+# Marking points for fs-while, in our own words.
+points:
+  - text: The loop repeats until "yes" is typed.
+    marks: 1
+    tests:
+      - repeats
+      - stops
+common-errors:
+  - Uses == "yes", so the loop runs only when the answer is already yes.

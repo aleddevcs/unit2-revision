@@ -1,0 +1,9 @@
+# Marking points for fs-return, in our own words.
+points:
+  - text: Returns the age, so the main program can use it.
+    marks: 1
+    tests:
+      - returns-age
+      - uses-it
+common-errors:
+  - Prints the age instead of returning it, so the main program gets None.
