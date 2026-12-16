@@ -1,0 +1,108 @@
+﻿// The content pipeline: real content is valid and its tests are proven against model and wrong answers;
+// embargoed questions and solutions never reach the site; mistakes are explained in plain words.
+import { beforeAll, describe, expect, it } from "vitest";
+import { buildBundle, leakFingerprints, loadContent } from "../../scripts/content.mjs";
+import { evaluateCheck } from "../checker/checks";
+import { runCheck, startPython } from "../test/pyodideNode";
+
+const fixtures = "src/content/fixtures";
+
+describe("the real content in /content", () => {
+  const content = loadContent(".", { withSolutions: true });
+
+  it("has no mistakes", () => {
+    expect(content.errors).toEqual([]);
+    expect(content.questions.length).toBeGreaterThan(0);
+  });
+
+  describe("every question's tests are proven before release", () => {
+    beforeAll(startPython, 60_000);
+
+    for (const question of content.questions.filter((q) => q.type === "code")) {
+      it(`${question.id}: the model answer passes every test`, () => {
+        for (const test of question.tests) {
+          const run = runCheck(question.solutions!.model!, test, question.files);
+          const outcome = evaluateCheck(test, run);
+          expect(outcome.passed, `${question.id}, test "${test.id}" failed on the model answer: ${outcome.message}\n${run.transcript}`).toBe(true);
+        }
+      });
+
+      for (const wrong of question.solutions!.wrong) {
+        it(`${question.id}: ${wrong.name} is caught`, () => {
+          const failed = question.tests.filter((test) => !evaluateCheck(test, runCheck(wrong.code, test, question.files)).passed).map((t) => t.id);
+          expect(failed.length, `no test caught ${wrong.name}: the tests need to be stricter`).toBeGreaterThan(0);
+          for (const id of wrong.shouldFail) {
+            expect(failed, `${wrong.name} says it should fail "${id}", but that test passed`).toContain(id);
+          }
+        });
+      }
+    }
+  });
+});
+
+describe("what the site gets", () => {
+  const content = loadContent(`${fixtures}/basic`, { withSolutions: true });
+
+  it("reads public and private content", () => {
+    expect(content.errors).toEqual([]);
+    expect(content.questions.map((q) => q.id).sort()).toEqual(["hidden-mock-question", "visible-step"]);
+  });
+
+  it("leaves embargoed questions out, including from topic steps", () => {
+    const bundle = buildBundle(content);
+    expect(Object.keys(bundle.questions)).toEqual(["visible-step"]);
+    expect(bundle.topics[0].steps).toEqual(["visible-step"]);
+    expect(bundle.preview).toBe(false);
+    expect(JSON.stringify(bundle)).not.toContain("octopus");
+  });
+
+  it("never includes model or wrong answers", () => {
+    const text = JSON.stringify(buildBundle(content, { includeEmbargoed: true }));
+    expect(text).not.toContain("zebra parade");
+    expect(text).not.toContain("Goodbye");
+    expect(text).not.toContain("solutions");
+  });
+
+  it("only shows embargoed questions in a local preview, and says so", () => {
+    const bundle = buildBundle(content, { includeEmbargoed: true });
+    expect(Object.keys(bundle.questions).sort()).toEqual(["hidden-mock-question", "visible-step"]);
+    expect(bundle.preview).toBe(true);
+  });
+
+  it("turns Markdown into HTML and keeps the starter and tests", () => {
+    const question = buildBundle(content).questions["visible-step"];
+    expect(question.promptHtml).toContain("<strong>name</strong>");
+    expect(question.hintsHtml[0]).toContain("<strong>print</strong>");
+    expect(question.starter).toEqual({ name: "start.py", code: 'name = input("Name: ")\n' });
+    expect(question.tests[0]).toMatchObject({ kind: "io", id: "says-hello", inputs: ["Sam"], expect: { mode: "contains", value: "Hello Sam" } });
+  });
+
+  it("gives the leak check text from embargoed questions and solutions", () => {
+    const fingerprints = leakFingerprints(content).map((f) => f.text);
+    expect(fingerprints.some((f) => f.includes("purple octopus timetable"))).toBe(true);
+    expect(fingerprints.some((f) => f.includes("zebra parade"))).toBe(true);
+    // The starter's own lines are public, so they aren't treated as leaks.
+    expect(fingerprints.some((f) => f.startsWith("name input"))).toBe(false);
+  });
+});
+
+describe("mistakes in content files", () => {
+  const { errors } = loadContent(`${fixtures}/broken`, { withSolutions: true });
+  const has = (text: string) => expect(errors.some((e) => e.includes(text)), `expected an error containing: ${text}\nGot:\n${errors.join("\n")}`).toBe(true);
+
+  it("are explained in plain words, with the file name", () => {
+    expect(errors.every((e) => e.startsWith("content/"))).toBe(true);
+    has('the file name should match the id, so call it misnamed-question.md');
+    has('stage must be one of: guided, reorder');
+    has('"hint" isn\'t a setting we know');
+    has("can't find the starter file starters/nowhere/missing.py");
+    has('add "expected:"');
+    has('two tests have the id "one"');
+    has("type must be one of: io, file, message");
+    has("give exactly one of contains, exact or regex");
+    has("need a source with the attribution text");
+    has("the points add up to 1 marks, but the question is worth 2");
+    has('the step "no-such-question" doesn\'t match any question id');
+    has("add a model answer at solutions/<id>/model.py");
+  });
+});

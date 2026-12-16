@@ -1,11 +1,10 @@
 import { useCallback, useRef, useState } from "react";
-import { evaluateCheck, type Check, type CheckOutcome } from "../checker/checks";
+import { evaluateCheck, type CheckOutcome } from "../checker/checks";
 import { CodeEditor } from "../components/CodeEditor";
 import { appendChunk, Console, type ConsoleChunk, type ConsoleKind } from "../components/Console";
 import { RunnerStatus } from "../components/RunnerStatus";
 import { TkWindows } from "../components/TkWindows";
-import { infiniteLoopSnippet, inputSnippet, stockChecks, stockFiles, stockStarter } from "../demo/stockTask";
-import { stockWindowChecks, stockWindowFiles, stockWindowStarter } from "../demo/stockWindowTask";
+import { STAGE_LABELS, type MarkPoint, type Question, type Topic } from "../content/types";
 import type { GuiEvent, GuiView } from "../runner/gui";
 import { runner } from "../runner/instance";
 import { describeStatus, type RunResult } from "../runner/PythonRunner";
@@ -14,26 +13,27 @@ import { useRunnerState } from "../runner/useRunner";
 const RUN_TIMEOUT_MS = 10_000;
 const CHECK_TIMEOUT_MS = 5_000;
 
-interface Snippet {
-  label: string;
-  code: string;
-  files: Record<string, string>;
-  checks: Check[];
+interface Props {
+  question: Question;
+  /** The topic this step belongs to, with the steps either side, for the Back / Next links. */
+  topic?: { topic: Topic; previous?: Question; next?: Question };
 }
 
-const snippets: Record<string, Snippet> = {
-  task: { label: "Cafe stock task", code: stockStarter, files: stockFiles, checks: stockChecks },
-  window: { label: "Cafe stock task (window version)", code: stockWindowStarter, files: stockWindowFiles, checks: stockWindowChecks },
-  input: { label: "input() test", code: inputSnippet, files: {}, checks: [] },
-  loop: { label: "Stop test (endless loop)", code: infiniteLoopSnippet, files: {}, checks: [] },
-};
-type SnippetKey = keyof typeof snippets;
+/** Marks shown by the checks: a marking point counts when all of its tests pass. Points with no tests aren't auto-marked. */
+function marksFromChecks(points: MarkPoint[], outcomes: CheckOutcome[]) {
+  const passed = new Set(outcomes.filter((o) => o.passed).map((o) => o.id));
+  const auto = points.filter((p) => p.tests.length > 0);
+  return {
+    earned: auto.filter((p) => p.tests.every((id) => passed.has(id))).reduce((sum, p) => sum + p.marks, 0),
+    available: auto.reduce((sum, p) => sum + p.marks, 0),
+    notAuto: points.filter((p) => p.tests.length === 0).reduce((sum, p) => sum + p.marks, 0),
+  };
+}
 
-export function TryItPage() {
+export function QuestionPage({ question, topic }: Props) {
   const { state } = useRunnerState();
-  const [snippet, setSnippet] = useState<SnippetKey>("task");
   const [docVersion, setDocVersion] = useState(0);
-  const code = useRef<string>(snippets.task.code);
+  const code = useRef<string>(question.starter?.code ?? "");
   const [chunks, setChunks] = useState<ConsoleChunk[]>([]);
   const [busy, setBusy] = useState<null | "run" | "check">(null);
   const [inputResolver, setInputResolver] = useState<((line: string | null) => void) | null>(null);
@@ -41,13 +41,13 @@ export function TryItPage() {
   const [outcomes, setOutcomes] = useState<CheckOutcome[] | null>(null);
   const [guiView, setGuiView] = useState<GuiView | null>(null);
   const [guiResolver, setGuiResolver] = useState<((event: GuiEvent | null) => void) | null>(null);
-  const current = snippets[snippet];
+  const [hintsShown, setHintsShown] = useState(0);
 
   const write = useCallback((kind: ConsoleKind, text: string) => setChunks((current) => appendChunk(current, kind, text)), []);
 
-  const loadSnippet = (key: SnippetKey) => {
-    setSnippet(key);
-    code.current = snippets[key].code;
+  const startAgain = () => {
+    if (!window.confirm("Start again? Your code will go back to how it started.")) return;
+    code.current = question.starter?.code ?? "";
     setDocVersion((v) => v + 1);
     setChunks([]);
     setOutcomes(null);
@@ -61,7 +61,7 @@ export function TryItPage() {
     setLastFiles(null);
     const result = await runner.runInteractive(
       code.current,
-      current.files,
+      question.files,
       {
         onOutput: (stream, text) => write(stream, text),
         requestInput: () =>
@@ -100,8 +100,8 @@ export function TryItPage() {
     setBusy("check");
     setOutcomes(null);
     const results: CheckOutcome[] = [];
-    for (const item of current.checks) {
-      const result = await runner.runScripted(code.current, current.files, item.inputs, CHECK_TIMEOUT_MS, item.steps ?? []);
+    for (const item of question.tests) {
+      const result = await runner.runScripted(code.current, question.files, item.inputs, CHECK_TIMEOUT_MS, item.steps ?? []);
       if (result.status === "stopped") break;
       results.push(evaluateCheck(item, result, CHECK_TIMEOUT_MS));
       setOutcomes([...results]);
@@ -117,48 +117,71 @@ export function TryItPage() {
   };
 
   const passed = outcomes?.filter((o) => o.passed).length ?? 0;
+  const marks = outcomes && question.markScheme && outcomes.length === question.tests.length ? marksFromChecks(question.markScheme, outcomes) : null;
 
   return (
     <div className="lesson">
       <section className="lesson-instructions" aria-labelledby="task-heading">
-        <h2 id="task-heading">Try the code runner</h2>
-        <p>This page tests that Python works in this browser. Nothing you type leaves this computer.</p>
-        <ol>
-          <li>
-            Press <strong>Run</strong>. Answer the questions in the console at the bottom.
-          </li>
-          <li>
-            The program adds your item to <code>stockDetails.txt</code>. The file's contents appear under the console
-            after it runs.
-          </li>
-          <li>
-            Press <strong>Check</strong>. One check should pass and one should fail.
-          </li>
-          <li>
-            Fill in the two parts marked <code>...</code>, then press <strong>Check</strong> again.
-          </li>
-          <li>
-            Load <em>Stop test</em>, press <strong>Run</strong>, then <strong>Stop</strong>.
-          </li>
-        </ol>
+        {topic && (
+          <p className="breadcrumb">
+            <a href="#/">All topics</a> › {topic.topic.title}
+          </p>
+        )}
+        <h2 id="task-heading">{question.title}</h2>
+        <p className="question-meta">
+          <span className="stage">{STAGE_LABELS[question.stage]}</span>
+          <span>
+            {question.marks} mark{question.marks === 1 ? "" : "s"}
+          </span>
+          {question.embargoed && <span className="embargoed">Embargoed: preview only</span>}
+        </p>
+        {question.source && (
+          <p className="source">
+            {question.source.text}.{" "}
+            <a href={question.source.url} target="_blank" rel="noreferrer">
+              Official paper
+            </a>
+          </p>
+        )}
+        <div className="prompt" dangerouslySetInnerHTML={{ __html: question.promptHtml }} />
+        {question.video && (
+          <p>
+            <a href={question.video} target="_blank" rel="noreferrer">
+              Watch the video for this step
+            </a>
+          </p>
+        )}
+
+        {question.hintsHtml.length > 0 && (
+          <div className="hints">
+            {question.hintsHtml.slice(0, hintsShown).map((hint, index) => (
+              <p key={index} className="hint-box">
+                <strong>Hint {index + 1}:</strong> <span dangerouslySetInnerHTML={{ __html: hint }} />
+              </p>
+            ))}
+            {hintsShown < question.hintsHtml.length && (
+              <button type="button" className="secondary" onClick={() => setHintsShown((n) => n + 1)}>
+                {hintsShown === 0 ? "Show a hint" : "Show another hint"}
+              </button>
+            )}
+          </div>
+        )}
+
         <p className="small">
           Tip: in the editor, Tab indents. Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to move out of it.
         </p>
-        <label className="snippet-picker">
-          Load code:{" "}
-          <select value={snippet} onChange={(e) => loadSnippet(e.target.value as SnippetKey)} disabled={busy !== null}>
-            {Object.entries(snippets).map(([key, value]) => (
-              <option key={key} value={key}>
-                {value.label}
-              </option>
-            ))}
-          </select>
-        </label>
+
         {outcomes && (
           <section className="results" aria-live="polite" aria-labelledby="results-heading">
             <h3 id="results-heading">
-              Checks: {passed} of {current.checks.length} passed
+              Checks: {passed} of {question.tests.length} passed
             </h3>
+            {marks && (
+              <p className="marks-summary">
+                Marks shown by the checks: <strong>{marks.earned}</strong> of {marks.available}
+                {marks.notAuto > 0 && ` (${marks.notAuto} more mark${marks.notAuto === 1 ? "" : "s"} need a teacher or AI feedback)`}
+              </p>
+            )}
             <ul>
               {outcomes.map((outcome) => (
                 <li key={outcome.id} className={outcome.passed ? "pass" : "fail"}>
@@ -179,6 +202,13 @@ export function TryItPage() {
             </ul>
           </section>
         )}
+
+        {topic && (topic.previous || topic.next) && (
+          <nav className="step-nav" aria-label="Steps in this topic">
+            {topic.previous ? <a href={`#/q/${topic.previous.id}`}>‹ {topic.previous.title}</a> : <span />}
+            {topic.next && <a href={`#/q/${topic.next.id}`}>{topic.next.title} ›</a>}
+          </nav>
+        )}
       </section>
 
       <section className="lesson-work" aria-label="Code and output">
@@ -186,16 +216,19 @@ export function TryItPage() {
           <button type="button" onClick={run} disabled={busy !== null || state !== "ready"}>
             Run
           </button>
-          <button type="button" onClick={check} disabled={busy !== null || state !== "ready" || current.checks.length === 0}>
+          <button type="button" onClick={check} disabled={busy !== null || state !== "ready" || question.tests.length === 0}>
             Check
           </button>
           <button type="button" className="stop" onClick={stop} disabled={busy === null}>
             Stop
           </button>
+          <button type="button" className="secondary" onClick={startAgain} disabled={busy !== null}>
+            Start again
+          </button>
           <RunnerStatus />
         </div>
         <CodeEditor
-          docKey={`${snippet}-${docVersion}`}
+          docKey={`${question.id}-${docVersion}`}
           initialValue={code.current}
           onChange={(value) => (code.current = value)}
           label="Python code editor"

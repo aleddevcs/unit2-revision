@@ -1,0 +1,4 @@
+points:
+  - text: Prints done
+    marks: 1
+    tests: [runs]

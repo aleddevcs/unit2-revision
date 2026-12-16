@@ -30,7 +30,9 @@ A front-end-only revision site for WJEC/Eduqas AS Computer Science Unit 2 (Secti
 - tkinter doesn't run in Pyodide. GUI code is checked through a headless stub, or marked "run this one in IDLE". Keep logic in functions the engine can call.
 
 ## Content
-- Content lives in `/content` (`topics/`, `papers/`, `starters/`, `mark-schemes/`, `prompts/`) as Markdown/YAML. The teacher must be able to add questions without touching code.
+- Content lives in `/content` (`topics/`, `papers/`, `starters/`, `mark-schemes/`, `solutions/`, `prompts/`) as Markdown/YAML. The teacher must be able to add questions without touching code. `content/README.md` is the teacher's guide to the format: keep it up to date when the format changes.
+- Embargoed questions live in `content-private/` (gitignored, same layout, on the teacher's PC only), because the repo is public. Everything there must have `embargoed: true`, and nothing in `content/` may. CI fails if `content-private/` or an embargoed question is committed. `npm run preview-embargoed` (dev server only) shows them under a warning banner.
+- `scripts/content.mjs` reads and validates content (plain-English errors with file names) and builds the site bundle (`virtual:content`, in `vite.config.ts`). The bundle never includes solutions or embargoed questions. `check-dist` also fingerprints solution lines and embargoed text against `dist/`.
 - Question fields: `id`, `paper`, `section`, `marks`, `type`, `skill`, `stage`, `prompt`, `starter`, `tests`, `markScheme`, `hints[]`, `video`, `source`, `embargoed`.
 - Test types are declared in content: `io`, `file`, `function`, `static`, `starter-intact`. Adding a question must not need code changes.
 - Every question's tests must pass against a model solution and fail against a deliberately wrong one before release. CI enforces this.
@@ -56,7 +58,8 @@ The GitHub repo is the master copy. Work happens in two places:
 - Before starting on the PC, pull the latest `main` (GitHub Desktop → Fetch origin → Pull), because cloud work may have changed it.
 
 ## Commands and layout
-- `npm run dev` / `npm test` / `npm run build` (includes `scripts/check-dist.mjs`) / `npm run preview`.
+- `npm run dev` / `npm test` / `npm run build` (includes `scripts/check-dist.mjs`) / `npm run preview` / `npm run check-content` / `npm run preview-embargoed`.
+- Pages: `#/` topics and past papers (`src/pages/HomePage.tsx`), `#/q/<id>` a question (`QuestionPage.tsx`), `#/check` diagnostics.
 - In the cloud, `git` and pushing work normally. On the teacher's PC, `git` isn't on PATH: use GitHub Desktop's copy at `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. The terminal there has no stored credentials, so the teacher pushes and pulls with GitHub Desktop.
 - Python runner: `src/runner/` (`PythonRunner.ts` on the page, `worker.ts` + `harness.py` in the worker). The browser tkinter is `src/runner/tkinter/` (drawn by `src/components/TkWindows.tsx`; checks drive it with `steps` that find boxes by their label text and buttons by their text). `src/runner/tkinter.test.ts` runs the real harness in Pyodide under Node. Checks: `src/checker/`. Pyodide is copied from `node_modules` into `public/pyodide/` at build (gitignored).
 - The Claude browser pane can't verify the coi-serviceworker path. On localhost it's already isolated; on github.io the service worker fails to register there ("unknown error fetching the script") and the site falls back to replay input. Real Chrome 158 on GitHub Pages was confirmed live-mode, all checks green (14 Dec 2026). Test the service-worker path in real Chrome/Edge using `#/check`.

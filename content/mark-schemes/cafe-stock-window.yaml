@@ -1,0 +1,5 @@
+# Marking points for cafe-stock-window, in our own words.
+points:
+  - text: Adds one to the count for each line in the file, so Count shows the right number.
+    marks: 1
+    tests: [gui-shows-count]

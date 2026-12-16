@@ -1,0 +1,9 @@
+# A skill pathway: the steps learners work through, in order.
+# Each step is the id of a question file in content/topics/ or content/papers/.
+id: file-handling
+title: Reading and writing files
+section: B
+description: Save records to a text file, then read the file back to count or search them.
+steps:
+  - cafe-stock-count
+  - cafe-stock-window

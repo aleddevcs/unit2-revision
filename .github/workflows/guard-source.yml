@@ -1,7 +1,8 @@
-name: Guard private source material
+name: Guard private material and check
 
-# Fails if anything from /source (WJEC papers, mark schemes, starters, the
-# embargoed 2026 paper) or any PDF has been committed. See CLAUDE.md.
+# Fails if anything private has been committed: /source (WJEC papers, mark schemes, starters, the embargoed
+# 2026 paper), any PDF, content-private/, or a question marked embargoed. Then runs the tests and the build,
+# so pull requests are checked before they're merged. See CLAUDE.md.
 
 on:
   push:
@@ -35,3 +36,29 @@ jobs:
             exit 1
           fi
           echo "OK: no PDFs tracked."
+
+      - name: No embargoed content committed
+        run: |
+          private=$(git ls-files | grep -i '^content-private/' || true)
+          embargoed=$(git ls-files -z 'content/*.md' 'content/**/*.md' | xargs -0 -r grep -liE '^embargoed:[[:space:]]*true' || true)
+          if [ -n "$private$embargoed" ]; then
+            echo "::error::Embargoed material is committed. The repository is public, so it must stay in content-private/ on the teacher's PC:"
+            echo "$private"
+            echo "$embargoed"
+            exit 1
+          fi
+          echo "OK: no embargoed content tracked."
+
+  check:
+    needs: guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check-content
+      - run: npm test # includes running every question's tests against its model and wrong answers
+      - run: npm run build # includes scripts/check-dist.mjs

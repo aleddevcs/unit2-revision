@@ -1,0 +1,9 @@
+# Marking points for cafe-stock-count, in our own words.
+# `tests` lists the checks that show the point has been met. A point with no tests is marked by the teacher or by AI feedback.
+points:
+  - text: Adds one to the count for each line in the file.
+    marks: 1
+    tests: [shows-count]
+  - text: Shows the number of items by calling count_items().
+    marks: 1
+    tests: [shows-count]

@@ -1,46 +1,92 @@
 import { useEffect, useState } from "react";
+import content from "virtual:content";
+import type { Question, Topic } from "./content/types";
 import { DiagnosticsPage } from "./pages/DiagnosticsPage";
-import { TryItPage } from "./pages/TryItPage";
+import { HomePage } from "./pages/HomePage";
+import { QuestionPage } from "./pages/QuestionPage";
 
-// Hash routes, because GitHub Pages can't rewrite paths for a single-page app.
-const routes = {
-  "/": { label: "Try it", render: () => <TryItPage /> },
-  "/check": { label: "College machine check", render: () => <DiagnosticsPage /> },
-} as const;
-type Path = keyof typeof routes;
+// Hash routes, because GitHub Pages can't rewrite paths for a single-page app:
+//   #/          topics
+//   #/q/<id>    one question
+//   #/check     college machine check
+const navLinks = [
+  { to: "/", label: "Topics" },
+  { to: "/check", label: "College machine check" },
+];
 
-function currentPath(): Path {
-  const path = location.hash.replace(/^#/, "") || "/";
-  return path in routes ? (path as Path) : "/";
+function currentPath(): string {
+  return location.hash.replace(/^#/, "") || "/";
+}
+
+/** The topic a question is a step in, with the steps either side. */
+function findTopic(id: string): { topic: Topic; previous?: Question; next?: Question } | undefined {
+  for (const topic of content.topics) {
+    const index = topic.steps.indexOf(id);
+    if (index >= 0) {
+      const previous = content.questions[topic.steps[index - 1]];
+      const next = content.questions[topic.steps[index + 1]];
+      return { topic, previous, next };
+    }
+  }
+  return undefined;
+}
+
+function Page({ path }: { path: string }) {
+  if (path === "/check") return <DiagnosticsPage />;
+  const match = /^\/q\/([a-z0-9-]+)$/.exec(path);
+  if (match) {
+    const question = content.questions[match[1]];
+    if (!question) {
+      return (
+        <div className="page">
+          <h2>Step not found</h2>
+          <p>
+            There's no step called "{match[1]}". <a href="#/">Back to the topics</a>.
+          </p>
+        </div>
+      );
+    }
+    return <QuestionPage key={question.id} question={question} topic={findTopic(question.id)} />;
+  }
+  return <HomePage />;
 }
 
 export function App() {
-  const [path, setPath] = useState<Path>(currentPath);
+  const [path, setPath] = useState<string>(currentPath);
 
   useEffect(() => {
-    const onHash = () => setPath(currentPath());
+    const onHash = () => {
+      setPath(currentPath());
+      window.scrollTo(0, 0);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  const section = path === "/check" ? "/check" : "/";
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      {content.preview && (
+        <p className="preview-banner" role="alert">
+          Embargoed preview on this computer only. These questions are never published by npm run build.
+        </p>
+      )}
       <header className="site-header">
         <h1>Unit 2 Revision</h1>
-        <span className="badge">Proof of concept</span>
+        <span className="badge">Work in progress</span>
         <nav aria-label="Main">
-          {Object.entries(routes).map(([to, route]) => (
-            <a key={to} href={`#${to}`} aria-current={to === path ? "page" : undefined}>
-              {route.label}
+          {navLinks.map((link) => (
+            <a key={link.to} href={`#${link.to}`} aria-current={link.to === section ? "page" : undefined}>
+              {link.label}
             </a>
           ))}
         </nav>
       </header>
       <main id="main" tabIndex={-1}>
-        {routes[path].render()}
+        <Page path={path} />
       </main>
     </>
   );

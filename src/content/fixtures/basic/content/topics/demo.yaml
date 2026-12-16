@@ -1,0 +1,7 @@
+id: demo
+title: Demo topic
+section: B
+description: Test content for the pipeline tests.
+steps:
+  - visible-step
+  - hidden-mock-question

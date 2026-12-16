@@ -225,6 +225,108 @@ select {
   padding: 0.25rem 0.4rem;
 }
 
+/* ---- topics and questions */
+button.secondary {
+  background: var(--panel);
+  color: var(--accent);
+}
+.preview-banner {
+  margin: 0;
+  padding: 0.6rem 1.25rem;
+  background: var(--fail);
+  color: #fff;
+  font-weight: 700;
+}
+.topic-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem 1.1rem;
+  margin-bottom: 1rem;
+}
+.topic-card h4 {
+  margin: 0 0 0.3rem;
+  font-size: 1.1rem;
+}
+.topic-card p {
+  margin: 0 0 0.5rem;
+}
+.step-list li {
+  margin-bottom: 0.35rem;
+}
+.step-meta {
+  margin-left: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.breadcrumb {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+}
+.question-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+}
+.question-meta > span {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+}
+.question-meta .stage {
+  background: #e7f0fa;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.question-meta .embargoed {
+  background: var(--fail-bg);
+  border-color: var(--fail);
+  color: var(--fail);
+}
+.source {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.prompt code,
+.hint-box code {
+  background: #f1f1ec;
+  border-radius: 3px;
+  padding: 0 0.25rem;
+}
+.prompt pre {
+  background: #f1f1ec;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 0.7rem;
+  overflow-x: auto;
+}
+.prompt pre code {
+  background: none;
+  padding: 0;
+}
+.hints {
+  margin: 0.8rem 0;
+}
+.hint-box {
+  background: var(--warn-bg);
+  border-left: 4px solid var(--warn);
+  padding: 0.4rem 0.7rem;
+  margin: 0 0 0.5rem;
+}
+.marks-summary {
+  font-size: 1.05rem;
+}
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.2rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
 /* ---- tkinter windows (a Windows-style look, like IDLE on college machines) */
 .tk-area {
   position: relative;

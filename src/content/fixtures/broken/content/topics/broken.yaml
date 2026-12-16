@@ -1,0 +1,6 @@
+id: broken
+title: Broken topic
+section: B
+steps:
+  - misnamed
+  - no-such-question

@@ -20,10 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Refuse to build if private source material is committed
+      - name: Refuse to build if private material is committed
         run: |
-          if git ls-files | grep -qiE '^source/|\.pdf$'; then
-            echo "::error::Files from source/ or PDFs are committed. Not deploying."
+          if git ls-files | grep -qiE '^source/|^content-private/|\.pdf$'; then
+            echo "::error::Files from source/ or content-private/, or PDFs, are committed. Not deploying."
+            exit 1
+          fi
+          if git ls-files -z 'content/*.md' 'content/**/*.md' | xargs -0 -r grep -qliE '^embargoed:[[:space:]]*true'; then
+            echo "::error::A question marked embargoed is committed. Not deploying."
             exit 1
           fi
 
@@ -33,6 +37,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run check-content
       - run: npm test
       - run: npm run build # includes scripts/check-dist.mjs
 

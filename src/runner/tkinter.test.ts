@@ -1,68 +1,17 @@
 ﻿// Runs the real harness and browser tkinter in Pyodide under Node, the way the worker does in scripted (check) mode.
-import { loadPyodide, type PyodideInterface } from "pyodide";
 import { beforeAll, describe, expect, it } from "vitest";
+import { loadContent } from "../../scripts/content.mjs";
 import { evaluateCheck } from "../checker/checks";
-import { stockWindowChecks, stockWindowFiles, stockWindowStarter } from "../demo/stockWindowTask";
-import type { GuiEvent, GuiSummary } from "./gui";
-import harnessSource from "./harness.py?raw";
-import type { RunResult } from "./PythonRunner";
+import { runInNode as run, startPython } from "../test/pyodideNode";
 
-// Loaded the same way as in worker.ts.
-const shimSources = import.meta.glob("./tkinter/*.py", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
-const shimFiles = Object.fromEntries(Object.entries(shimSources).map(([path, source]) => [path.replace(/^\.\//, ""), source]));
+beforeAll(startPython, 60_000);
 
-let py: PyodideInterface;
-
-beforeAll(async () => {
-  py = await loadPyodide();
-  py.runPython(harnessSource);
-  py.globals.get("_install_shims")(shimFiles);
-}, 60_000);
-
-interface Options {
-  inputs?: string[];
-  events?: GuiEvent[];
-  files?: Record<string, string>;
-  /** Replay mode: running out of events stops the run instead of ending the window loop. */
-  replay?: boolean;
-}
-
-/** Mirrors worker.ts in scripted mode. */
-function run(code: string, options: Options = {}): RunResult & { stdout: string; stderr: string } {
-  const inputs = [...(options.inputs ?? [])];
-  const events = [...(options.events ?? [])];
-  let stdout = "";
-  let stderr = "";
-  let transcript = "";
-  py.setStdout({ batched: (text: string) => ((stdout += `${text}\n`), (transcript += `${text}\n`)) });
-  py.setStderr({ batched: (text: string) => ((stderr += `${text}\n`), (transcript += `${text}\n`)) });
-  const readLine = () => {
-    const next = inputs.shift();
-    if (next === undefined) return ["need", ""];
-    transcript += `${next}\n`;
-    return ["ok", next];
-  };
-  const requestGui = (view: string) => {
-    const isDialog = (JSON.parse(view) as { dialog: unknown }).dialog != null;
-    if (options.replay) {
-      const next = events.shift();
-      return next ? ["ok", JSON.stringify(next)] : ["need", ""];
-    }
-    if (isDialog && events[0]?.type !== "answer") return ["ok", '{"type": "default"}'];
-    if (!isDialog && events[0]?.type === "answer") events.shift();
-    const next = events.shift();
-    return next ? ["ok", JSON.stringify(next)] : ["end", ""];
-  };
-  const note = (text: string) => {
-    transcript += text;
-  };
-  const status = py.globals.get("_harness_run")(code, readLine, (options.files ?? {}), requestGui, note) as RunResult["status"];
-  const files = py.globals.get("_harness_files")().toJs({ dict_converter: Object.fromEntries }) as Record<string, string>;
-  const summary = JSON.parse(String(py.globals.get("_harness_gui")())) as GuiSummary | null;
-  return { status, output: stdout + stderr, transcript, files, truncated: false, gui: summary?.used ? summary : null, stdout, stderr };
-}
-
-const modelAnswer = stockWindowStarter.replace("...  # Missing step: add one to count for each line", "count = count + 1");
+// The window demo question from /content.
+const windowQuestion = loadContent(".", { withSolutions: true }).questions.find((q) => q.id === "cafe-stock-window")!;
+const stockWindowChecks = windowQuestion.tests;
+const stockWindowFiles = windowQuestion.files;
+const stockWindowStarter = windowQuestion.starter!.code;
+const modelAnswer = windowQuestion.solutions!.model!;
 
 describe("browser tkinter: the window demo task", () => {
   it("every check passes against a model answer", () => {
