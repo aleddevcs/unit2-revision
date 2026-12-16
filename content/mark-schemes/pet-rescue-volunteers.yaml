@@ -1,0 +1,26 @@
+# Marking points for pet-rescue-volunteers, in our own words.
+# The original gives 1 mark for each correctly completed line, 8 in all.
+points:
+  - text: The postcode is copied from its box, and the four details are put together into one record.
+    marks: 2
+    tests: [saves-record]
+  - text: The file is opened to add to the end, keeping the records already there.
+    marks: 1
+    tests: [keeps-old]
+  - text: A message confirms the record has been saved.
+    marks: 1
+    tests: [save-message]
+  - text: The Count button is linked to the counting routine.
+    marks: 1
+    tests: [count-runs]
+  - text: Each record is split into its fields and every matching record is counted.
+    marks: 2
+    tests: [counts-one-box, counts-two-boxes]
+  - text: The number counted is shown with a message explaining it.
+    marks: 1
+    tests: [count-message]
+common-errors:
+  - Opens the file with "w", so each save wipes the volunteers already on file.
+  - Splits on spaces instead of commas, so the postcode is split in two.
+  - Shows the count as a number on its own, with no words to say what it is.
+  - Writes command=count_volunteers() with brackets, so it runs once when the window opens instead of when Count is pressed.

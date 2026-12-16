@@ -1,0 +1,15 @@
+# Section B of the Summer 2024 paper, rebuilt in our own words.
+id: 2024-section-b
+title: "Summer 2024 Section B: pet rescue"
+section: B
+minutes: 60
+description: "All of Section B from 2024, rebuilt: complete a window program that saves and counts volunteers, write a new program that stores and finds pets, then annotate it. The real exam advises 60 minutes for Section B."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2024, Section B
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: pet-rescue-volunteers
+  - question: pet-rescue-pets
+    file: pets.py
+  - question: pet-rescue-annotate
+    file: pets_annotated.py

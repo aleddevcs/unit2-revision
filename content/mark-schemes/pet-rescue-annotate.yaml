@@ -1,0 +1,19 @@
+# Marking points for pet-rescue-annotate, in our own words.
+# The original is band-marked: 4 marks need every routine explained, beyond what the names already say.
+points:
+  - text: The listing is clearly laid out, with comments on every routine and the program still working.
+    marks: 1
+    tests: [annotated, still-works]
+  - text: Explains the validation (the length check and why it repeats).
+    marks: 1
+    tests: []
+  - text: Explains how the file is created or opened, and how a record is built and written to it.
+    marks: 1
+    tests: []
+  - text: Explains how data is read back, split into fields and searched, using correct technical words throughout.
+    marks: 1
+    tests: []
+common-errors:
+  - Comments that only repeat the code ("# open the file") without saying why.
+  - Explains the variables but not the routines.
+  - Leaves the search routine without any comments.

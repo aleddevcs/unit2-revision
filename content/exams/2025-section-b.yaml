@@ -1,0 +1,14 @@
+# Section B of the Summer 2025 paper, rebuilt in our own words.
+id: 2025-section-b
+title: "Summer 2025 Section B: tropical fish"
+section: B
+minutes: 60
+description: "All of Section B from 2025, rebuilt: complete, fix and annotate a window program that saves and counts stock, then turn a salt-level algorithm into a program that stores and retrieves its last reading. The real exam advises 60 minutes for Section B."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2025, Section B
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: fish-stock-window
+    file: AZStock.py
+  - question: salt-levels
+    file: AZSalt.py

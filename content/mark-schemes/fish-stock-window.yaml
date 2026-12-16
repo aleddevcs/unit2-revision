@@ -1,0 +1,19 @@
+# Marking points for fish-stock-window, in our own words.
+# The original is band-marked out of 4 across these four points.
+points:
+  - text: The Save button works, storing the record in the stock file.
+    marks: 1
+    tests: [save-button]
+  - text: The Count button works, reading the same stock file.
+    marks: 1
+    tests: [count-button]
+  - text: The number of matching records appears on screen.
+    marks: 1
+    tests: [count-shown]
+  - text: Suitable annotation explains the program's routines.
+    marks: 1
+    tests: [annotated]
+common-errors:
+  - Fills in the gaps but doesn't notice that Count opens a different file from Save.
+  - Writes command=save_stock() with brackets, so it runs once when the window opens instead of when the button is pressed.
+  - Shows the wrong variable in the count message.
