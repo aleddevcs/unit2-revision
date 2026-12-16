@@ -14,6 +14,8 @@ Everything learners see comes from the files in this folder. You can add or chan
 | `prompts/` | The AI-feedback prompt template (`feedback.md`). |
 | `exams/` | Exam papers: one `.yaml` file each, listing its questions. Learners do them in IDLE against the clock. |
 
+Topics appear on the home page in the order of their `order:` setting (1 first). Topics without one come after, sorted by title.
+
 There's a worked example to copy: the **Reading and writing files** topic (`topics/file-handling.yaml` and `topics/file-handling/`).
 
 ## A question file

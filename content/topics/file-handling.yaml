@@ -3,7 +3,11 @@
 id: file-handling
 title: Reading and writing files
 section: B
+order: 2
 description: Save records to a text file, then read the file back to count or search them.
 steps:
+  - save-record-reorder
   - cafe-stock-count
   - cafe-stock-window
+  - find-book
+  - save-and-load-scores

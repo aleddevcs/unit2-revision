@@ -1,0 +1,9 @@
+# A skill pathway: the steps learners work through, in order.
+id: calculators
+title: Calculators
+section: B
+order: 6
+description: Calculator programs have come up more than once. Complete one, then build your own that stores and recalls its last result.
+steps:
+  - calc-complete
+  - calc-build

@@ -1,0 +1,18 @@
+# Marking points for save-and-load-scores, in our own words.
+points:
+  - text: Saves the name and score to the file, with a comma between and a new line after.
+    marks: 1
+    tests: [saves-score]
+  - text: Appends, so earlier scores are kept, and opens files with with open(...).
+    marks: 1
+    tests: [keeps-scores, with-open]
+  - text: Reads every line back and compares the scores as numbers.
+    marks: 2
+    tests: [best-is-number]
+  - text: Shows the best score, including the one just saved.
+    marks: 1
+    tests: [shows-best]
+common-errors:
+  - Compares scores as text, so 9 beats 87.
+  - Finds the best before saving the new score, so a new best isn't shown.
+  - Forgets str() when writing the score, which crashes.

@@ -1,0 +1,31 @@
+# Marking points for book-reviews-program, in our own words.
+points:
+  - text: Length check on the title.
+    marks: 1
+    tests: [title-length]
+  - text: Length check on the author.
+    marks: 1
+    tests: [author-length]
+  - text: Type and range check on the rating.
+    marks: 1
+    tests: [rating-check]
+  - text: Each input is validated in a loop that repeats until it's valid.
+    marks: 1
+    tests: [loops-course-style]
+  - text: Saves the review to the file as a new record, keeping the old ones.
+    marks: 1
+    tests: [saves-review]
+  - text: Confirms to the user that the review was saved.
+    marks: 1
+    tests: [confirms]
+  - text: Reads the file back and shows every review.
+    marks: 1
+    tests: [shows-reviews]
+  - text: The interface is fit for purpose (text or window), with clear prompts, messages and output.
+    marks: 1
+    tests: []
+common-errors:
+  - Converts the rating with int() before checking it's a digit, so "five" crashes the program.
+  - Opens the file with "w", losing the reviews already saved.
+  - Shows the reviews as raw lines with commas, which is hard to read.
+  - Prompts that don't say what's allowed, like "Enter:" instead of "Rating (1 to 5):".

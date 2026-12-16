@@ -1,0 +1,18 @@
+# Marking points for club-signup-fields, in our own words.
+points:
+  - text: Length check on the team name, accepting 3 to 15 characters and rejecting the rest.
+    marks: 1
+    tests: [team-accepts, team-rejects]
+  - text: Length check on the phone number, accepting exactly 11 characters, all digits.
+    marks: 1
+    tests: [phone-length, phone-digits]
+  - text: Each check is in a loop that repeats until the value is valid, written with a flag and an if/elif chain.
+    marks: 1
+    tests: [loops-course-style]
+  - text: A suitable message for each kind of mistake.
+    marks: 1
+    tests: []
+common-errors:
+  - Uses <= or >= in the wrong place, so 3 or 15 is rejected.
+  - Converts the phone number with int(), losing the first 0.
+  - Uses one message for "too short" and "too long".

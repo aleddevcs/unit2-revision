@@ -1,0 +1,10 @@
+# A skill pathway: the steps learners work through, in order.
+id: fixing-code
+title: Completing and fixing code
+section: B
+order: 3
+description: Exams often give you a program that doesn't work yet. Find what's missing or wrong, and fix it without breaking the rest.
+steps:
+  - fix-syntax-errors
+  - fix-logic-errors
+  - gym-window-repair

@@ -100,6 +100,8 @@ export interface LoadedQuestion extends Omit<Question, "promptHtml" | "hintsHtml
 }
 
 export interface LoadedTopic extends Topic {
+  /** Where the topic comes on the home page (1 = first). Null: after the numbered ones, by title. */
+  order: number | null;
   private: boolean;
   path: string;
 }

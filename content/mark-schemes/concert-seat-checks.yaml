@@ -1,0 +1,24 @@
+# Marking points for concert-seat-checks, in our own words.
+points:
+  - text: Presence and length checks, rejecting blank seats and seats that aren't 2 or 3 characters.
+    marks: 1
+    tests: [presence-and-length]
+  - text: Format check on the row letter and the digits after it.
+    marks: 1
+    tests: [format-check]
+  - text: Range check on the seat number, 1 to 30.
+    marks: 1
+    tests: [range-check]
+  - text: Valid seats are accepted and returned.
+    marks: 1
+    tests: [accepts-valid]
+  - text: A loop that repeats until the seat is valid, with an if/elif chain.
+    marks: 1
+    tests: [validation-shape]
+  - text: A clear message for each kind of mistake, saying what a valid seat looks like.
+    marks: 1
+    tests: []
+common-errors:
+  - Uses int() on the seat number before checking it's all digits, so the program crashes on CX.
+  - Checks the range with "or" and "and" mixed up, so nothing (or everything) is rejected.
+  - Compares the seat number as text, so "9" counts as bigger than "30".

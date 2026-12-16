@@ -1,0 +1,37 @@
+# Marking points for calc-build, in our own words.
+points:
+  - text: Only single digits 0 to 9 are accepted.
+    marks: 1
+    tests: [digit-check]
+  - text: Only the operators +, - and * are accepted.
+    marks: 1
+    tests: [operator-check]
+  - text: Invalid input is rejected with a message, and the user asked again, in a loop.
+    marks: 1
+    tests: [loops-course-style]
+  - text: The calculation is correct for each operator.
+    marks: 1
+    tests: [calculates]
+  - text: The answer is displayed.
+    marks: 1
+    tests: [shows-answer]
+  - text: The result is stored in the file, replacing the previous one.
+    marks: 1
+    tests: [saves-last-result]
+  - text: Feedback tells the user the result has been stored.
+    marks: 1
+    tests: [save-feedback]
+  - text: The stored result is read back from the file as a number.
+    marks: 1
+    tests: [recalls]
+  - text: The recalled result is shown to the user.
+    marks: 1
+    tests: [shows-last-first]
+  - text: The interface is fit for purpose (text or window), with clear prompts and messages.
+    marks: 1
+    tests: []
+common-errors:
+  - Checks the operator with "in", so a blank operator is accepted.
+  - Accepts 10 or 12 because it only checks isdigit(), not the length.
+  - Appends to lastResult.txt instead of replacing, so the file grows.
+  - Recalls the result as text, so it can't be used in a calculation.

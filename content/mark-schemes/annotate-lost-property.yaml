@@ -1,0 +1,17 @@
+# Marking points for annotate-lost-property, in our own words.
+points:
+  - text: Comments are added to both routines, without changing the code.
+    marks: 1
+    tests: [routines-commented, code-unchanged]
+  - text: Explains the presence check in save_item() and that the record is appended to the file, then the boxes cleared.
+    marks: 1
+    tests: []
+  - text: Explains how search_items() reads each record and matches part of the description, ignoring capitals.
+    marks: 1
+    tests: []
+  - text: Explains how the matches are collected in a list and shown, or "Nothing found" when the list is empty.
+    marks: 1
+    tests: []
+common-errors:
+  - Explains the window layout code instead of the two routines asked for.
+  - Says the search needs the whole description, when "in" matches part of it.

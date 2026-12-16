@@ -1,0 +1,9 @@
+# A skill pathway: the steps learners work through, in order.
+id: annotation
+title: Annotating code
+section: B
+order: 4
+description: Explain what each part of a program does, with comments that say why, not just what.
+steps:
+  - annotate-bike-hire
+  - annotate-lost-property

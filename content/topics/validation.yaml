@@ -2,7 +2,10 @@
 id: validation
 title: Validating input
 section: B
+order: 1
 description: Keep asking until the user types something sensible, with a clear message each time they don't.
 steps:
   - cafe-order-quantity
   - item-name-reorder
+  - club-signup-fields
+  - concert-seat-checks

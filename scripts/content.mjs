@@ -26,7 +26,7 @@ const TEST_KEYS = [
   "function", "cases",
   "rule", "in", "count", "if-elif", "names", "min", "new-only", "every-function",
 ];
-const TOPIC_KEYS = ["id", "title", "section", "description", "steps"];
+const TOPIC_KEYS = ["id", "title", "section", "description", "steps", "order"];
 const EXAM_KEYS = ["id", "title", "section", "minutes", "description", "source", "embargoed", "parts"];
 const PART_KEYS = ["question", "file"];
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -189,6 +189,9 @@ function readTopic(path, { isPrivate, errors, show }) {
   if (!Array.isArray(data.steps) || data.steps.some((s) => typeof s !== "string")) {
     errors.push(`${where}: steps must be a list of question ids.`);
   }
+  if (data.order !== undefined && (!Number.isInteger(data.order) || data.order < 1)) {
+    errors.push(`${where}: order must be a whole number, like 1 for the first topic.`);
+  }
   if (errors.length > before) return null;
   return {
     id: data.id,
@@ -196,6 +199,7 @@ function readTopic(path, { isPrivate, errors, show }) {
     section: data.section,
     description: typeof data.description === "string" ? data.description : "",
     steps: data.steps,
+    order: data.order ?? null,
     private: isPrivate,
     path: where,
   };
@@ -850,7 +854,9 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
       embargoed: q.embargoed,
     };
   }
-  const topics = content.topics
+  // Topics with an order come first, in that order; the rest follow by title.
+  const topics = [...content.topics]
+    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title))
     .filter((t) => includeEmbargoed || !t.private)
     .map((t) => ({ id: t.id, title: t.title, section: t.section, description: t.description, steps: t.steps.filter((s) => ids.has(s)) }))
     .filter((t) => t.steps.length > 0);
@@ -888,11 +894,21 @@ export function leakFingerprints(content) {
     }
   };
   const publicText = new Set();
+  // Everything the site publishes on purpose. A solution line made only of this text gives nothing away,
+  // e.g. "save_review(title, author, rating)" when the question tells learners to write that function.
+  const publishedParts = [];
   for (const q of content.questions.filter((q) => !q.embargoed)) {
     for (const text of [q.prompt, q.starter?.code ?? "", ...Object.values(q.files), ...(q.reorder ? [...q.reorder.lines, ...q.reorder.distractors] : [])]) {
-      for (const line of text.split("\n")) publicText.add(fingerprintText(line));
+      for (const line of text.split("\n")) {
+        publicText.add(fingerprintText(line));
+        publishedParts.push(fingerprintText(line));
+      }
     }
+    publishedParts.push(
+      ...[...q.hints, ...q.tests.flatMap((t) => [t.title, t.expectText ?? "", t.hint ?? ""]), ...(q.markScheme ?? []).map((p) => p.text)].map(fingerprintText),
+    );
   }
+  const published = ` ${publishedParts.join(" ")} `;
   for (const exam of (content.exams ?? []).filter((e) => e.embargoed)) {
     add(`${exam.title}\n${exam.description}`, `embargoed exam ${exam.id}`);
   }
@@ -913,7 +929,15 @@ export function leakFingerprints(content) {
     for (const solution of [solutions.model ?? "", ...solutions.wrong.map((w) => w.code)]) {
       const own = solution
         .split("\n")
-        .filter((line) => !starterLines.has(fingerprintText(line)) && !publicText.has(fingerprintText(line)) && !/^\s*#\s*should fail:/.test(line))
+        .filter((line) => {
+          const fingerprint = fingerprintText(line);
+          return (
+            !starterLines.has(fingerprint) &&
+            !publicText.has(fingerprint) &&
+            !published.includes(` ${fingerprint} `) &&
+            !/^\s*#\s*should fail:/.test(line)
+          );
+        })
         .join("\n");
       add(own, `solution for ${q.id}`);
     }

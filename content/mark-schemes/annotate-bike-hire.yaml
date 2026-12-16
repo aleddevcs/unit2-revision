@@ -1,0 +1,18 @@
+# Marking points for annotate-bike-hire, in our own words.
+points:
+  - text: Comments are added on every routine, without changing the code.
+    marks: 1
+    tests: [every-function, code-unchanged]
+  - text: Explains the validation in get_hours(), including the type check before the range check and the loop that repeats until valid.
+    marks: 1
+    tests: []
+  - text: Explains how hire_cost() charges for the first 2 hours and for each hour after that.
+    marks: 1
+    tests: []
+  - text: Explains that save_hire() appends one record to the file, keeping earlier hires, and what the main program does.
+    marks: 1
+    tests: []
+common-errors:
+  - Comments repeat the code in words ("# if hours is not a digit") instead of saying why.
+  - Leaves the main program at the bottom without any explanation.
+  - Says "w" and "a" do the same thing.

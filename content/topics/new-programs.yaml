@@ -1,0 +1,8 @@
+# A skill pathway: the steps learners work through, in order.
+id: new-programs
+title: Writing a new program
+section: B
+order: 5
+description: "Plan and write a whole program from a description: input, validate, store, confirm and retrieve."
+steps:
+  - book-reviews-program

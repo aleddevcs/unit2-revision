@@ -1,0 +1,11 @@
+# Marking points for fix-syntax-errors, in our own words.
+points:
+  - text: The colon and indentation errors are fixed, so the prices are right for each age.
+    marks: 1
+    tests: [prices-right]
+  - text: The misspelt function is fixed, so the price is shown.
+    marks: 1
+    tests: [shows-price]
+common-errors:
+  - Fixes the line Python points at, but not the real cause on the line above.
+  - Indents the else line itself instead of the line under it.

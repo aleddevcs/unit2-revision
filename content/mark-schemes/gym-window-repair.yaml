@@ -1,0 +1,18 @@
+# Marking points for gym-window-repair, in our own words.
+points:
+  - text: Opens the file in append mode, so earlier bookings are kept.
+    marks: 1
+    tests: [keeps-old-bookings]
+  - text: Writes a new line after each booking.
+    marks: 1
+    tests: [saves-on-own-line]
+  - text: Compares the class field with the class typed in, and only counts matches.
+    marks: 2
+    tests: [counts-one-class]
+  - text: Recall shows the last record in the file.
+    marks: 1
+    tests: [recalls-last]
+common-errors:
+  - Changes "w" to "a" but forgets the new line, so the next booking joins the same line.
+  - Compares the whole line with the class name, which never matches because the line also has the member ID.
+  - Uses break in the recall loop, which stops at the first line.

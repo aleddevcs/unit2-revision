@@ -1,0 +1,14 @@
+# Marking points for fix-logic-errors, in our own words.
+points:
+  - text: The total adds each score on, instead of replacing it.
+    marks: 1
+    tests: [total-right]
+  - text: The average divides by the number of scores, not a fixed 3.
+    marks: 1
+    tests: [average-right]
+  - text: The top score is updated when a score is bigger, not smaller.
+    marks: 1
+    tests: [top-right, shows-results]
+common-errors:
+  - Divides by 4 instead of len(scores), which only works for exactly four scores.
+  - Starts top at the first score but forgets to compare with greater than.

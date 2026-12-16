@@ -1,0 +1,35 @@
+# Marking points for noise-levels-algorithm, in our own words.
+points:
+  - text: Each reading is put in the right band, including the boundaries 55 and 85.
+    marks: 1
+    tests: [classifies]
+  - text: The band is shown for each reading.
+    marks: 1
+    tests: [shows-each-band]
+  - text: Readings are validated (whole number 0 to 140, or the stop value).
+    marks: 1
+    tests: [reading-check]
+  - text: The validation repeats until the reading is valid.
+    marks: 1
+    tests: [reading-loop]
+  - text: The loop runs until the stop value, and the count for each band is kept and shown.
+    marks: 2
+    tests: [counts-bands]
+  - text: The last reading is stored in the file, replacing the old value.
+    marks: 1
+    tests: [saves-last]
+  - text: The file is left alone if there were no readings.
+    marks: 1
+    tests: [keeps-last-if-none]
+  - text: The stored reading is read back and shown at the start.
+    marks: 1
+    tests: [shows-last-first]
+  - text: The program follows the algorithm and is clear to use, with suitable prompts and output.
+    marks: 1
+    tests: []
+common-errors:
+  - Counts or classifies the stop value -1 as a reading.
+  - Uses < 85 instead of <= 85, so 85 is counted as Loud.
+  - Rejects -1 in the validation, so the program can never stop.
+  - Saves -1 to the file when no readings were typed.
+  - Only asks for a reading once, before the loop, so the loop never ends.

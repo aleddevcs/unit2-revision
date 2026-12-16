@@ -1,0 +1,18 @@
+# Marking points for calc-complete, in our own words.
+points:
+  - text: Subtraction is correct.
+    marks: 1
+    tests: [subtracts]
+  - text: Multiplication is correct.
+    marks: 1
+    tests: [multiplies]
+  - text: Division is correct.
+    marks: 1
+    tests: [divides]
+  - text: Division by zero is handled without crashing.
+    marks: 1
+    tests: [divide-by-zero]
+common-errors:
+  - Uses // (whole-number division) instead of /.
+  - Divides first and checks for 0 afterwards, which is too late.
+  - Subtracts the wrong way round (second - first).
