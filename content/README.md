@@ -13,7 +13,7 @@ Everything learners see comes from the files in this folder. You can add or chan
 | `solutions/` | A model answer and at least one wrong answer per code question. Only the automatic checks use these. They are never put on the site. |
 | `prompts/` | The AI-feedback prompt template (`feedback.md`). |
 | `exams/` | Exam papers: one `.yaml` file each, listing its questions. Learners do them in IDLE against the clock. |
-| `learn/` | A short lesson for each topic, which learners read before step 1. One Markdown file per topic, named after the topic's id, e.g. `learn/file-handling.md`. Optional: a topic made of `stage: learn` steps (like First steps and Validation) teaches inside the steps instead, so it doesn't need one. |
+| `learn/` | A short lesson for each topic, which learners read before step 1. One Markdown file per topic, named after the topic's id, e.g. `learn/fixing-code.md`. Optional: a topic made of `stage: learn` steps (like First steps and Validation) teaches inside the steps instead, so it doesn't need one. |
 
 Topics appear on the home page in the order of their `order:` setting (1 first). Topics without one come after, sorted by title.
 
@@ -31,7 +31,7 @@ video: https://www.youtube.com/watch?v=...
 
 The home page links to the learn page as "Learn: read this first", and every step in the topic links back to it.
 
-There's a worked example to copy: the **Comma-separated files** topic (`topics/file-handling.yaml` and `topics/file-handling/`).
+There are worked examples to copy: the **Completing and fixing code** topic has a learn page (`topics/fixing-code.yaml` and `learn/fixing-code.md`), and the **Records and files** topic teaches inside its steps instead (`topics/records.yaml` and `topics/records/`).
 
 ## A question file
 

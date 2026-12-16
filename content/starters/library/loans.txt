@@ -1,4 +1,0 @@
-B101,Frankenstein,AB12
-B102,Dracula,CD34
-B103,Emma,AB12
-B104,Persuasion,EF56

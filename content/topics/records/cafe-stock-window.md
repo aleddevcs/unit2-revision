@@ -1,6 +1,6 @@
 ---
 id: cafe-stock-window
-title: "Cafe stock: the window version"
+title: "Records in a window: cafe stock"
 section: B
 type: code
 skill: file-handling
@@ -10,7 +10,7 @@ starter: cafe-stock/stock_window.py
 files:
   - cafe-stock/stockDetails.txt
 hints:
-  - This is the same counting job as the last step, but the answer goes in a message box instead of being printed.
+  - This is the same counting job as the counting step earlier in this topic, but the answer goes in a message box instead of being printed.
   - "Inside the `for` loop, add one to `count`: `count = count + 1`"
 tests:
   - id: gui-saves-record
@@ -53,7 +53,9 @@ tests:
     expected: 'The file started with 2 items and the check saved 1 more, so Count should say "Items on file: 3".'
     hint: count_items() needs to add 1 to count inside the for loop.
 ---
-Exam starter files usually come with a window built with **tkinter**: boxes to type in and buttons to press. This is the same cafe program, as a window.
+Exam starter files often come with a window built with **tkinter**: boxes to type in and buttons to press. Behind the window, it's the same job you've just learned: `save_item()` builds a fixed-width record with `ljust` and appends it to `stockDetails.txt`, and `count_items()` reads the file line by line.
+
+In a window, `input()` is replaced by `.get()`, which reads what's typed in a box, like `txtItemID.get()`. Messages appear in **message boxes** instead of being printed.
 
 Press **Run**. Type an item into the boxes and press **Save**, then press **Count**. Close the window with the **×** when you're done.
 

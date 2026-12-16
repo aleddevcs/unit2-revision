@@ -16,4 +16,5 @@ steps:
   - rec-count
   - rec-no-file
   - rec-retrieve-write
+  - cafe-stock-window
   - rec-members

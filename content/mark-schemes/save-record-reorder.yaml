@@ -1,8 +1,0 @@
-# Marking points for save-record-reorder, in our own words.
-points:
-  - text: Writes the name and score, separated by a comma, with a new line.
-    marks: 1
-    tests: [saves-result]
-  - text: Opens the file in append mode, so earlier results are kept.
-    marks: 1
-    tests: [keeps-old-results]

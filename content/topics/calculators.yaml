@@ -2,7 +2,7 @@
 id: calculators
 title: Calculators
 section: B
-order: 9
+order: 8
 description: Calculator programs have come up more than once. Complete one, then build your own that stores and recalls its last result.
 steps:
   - calc-complete
