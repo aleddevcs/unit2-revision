@@ -1,0 +1,14 @@
+# Section B of the Summer 2019 paper, rebuilt in our own words.
+id: 2019-section-b
+title: "Summer 2019 Section B: karate club calculator"
+section: B
+minutes: 60
+description: "All of Section B from 2019, rebuilt: annotate a window program that saves pupils and counts belts, then build a calculator that saves, recalls and clears its result. The calculator question could come up again in some form. The real exam advises 60 minutes for Section B."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2019, Section B
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: karate-pupils-annotate
+    file: Pupils.py
+  - question: karate-calculator
+    file: KimsCalc.py

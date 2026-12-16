@@ -1,0 +1,31 @@
+# Marking points for karate-pupils-annotate, in our own words.
+# The original is band-marked out of 8: 7-8 need every routine explained with correct technical words.
+points:
+  - text: The listing is clearly laid out, with comments on every routine and the code unchanged.
+    marks: 1
+    tests: [annotated, code-unchanged]
+  - text: Explains the data structures (the belts list, the record dictionary built from the boxes, the list of pupils).
+    marks: 1
+    tests: []
+  - text: Explains how a new blank file is created if there isn't one, and why "a" doesn't wipe an existing file.
+    marks: 1
+    tests: []
+  - text: Explains copying the data from the boxes into the record (including strip() and title()).
+    marks: 1
+    tests: []
+  - text: Explains the validation (presence check on the names, lookup check on the belt).
+    marks: 1
+    tests: []
+  - text: Explains writing the record to the file, one comma-separated line per pupil.
+    marks: 1
+    tests: []
+  - text: Explains reading the file back and splitting each line into its fields.
+    marks: 1
+    tests: []
+  - text: Explains how the pupils with the chosen belt are counted and the result shown.
+    marks: 1
+    tests: []
+common-errors:
+  - Explains what each line says instead of what each routine is for.
+  - Doesn't name the validation checks (presence, lookup).
+  - Misses the create_file() routine because it's short.
