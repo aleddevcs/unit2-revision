@@ -3,6 +3,7 @@ import type { CheckOutcome } from "../checker/checks";
 import { marksFromChecks } from "../checker/marks";
 import { runOneCheck } from "../checker/runCheck";
 import { CodeEditor } from "../components/CodeEditor";
+import { arrangementCode, initialArrangement, ReorderEditor } from "../components/ReorderEditor";
 import { appendChunk, Console, type ConsoleChunk, type ConsoleKind } from "../components/Console";
 import { RunnerStatus } from "../components/RunnerStatus";
 import { TkWindows } from "../components/TkWindows";
@@ -29,7 +30,8 @@ interface Props {
 export function QuestionPage({ question, topic }: Props) {
   const { state } = useRunnerState();
   const [docVersion, setDocVersion] = useState(0);
-  const starterCode = question.starter?.code ?? "";
+  // A reorder step starts from its lines in the shuffled order.
+  const starterCode = question.reorder ? arrangementCode(initialArrangement(question.reorder.pieces)) : (question.starter?.code ?? "");
   // Open with the learner's saved code, if any (read once: later saves don't reset the editor).
   const [saved] = useState(() => progressStore.current.progress.steps[question.id]);
   const code = useRef<string>(saved?.code ?? starterCode);
@@ -208,9 +210,11 @@ export function QuestionPage({ question, topic }: Props) {
           </div>
         )}
 
-        <p className="small">
-          Tip: in the editor, Tab indents. Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to move out of it.
-        </p>
+        {!question.reorder && (
+          <p className="small">
+            Tip: in the editor, Tab indents. Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to move out of it.
+          </p>
+        )}
 
         {outcomes && (
           <section className="results" aria-live="polite" aria-labelledby="results-heading">
@@ -293,12 +297,22 @@ export function QuestionPage({ question, topic }: Props) {
             Use Start again for a fresh copy.
           </p>
         )}
+        {question.reorder ? (
+          <ReorderEditor
+            pieces={question.reorder.pieces}
+            indentMode={question.reorder.indent}
+            initialCode={saved?.code ?? null}
+            onChange={codeChanged}
+            resetKey={docVersion}
+          />
+        ) : (
         <CodeEditor
           docKey={`${question.id}-${docVersion}`}
           initialValue={code.current}
           onChange={codeChanged}
           label="Python code editor"
         />
+        )}
         {guiView && (
           <>
             <TkWindows view={guiView} onEvent={guiResolver} />

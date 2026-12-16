@@ -11,13 +11,13 @@ import { marked } from "marked";
 import { parse as parseYaml } from "yaml";
 
 export const STAGES = ["guided", "reorder", "partial", "independent", "past-paper", "exam"];
-export const QUESTION_TYPES = ["code"];
+export const QUESTION_TYPES = ["code", "reorder"];
 export const TEST_TYPES = ["io", "file", "message", "function", "static", "starter-intact"];
 export const SECTIONS = ["A", "B"];
 const NORMALISE = { trim: "trim", "collapse-spaces": "collapseSpaces", "ignore-case": "ignoreCase" };
 const QUESTION_KEYS = [
   "id", "title", "section", "type", "skill", "stage", "marks", "paper", "starter", "files",
-  "tests", "hints", "video", "source", "embargoed",
+  "tests", "hints", "video", "source", "embargoed", "lines", "distractors", "indent",
 ];
 const COMMON_TEST_KEYS = ["id", "type", "title", "expected", "hint"];
 const TEST_KEYS = [
@@ -262,6 +262,7 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
     }
   }
 
+  const reorder = readReorder(data, where, errors);
   const tests = readTests(data.tests, where, errors, starter !== null);
   if (data.type === "code" && tests.length === 0 && errors.length === before) {
     errors.push(`${where}: a code question needs at least one test.`);
@@ -271,6 +272,8 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
 
   const markScheme = typeof data.id === "string" ? readMarkScheme(find("mark-schemes", `${data.id}.yaml`), data.marks, tests, show, errors) : null;
   const solutions = withSolutions && typeof data.id === "string" ? readSolutions(find("solutions", data.id), where, data.type, errors) : undefined;
+  // A reorder question's model answer is its lines, in order.
+  if (solutions && reorder && !solutions.model) solutions.model = reorderModel(reorder);
 
   if (errors.length > before) return null;
   return {
@@ -288,6 +291,7 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
     tests,
     markScheme,
     hints,
+    reorder,
     video,
     source,
     embargoed,
@@ -323,6 +327,73 @@ function isPlain(value) {
   if (value === null || ["string", "number", "boolean"].includes(typeof value)) return true;
   if (Array.isArray(value)) return value.every(isPlain);
   return isObject(value) && Object.values(value).every(isPlain);
+}
+
+/** A reorder (Parsons) question: the program in order, plus optional wrong lines to leave out. */
+function readReorder(data, where, errors) {
+  if (data.type !== "reorder") {
+    for (const key of ["lines", "distractors", "indent"]) {
+      if (data[key] !== undefined) errors.push(`${where}: only reorder questions use "${key}".`);
+    }
+    return null;
+  }
+  if (data.starter !== undefined) errors.push(`${where}: a reorder question doesn't have a starter: its lines are the starting point.`);
+  if (typeof data.lines !== "string" || !data.lines.trim()) {
+    errors.push(`${where}: a reorder question needs "lines: |" followed by the program, in the right order, indented by 2 more spaces.`);
+    return null;
+  }
+  const lines = data.lines
+    .replace(/\t/g, "    ")
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim() !== "");
+  if (lines.length < 3) errors.push(`${where}: a reorder question needs at least 3 lines.`);
+  let distractors = [];
+  if (data.distractors !== undefined) {
+    if (!Array.isArray(data.distractors) || data.distractors.some((d) => typeof asString(d) !== "string" || !String(d).trim())) {
+      errors.push(`${where}: distractors should be a list of wrong lines, one per line starting with "- ". Put a line in quotes if it contains a colon.`);
+    } else {
+      distractors = data.distractors.map((d) => String(d).trim());
+    }
+  }
+  const indent = data.indent ?? "learner";
+  if (indent !== "learner" && indent !== "given") errors.push(`${where}: indent must be "learner" (they set the indentation) or "given".`);
+  if (indent === "learner" && lines.some((line) => (line.length - line.trimStart().length) % 4 !== 0)) {
+    errors.push(`${where}: indent the lines by multiples of 4 spaces, so learners can set the indentation in steps.`);
+  }
+  return { lines, distractors, indent };
+}
+
+function reorderModel(reorder) {
+  return `${reorder.lines.join("\n")}\n`;
+}
+
+/** The same shuffle every time for a question, never the right order. */
+function shuffled(items, seedText) {
+  let seed = 2166136261;
+  for (const ch of seedText) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    if (copy.some((item, i) => item !== items[i])) return copy;
+  }
+  return [...items].reverse();
+}
+
+/** What the site gets for a reorder question: the pieces, shuffled, with indentation removed if learners set it. */
+function reorderPieces(reorder, id) {
+  const pieces = [...reorder.lines, ...reorder.distractors].map((line) => (reorder.indent === "learner" ? line.trimStart() : line));
+  return { pieces: shuffled(pieces, id), indent: reorder.indent };
 }
 
 function readTests(list, where, errors, hasStarter) {
@@ -593,8 +664,8 @@ function readSolutions(dir, where, type, errors) {
       }
     }
   }
-  if (type === "code") {
-    if (!solutions.model) errors.push(`${where}: add a model answer at solutions/<id>/model.py, so the tests can be checked before release.`);
+  if (type === "code" || type === "reorder") {
+    if (!solutions.model && type === "code") errors.push(`${where}: add a model answer at solutions/<id>/model.py, so the tests can be checked before release.`);
     if (solutions.wrong.length === 0) errors.push(`${where}: add at least one wrong answer at solutions/<id>/wrong-<what's wrong>.py.`);
   }
   return solutions;
@@ -620,6 +691,8 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
       files: q.files,
       tests: q.tests,
       markScheme: q.markScheme,
+      promptText: q.prompt,
+      reorder: q.reorder ? reorderPieces(q.reorder, q.id) : null,
       hintsHtml: q.hints.map((hint) => marked.parseInline(hint, { async: false })),
       video: q.video,
       source: q.source,
@@ -652,7 +725,7 @@ export function leakFingerprints(content) {
   };
   const publicText = new Set();
   for (const q of content.questions.filter((q) => !q.embargoed)) {
-    for (const text of [q.prompt, q.starter?.code ?? "", ...Object.values(q.files)]) {
+    for (const text of [q.prompt, q.starter?.code ?? "", ...Object.values(q.files), ...(q.reorder ? [...q.reorder.lines, ...q.reorder.distractors] : [])]) {
       for (const line of text.split("\n")) publicText.add(fingerprintText(line));
     }
   }

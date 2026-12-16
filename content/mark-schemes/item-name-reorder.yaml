@@ -1,0 +1,11 @@
+# Marking points for item-name-reorder, in our own words.
+points:
+  - text: Accepts valid names and returns them once the loop ends.
+    marks: 1
+    tests: [accepts-good-name]
+  - text: Rejects blank names and names over 20 characters, and asks again.
+    marks: 1
+    tests: [rejects-bad-length]
+  - text: Uses a valid = False flag loop with an if/elif chain.
+    marks: 1
+    tests: [validation-shape]

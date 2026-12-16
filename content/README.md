@@ -163,6 +163,25 @@ Checks that every line of the starter is still there, in order. Lines with a `..
     expected: Only replace the line with the ... gap.
 ```
 
+## Reorder steps (Parsons problems)
+
+Set `type: reorder` and write the program in order under `lines: |`, indented 2 more spaces than `lines:`. The site shows the lines shuffled (the same shuffle every time). Learners put them in order and set the indentation, and the tests run whatever they build, so any order that works counts. Add `distractors` for wrong lines they should leave out. Use `indent: given` if the lines should keep their indentation, so learners only order them.
+
+```yaml
+type: reorder
+stage: reorder
+lines: |
+  def get_name():
+      valid = False
+      while valid == False:
+  ...
+distractors:
+  - "while True:"
+  - return valid
+```
+
+A reorder step doesn't have a starter, and doesn't need a `model.py`: its lines are the model answer. It still needs at least one wrong answer in `solutions/<id>/`, so you know the tests catch mistakes. There's an example in `topics/validation/item-name-reorder.md`.
+
 ## Mark schemes
 
 `mark-schemes/<id>.yaml` lists the marking points, in our own words. `tests` says which tests show each point has been met: a point is awarded when all of its tests pass. A point with `tests: []` is left for you or AI feedback to mark, and learners are told so. The marks must add up to the question's `marks`. After a check, learners see their marks and which points they've met.

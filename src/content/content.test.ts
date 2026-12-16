@@ -17,7 +17,7 @@ describe("the real content in /content", () => {
   describe("every question's tests are proven before release", () => {
     beforeAll(startPython, 60_000);
 
-    for (const question of content.questions.filter((q) => q.type === "code")) {
+    for (const question of content.questions.filter((q) => q.type === "code" || q.type === "reorder")) {
       const context = { files: question.files, starter: question.starter?.code };
 
       it(`${question.id}: the model answer passes every test`, async () => {

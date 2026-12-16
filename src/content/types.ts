@@ -23,12 +23,17 @@ export interface Question {
   id: string;
   title: string;
   section: "A" | "B";
-  type: "code";
+  /** code: write in the editor. reorder: put given lines in order (Parsons). */
+  type: "code" | "reorder";
   skill: string;
   stage: Stage;
   marks: number;
   paper: string | null;
   promptHtml: string;
+  /** The question as written (Markdown), for the AI-feedback prompt. */
+  promptText: string;
+  /** Reorder questions: the lines, shuffled. With indent "learner", indentation is removed and learners set it. */
+  reorder: { pieces: string[]; indent: "learner" | "given" } | null;
   starter: { name: string; code: string } | null;
   /** Data files put in the program's folder before each run: name -> contents. */
   files: Record<string, string>;
@@ -57,8 +62,9 @@ export interface ContentBundle {
 }
 
 /** What scripts/content.mjs reads from disk, before it becomes a ContentBundle. Used by the build and tests only. */
-export interface LoadedQuestion extends Omit<Question, "promptHtml" | "hintsHtml"> {
+export interface LoadedQuestion extends Omit<Question, "promptHtml" | "hintsHtml" | "promptText" | "reorder"> {
   prompt: string;
+  reorder: { lines: string[]; distractors: string[]; indent: "learner" | "given" } | null;
   hints: string[];
   private: boolean;
   path: string;

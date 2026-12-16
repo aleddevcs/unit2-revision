@@ -347,6 +347,73 @@ button.secondary {
   border-top: 1px solid var(--border);
 }
 
+/* ---- reorder (Parsons) steps */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.reorder-lines {
+  list-style: none;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.reorder-lines li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+}
+.reorder-lines li:last-child {
+  border-bottom: none;
+}
+.reorder-lines li:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.reorder-lines li.dragging {
+  opacity: 0.5;
+}
+.reorder-lines .line-number {
+  width: 1.6rem;
+  text-align: right;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.reorder-lines .line-text {
+  flex: 1;
+  white-space: pre;
+  overflow-x: auto;
+  background-image: repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px 2em);
+  background-size: calc(100% - 0px) 100%;
+  background-repeat: no-repeat;
+}
+.reorder-lines.unused .line-text {
+  background-image: none;
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.reorder-lines .line-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+.reorder-lines .line-buttons button {
+  padding: 0.1rem 0.5rem;
+  min-width: 2rem;
+}
+.reorder-unused-heading {
+  font-size: 1rem;
+  margin: 0.4rem 0;
+}
+
 /* ---- progress */
 .status {
   display: inline-block;
