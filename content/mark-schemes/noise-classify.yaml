@@ -1,0 +1,11 @@
+# Marking points for noise-classify, in our own words.
+points:
+  - text: Returns the right band for readings in each band.
+    marks: 1
+    tests: [bands]
+  - text: The boundaries match the algorithm (55 and 85 are Moderate).
+    marks: 1
+    tests: [boundaries]
+common-errors:
+  - Uses < 85 instead of <= 85, so 85 counts as Loud.
+  - Prints the band instead of returning it.

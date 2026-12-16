@@ -13,8 +13,23 @@ Everything learners see comes from the files in this folder. You can add or chan
 | `solutions/` | A model answer and at least one wrong answer per code question. Only the automatic checks use these. They are never put on the site. |
 | `prompts/` | The AI-feedback prompt template (`feedback.md`). |
 | `exams/` | Exam papers: one `.yaml` file each, listing its questions. Learners do them in IDLE against the clock. |
+| `learn/` | A short lesson for each topic, which learners read before step 1. One Markdown file per topic, named after the topic's id, e.g. `learn/validation.md`. |
 
 Topics appear on the home page in the order of their `order:` setting (1 first). Topics without one come after, sorted by title.
+
+### Learn pages
+
+A learn page is plain Markdown: headings (`###`), tables, lists and code blocks all work. A good one explains the idea in plain words, gives a worked example, and lists the common mistakes. Don't put a step's answer in it.
+
+To add a video, put this at the top of the file (a YouTube link, or a file under `public/videos/`):
+
+```markdown
+---
+video: https://www.youtube.com/watch?v=...
+---
+```
+
+The home page links to the learn page as "Learn: read this first", and every step in the topic links back to it.
 
 There's a worked example to copy: the **Reading and writing files** topic (`topics/file-handling.yaml` and `topics/file-handling/`).
 

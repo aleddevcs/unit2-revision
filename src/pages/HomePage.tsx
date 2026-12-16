@@ -41,6 +41,11 @@ export function HomePage() {
               <article key={topic.id} className="topic-card" aria-labelledby={`topic-${topic.id}`}>
                 <h4 id={`topic-${topic.id}`}>{topic.title}</h4>
                 {topic.description && <p>{topic.description}</p>}
+                {topic.learn && (
+                  <p className="learn-link">
+                    <a href={`#/learn/${topic.id}`}>Learn: read this first</a>
+                  </p>
+                )}
                 <ol className="step-list">
                   {topic.steps.map((id) => {
                     const question = content.questions[id];

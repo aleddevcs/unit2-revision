@@ -153,6 +153,12 @@ export function QuestionPage({ question, topic }: Props) {
         {topic && (
           <p className="breadcrumb">
             <a href="#/">All topics</a> › {topic.topic.title}
+            {topic.topic.learn && (
+              <>
+                {" "}
+                · <a href={`#/learn/${topic.topic.id}`}>Learn</a>
+              </>
+            )}
           </p>
         )}
         <h2 id="task-heading">{question.title}</h2>
@@ -205,9 +211,15 @@ export function QuestionPage({ question, topic }: Props) {
           <CheckResults question={question} outcomes={outcomes} getAnswer={() => code.current} heading="Checks" headingId="results-heading" />
         )}
 
-        {topic && (topic.previous || topic.next) && (
+        {topic && (topic.previous || topic.next || topic.topic.learn) && (
           <nav className="step-nav" aria-label="Steps in this topic">
-            {topic.previous ? <a href={`#/q/${topic.previous.id}`}>‹ {topic.previous.title}</a> : <span />}
+            {topic.previous ? (
+              <a href={`#/q/${topic.previous.id}`}>‹ {topic.previous.title}</a>
+            ) : topic.topic.learn ? (
+              <a href={`#/learn/${topic.topic.id}`}>‹ Learn: {topic.topic.title}</a>
+            ) : (
+              <span />
+            )}
             {topic.next && <a href={`#/q/${topic.next.id}`}>{topic.next.title} ›</a>}
           </nav>
         )}

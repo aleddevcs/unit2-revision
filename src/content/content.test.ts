@@ -83,6 +83,10 @@ describe("what the site gets", () => {
     expect(question.tests[0]).toMatchObject({ kind: "io", id: "says-hello", inputs: ["Sam"], expect: { mode: "contains", value: "Hello Sam" } });
   });
 
+  it("adds each topic's learn page", () => {
+    expect(buildBundle(content).topics[0].learn).toEqual({ html: "<p>A <strong>demo</strong> lesson.</p>\n", video: "https://example.org/demo-video" });
+  });
+
   it("gives the leak check text from embargoed questions and solutions", () => {
     const fingerprints = leakFingerprints(content).map((f) => f.text);
     expect(fingerprints.some((f) => f.includes("purple octopus timetable"))).toBe(true);
@@ -115,6 +119,7 @@ describe("mistakes in content files", () => {
     has("need a source with the attribution text");
     has("the points add up to 1 marks, but the question is worth 2");
     has('the step "no-such-question" doesn\'t match any question id');
+    has('no-such-topic.md: there\'s no topic with the id "no-such-topic"');
     has("add a model answer at solutions/<id>/model.py");
     has('broken-exam.yaml, part 1: "nowhere" doesn\'t match any question id');
     has('broken-exam.yaml, part 3: "fine-step" needs "stage: exam" to be in an exam');

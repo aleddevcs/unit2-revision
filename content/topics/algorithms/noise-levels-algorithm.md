@@ -1,6 +1,6 @@
 ---
 id: noise-levels-algorithm
-title: "Noise levels: from algorithm to Python"
+title: "Noise levels 4: the whole program"
 section: B
 type: code
 skill: algorithms
@@ -11,7 +11,7 @@ files:
 hints:
   - "Translate one line of the algorithm at a time. `set` becomes `=`, `output` becomes `print()`, and `while ... end while` becomes a `while` loop with the lines inside indented."
   - "classify() is the if / else if / else part: `if reading < 55`, then `elif reading <= 85`, then `else`."
-  - "get_reading() is a validation loop. -1 must be accepted, because it's the stop value. Check it's a whole number before using int(): `text == \"-1\" or text.isdigit()`."
+  - "get_reading() is the validation loop from step 2: check for -1 first, then isdigit(), then the range."
   - "Only save the last reading if at least one reading was typed. If the first thing typed is -1, the file should keep its old value."
 tests:
   - id: classifies
@@ -90,9 +90,13 @@ tests:
     normalise: [collapse-spaces]
     expected: 'When it starts, the program should read lastReading.txt and show "Last reading: 62".'
 ---
-A college is measuring noise in its corridors. A Section A design for the program has been made, and your job is to turn it into Python.
+**This time you write the whole program, from an empty editor.** The algorithm below is given to you. Your job is to turn all of it into Python, including the parts you did in steps 1 to 3. The new part is the file: storing the last reading, and showing it next time.
 
-The program shows the last reading saved from the previous session. Then it takes readings in **decibels** until the stop value **-1** is typed, and shows the band for each one:
+In the exam, a question like this is worth around 10 marks. Plan which functions you need before you start typing.
+
+### What the program does
+
+It shows the last reading saved from the previous session. Then it takes readings in **decibels** until the stop value **-1** is typed, and shows the band for each one:
 
 | Reading | Band |
 | --- | --- |
@@ -102,7 +106,7 @@ The program shows the last reading saved from the previous session. Then it take
 
 At the end it shows how many readings were in each band, and saves the **last reading** to `lastReading.txt` for next time. A reading must be a whole number from 0 to 140 (or -1 to stop).
 
-Here's the algorithm, written the way you'd write it in Section A:
+### The algorithm (given)
 
 ```text
 01 declare quiet, moderate, loud, reading, last are integer
@@ -132,6 +136,14 @@ Here's the algorithm, written the way you'd write it in Section A:
 25 end if
 ```
 
-Use these functions so the checks can test each part: `classify(reading)` returns `"Quiet"`, `"Moderate"` or `"Loud"`; `get_reading()` asks until a valid reading is typed and returns it as a number; `save_last(reading)` and `load_last()` write and read the file. Show the counts on separate lines, like `Quiet: 1`.
+### What to write
 
-The most recent exam asked for something like this. Notice how the input happens twice, once before the loop and once at the end of it: that's how a stop value works.
+| Write this | It does | From the algorithm |
+| --- | --- | --- |
+| `classify(reading)` | returns `"Quiet"`, `"Moderate"` or `"Loud"` | lines 09 to 18 (step 1) |
+| `get_reading()` | asks until a valid reading is typed, and returns it as a number | line 07 (step 2) |
+| `load_last()` | reads `lastReading.txt` and returns the number in it | line 06 |
+| `save_last(reading)` | writes the reading to `lastReading.txt`, replacing what was there | line 24 |
+| the main program | calls them in the order the algorithm gives | lines 01 to 25 (step 3, plus `last`) |
+
+Use those function names, so the checks can test each part. Show the counts on separate lines, like `Quiet: 1`. The checks start with 62 stored in `lastReading.txt`.

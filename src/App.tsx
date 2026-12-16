@@ -3,6 +3,7 @@ import content from "virtual:content";
 import type { Question, Topic } from "./content/types";
 import { DiagnosticsPage } from "./pages/DiagnosticsPage";
 import { ExamPage } from "./pages/ExamPage";
+import { LearnPage } from "./pages/LearnPage";
 import { ExportReminder } from "./components/ExportReminder";
 import { HomePage } from "./pages/HomePage";
 import { ProgressPage } from "./pages/ProgressPage";
@@ -12,6 +13,7 @@ import { QuestionPage } from "./pages/QuestionPage";
 //   #/          topics
 //   #/q/<id>    one question
 //   #/exam/<id> an exam paper, done in IDLE against the clock
+//   #/learn/<id> a topic's learn page, read before its first step
 //   #/progress  my progress: cypher, export and import
 //   #/check     college machine check
 const navLinks = [
@@ -40,6 +42,21 @@ function findTopic(id: string): { topic: Topic; previous?: Question; next?: Ques
 function Page({ path }: { path: string }) {
   if (path === "/check") return <DiagnosticsPage />;
   if (path === "/progress") return <ProgressPage />;
+  const learnMatch = /^\/learn\/([a-z0-9-]+)$/.exec(path);
+  if (learnMatch) {
+    const topic = content.topics.find((t) => t.id === learnMatch[1]);
+    if (!topic?.learn) {
+      return (
+        <div className="page">
+          <h2>Page not found</h2>
+          <p>
+            There's no learn page called "{learnMatch[1]}". <a href="#/">Back to the topics</a>.
+          </p>
+        </div>
+      );
+    }
+    return <LearnPage key={topic.id} topic={{ ...topic, learn: topic.learn }} />;
+  }
   const examMatch = /^\/exam\/([a-z0-9-]+)$/.exec(path);
   if (examMatch) {
     const exam = content.exams.find((e) => e.id === examMatch[1]);

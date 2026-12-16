@@ -827,3 +827,25 @@ table.diagnostics tr.fail td:first-child {
 .upload-error {
   color: #b91c1c;
 }
+
+/* ---- learn pages */
+.learn {
+  max-width: 48rem;
+}
+.learn-body h3 {
+  margin-top: 1.4rem;
+}
+.learn-body table {
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+}
+.learn-body th,
+.learn-body td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+}
+.learn-link {
+  margin: 0.2rem 0 0.4rem;
+  font-weight: 700;
+}

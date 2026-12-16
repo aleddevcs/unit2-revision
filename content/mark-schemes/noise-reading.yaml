@@ -1,0 +1,15 @@
+# Marking points for noise-reading, in our own words.
+points:
+  - text: Valid readings (0 to 140) and the stop value -1 are accepted and returned as numbers.
+    marks: 1
+    tests: [accepts, accepts-stop]
+  - text: Readings that aren't whole numbers, or are out of range, are rejected with a message.
+    marks: 1
+    tests: [rejects]
+  - text: A validation loop repeats until the reading is valid.
+    marks: 1
+    tests: [loop]
+common-errors:
+  - Rejects -1, so the program can never stop.
+  - Uses int() before checking the reading is a number, so typing letters crashes it.
+  - Returns the text instead of a number.

@@ -54,6 +54,8 @@ export interface Topic {
   description: string;
   /** Question ids, in order. */
   steps: string[];
+  /** The topic's learn page (content/learn/<id>.md), read before step 1. */
+  learn: { html: string; video: string | null } | null;
 }
 
 export interface ExamPart {
@@ -99,7 +101,8 @@ export interface LoadedQuestion extends Omit<Question, "promptHtml" | "hintsHtml
   };
 }
 
-export interface LoadedTopic extends Topic {
+export interface LoadedTopic extends Omit<Topic, "learn"> {
+  learn: { text: string; video: string | null } | null;
   /** Where the topic comes on the home page (1 = first). Null: after the numbered ones, by title. */
   order: number | null;
   private: boolean;

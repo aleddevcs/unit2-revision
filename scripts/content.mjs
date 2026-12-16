@@ -122,8 +122,42 @@ export function loadContent(root = process.cwd(), { withSolutions = false } = {}
     }
   }
   checkExams(exams, byId, topics, questions, errors);
+  readLearnPages(publicDir, topics, show, errors);
   if (!prompts[DEFAULT_PROMPT]) errors.push(`content/prompts/${DEFAULT_PROMPT}.md: this AI-feedback prompt template is missing.`);
   return { questions, topics, exams, prompts, errors };
+}
+
+/** Learn pages: content/learn/<topic id>.md, a short lesson learners read before a topic's first step. */
+function readLearnPages(publicDir, topics, show, errors) {
+  for (const path of walk(join(publicDir, "learn"))) {
+    if (extname(path).toLowerCase() !== ".md" || basename(path).toLowerCase() === "readme.md") continue;
+    const where = show(path);
+    const id = basename(path, extname(path));
+    const topic = topics.find((t) => t.id === id);
+    if (!topic) {
+      errors.push(`${where}: there's no topic with the id "${id}". Name a learn page after its topic, like validation.md.`);
+      continue;
+    }
+    let text = readText(path);
+    let video = null;
+    const split = splitFrontMatter(text);
+    if (split) {
+      const data = parse(split.yaml, where, errors);
+      if (isObject(data)) {
+        unknownKeys(data, ["video"], where, errors);
+        if (data.video !== undefined) {
+          if (typeof data.video !== "string" || !/^https:\/\/|^videos\//.test(data.video)) {
+            errors.push(`${where}: video should be an https:// link or a file under videos/.`);
+          } else {
+            video = data.video;
+          }
+        }
+      }
+      text = split.body;
+    }
+    if (!text.trim()) errors.push(`${where}: the learn page is empty. Write the lesson under the settings.`);
+    topic.learn = { text: text.trim(), video };
+  }
 }
 
 /** AI-feedback prompt templates. {{name}} placeholders are filled in on the page. */
@@ -200,6 +234,7 @@ function readTopic(path, { isPrivate, errors, show }) {
     description: typeof data.description === "string" ? data.description : "",
     steps: data.steps,
     order: data.order ?? null,
+    learn: null,
     private: isPrivate,
     path: where,
   };
@@ -858,7 +893,14 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
   const topics = [...content.topics]
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title))
     .filter((t) => includeEmbargoed || !t.private)
-    .map((t) => ({ id: t.id, title: t.title, section: t.section, description: t.description, steps: t.steps.filter((s) => ids.has(s)) }))
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      section: t.section,
+      description: t.description,
+      steps: t.steps.filter((s) => ids.has(s)),
+      learn: t.learn ? { html: marked.parse(t.learn.text, { async: false }), video: t.learn.video } : null,
+    }))
     .filter((t) => t.steps.length > 0);
   const exams = (content.exams ?? [])
     .filter((e) => includeEmbargoed || !e.embargoed)

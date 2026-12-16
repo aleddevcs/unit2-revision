@@ -1,0 +1,15 @@
+# Marking points for noise-loop, in our own words.
+points:
+  - text: The loop repeats until the stop value, and the stop value isn't counted.
+    marks: 1
+    tests: [stop-not-counted]
+  - text: The band is shown for each reading.
+    marks: 1
+    tests: [shows-each-band]
+  - text: Each band's counter goes up by 1 for each reading in it.
+    marks: 1
+    tests: [counts-bands]
+common-errors:
+  - Only reads one reading, before the loop, so the loop never ends.
+  - Reads the next reading at the start of the loop, so -1 gets counted as Quiet.
+  - Adds to the same counter whatever the band is.
