@@ -4,6 +4,7 @@ A revision site for WJEC/Eduqas AS Computer Science Unit 2. Python runs in the b
 
 - `#/` (Topics): the topics and their steps, plus past papers.
 - `#/q/<id>`: one step: the question, hints, a code editor with Run / Check / Stop, a console with `input()`, tkinter windows, and marks from the checks.
+- `#/progress` (My progress): the learner's cypher, export and import of a progress file, and a table of their steps. Work saves automatically in the browser.
 - `#/check` (College machine check): tests the browser, input mode, storage, Stop and the time limit, with a report you can copy.
 
 ## Adding questions

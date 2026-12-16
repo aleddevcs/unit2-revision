@@ -59,7 +59,8 @@ The GitHub repo is the master copy. Work happens in two places:
 
 ## Commands and layout
 - `npm run dev` / `npm test` / `npm run build` (includes `scripts/check-dist.mjs`) / `npm run preview` / `npm run check-content` / `npm run preview-embargoed`.
-- Pages: `#/` topics and past papers (`src/pages/HomePage.tsx`), `#/q/<id>` a question (`QuestionPage.tsx`), `#/check` diagnostics.
+- Pages: `#/` topics and past papers (`src/pages/HomePage.tsx`), `#/q/<id>` a question (`QuestionPage.tsx`), `#/progress` cypher, export and import (`ProgressPage.tsx`), `#/check` diagnostics.
+- Progress: `src/progress/`. `model.ts` has the data and the export format (plain functions, tested). `store.ts` has IndexedDB: each change reads, changes and writes in one transaction, BroadcastChannel keeps tabs in step, and it falls back to memory only. `files.ts` has export and import. Changing the export format means bumping `SCHEMA_VERSION` while still reading older files.
 - Checks: `src/checker/runCheck.ts` runs any test type, for the site and for CI alike (`src/test/pyodideNode.ts` gives it Pyodide under Node). Function calls and static analysis happen in `harness.py` (`_harness_call`, `_harness_analyse`).
 - On the PC, don't edit files with `Get-Content`/`Set-Content` in Windows PowerShell 5.1. It reads UTF-8 as ANSI, which scrambles characters like ✓, and it adds a byte-order mark, which Python can't read in `harness.py`. Use the file-editing tools or `node`.
 - In the cloud, `git` and pushing work normally. On the teacher's PC, `git` isn't on PATH: use GitHub Desktop's copy at `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`. The terminal there has no stored credentials, so the teacher pushes and pulls with GitHub Desktop.
