@@ -1,0 +1,19 @@
+# Marking points for cl-notation, in our own words.
+points:
+  - text: + is public.
+    marks: 1
+    tests: [plus]
+  - text: "- is private."
+    marks: 1
+    tests: [minus]
+  - text: "# is protected."
+    marks: 1
+    tests: [hash]
+  - text: A subclass inherits everything from its superclass.
+    marks: 1
+    tests: [inherits]
+  - text: Writes an attribute as visibility, name and type.
+    marks: 1
+    tests: [format]
+common-errors:
+  - Mixes up private (-) and protected (#).

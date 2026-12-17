@@ -1,0 +1,17 @@
+# Marking points for sy-interface-write, in our own words.
+points:
+  - text: "Describes a GUI clearly (windows, icons, menus, pointers; interacting by clicking)."
+    marks: 2
+  - text: "Describes a command line interface clearly (typed text commands)."
+    marks: 2
+  - text: "Gives an advantage of a GUI for Hill Top Kennels (e.g. the part-time staff can learn it quickly)."
+    marks: 1
+  - text: "Gives an advantage of a command line for Hill Top Kennels (e.g. runs on the old computers; fast for the owner)."
+    marks: 1
+  - text: "Gives a disadvantage of a GUI for Hill Top Kennels (e.g. may need new hardware, which the budget won't cover)."
+    marks: 1
+  - text: "Gives a disadvantage of a command line for Hill Top Kennels (e.g. the staff would have to learn commands, and typos fail)."
+    marks: 1
+common-errors:
+  - "Gives general advantages that don't mention the kennels."
+  - "Describes the interfaces in only a few words."

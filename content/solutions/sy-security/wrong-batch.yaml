@@ -1,0 +1,4 @@
+# Batch processing for bookings.
+should-fail: [mode]
+answers:
+  mode: Batch processing

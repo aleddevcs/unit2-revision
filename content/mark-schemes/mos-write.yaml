@@ -1,0 +1,18 @@
+# Marking points for mos-write, in our own words.
+points:
+  - text: "Chooses an interface and justifies it for the two staff (e.g. a GUI, because they aren't confident with computers)."
+    marks: 1
+  - text: "Chooses a data structure (e.g. an array of records or a 2D array) and says why it suits the hires."
+    marks: 1
+  - text: "Says how hires are stored in a file and which kind of access (serial or random), with a reason."
+    marks: 1
+  - text: "Gives at least one suitable validation check for a named field, with a reason (e.g. a range check on hours)."
+    marks: 1
+  - text: "Chooses local or global variables, with a reason."
+    marks: 1
+  - text: "Gives suitable data types for the fields, with a reason (e.g. phone number as a string, cost as a real)."
+    marks: 1
+common-errors:
+  - "Lists choices with no reasons."
+  - "Gives reasons that would fit any program, not Spoke & Chain."
+  - "Stores the phone number as an integer."

@@ -1,0 +1,16 @@
+# Marking points for sy-truncation, in our own words.
+points:
+  - text: Truncates 7 / 3 correctly.
+    marks: 1
+    tests: [t1]
+  - text: Rounds 7 / 3 correctly.
+    marks: 1
+    tests: [r1]
+  - text: Truncates 5 / 3 correctly (not rounding up).
+    marks: 1
+    tests: [t2]
+  - text: Rounds 5 / 3 correctly.
+    marks: 1
+    tests: [r2]
+common-errors:
+  - Rounds when asked to truncate.

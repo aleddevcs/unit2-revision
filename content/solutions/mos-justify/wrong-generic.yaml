@@ -1,0 +1,5 @@
+# Picks the generic reasons.
+should-fail: [gui, validation]
+answers:
+  gui: A GUI is easy to use.
+  validation: Range checks stop mistakes.

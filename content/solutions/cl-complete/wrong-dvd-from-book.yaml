@@ -1,0 +1,4 @@
+# DVD inherits from Book.
+should-fail: [dvd-parent]
+answers:
+  dvd-parent: "inherits from Book"

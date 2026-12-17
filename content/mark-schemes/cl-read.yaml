@@ -1,0 +1,23 @@
+# Marking points for cl-read, in our own words.
+points:
+  - text: Names the superclass.
+    marks: 1
+    tests: [superclass]
+  - text: Lists the methods a subclass object has, inherited and its own.
+    marks: 1
+    tests: [van-methods]
+  - text: Lists the attributes a subclass object has, inherited and its own.
+    marks: 1
+    tests: [car-attributes]
+  - text: Knows a subclass can't use its superclass's private attributes directly.
+    marks: 1
+    tests: [private]
+  - text: Knows a subclass can use protected attributes.
+    marks: 1
+    tests: [protected]
+  - text: Reads a method's return type.
+    marks: 1
+    tests: [return-type]
+common-errors:
+  - Gives one subclass the other subclass's methods.
+  - Leaves out inherited attributes or methods.

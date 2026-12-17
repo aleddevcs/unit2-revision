@@ -1,0 +1,23 @@
+# Marking points for sy-security, in our own words.
+points:
+  - text: Recognises levels of access.
+    marks: 1
+    tests: [access]
+  - text: Knows grandfather-father-son.
+    marks: 1
+    tests: [gfs]
+  - text: Knows why backups are kept off site.
+    marks: 1
+    tests: [offsite]
+  - text: Knows what encryption does.
+    marks: 1
+    tests: [encryption]
+  - text: Knows validation protects integrity.
+    marks: 1
+    tests: [integrity]
+  - text: Picks the right mode of operation for bookings.
+    marks: 1
+    tests: [mode]
+common-errors:
+  - Treats security and integrity as the same thing.
+  - Picks batch processing for bookings.

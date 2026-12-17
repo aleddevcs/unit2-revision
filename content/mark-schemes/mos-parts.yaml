@@ -1,0 +1,23 @@
+# Marking points for mos-parts, in our own words.
+points:
+  - text: Chooses a suitable interface.
+    marks: 1
+    tests: [interface]
+  - text: Chooses a suitable data structure.
+    marks: 1
+    tests: [structure]
+  - text: Uses a file to keep data.
+    marks: 1
+    tests: [file]
+  - text: Chooses the right kind of file access.
+    marks: 1
+    tests: [access]
+  - text: Chooses a suitable validation check.
+    marks: 1
+    tests: [validation]
+  - text: Chooses local or global variables sensibly.
+    marks: 1
+    tests: [scope]
+common-errors:
+  - Mixes up serial and random access.
+  - Makes every variable global.

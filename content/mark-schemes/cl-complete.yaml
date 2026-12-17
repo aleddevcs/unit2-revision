@@ -1,0 +1,17 @@
+# Marking points for cl-complete, in our own words.
+points:
+  - text: Puts the shared method in the superclass.
+    marks: 1
+    tests: [shared-method]
+  - text: Puts the subclass's own method in the subclass.
+    marks: 1
+    tests: [book-method]
+  - text: Shows DVD inheriting from the right superclass.
+    marks: 1
+    tests: [dvd-parent]
+  - text: Gives the attribute the right visibility and type.
+    marks: 1
+    tests: [dvd-attribute]
+common-errors:
+  - Puts a method every item needs in one subclass only.
+  - Makes attributes public.

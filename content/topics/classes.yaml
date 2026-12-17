@@ -1,0 +1,10 @@
+id: classes
+title: Classes and objects
+section: A
+order: 6
+description: "Read and draw class diagrams: public, private and protected, superclasses and subclasses, and what an object inherits."
+steps:
+  - cl-notation
+  - cl-read
+  - cl-complete
+  - cl-draw

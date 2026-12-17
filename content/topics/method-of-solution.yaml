@@ -1,0 +1,9 @@
+id: method-of-solution
+title: Method of solution
+section: A
+order: 7
+description: "Choose and justify how a program should be built: the interface, data structures, files, validation, variables and data types. Worth about 6 marks."
+steps:
+  - mos-parts
+  - mos-justify
+  - mos-write

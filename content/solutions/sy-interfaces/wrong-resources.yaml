@@ -1,0 +1,4 @@
+# Thinks a GUI needs less memory.
+should-fail: [resources]
+answers:
+  resources: GUI

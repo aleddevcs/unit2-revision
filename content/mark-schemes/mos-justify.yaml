@@ -1,0 +1,20 @@
+# Marking points for mos-justify, in our own words.
+points:
+  - text: Justifies the interface for the scenario's users.
+    marks: 1
+    tests: [gui]
+  - text: Justifies using a file for the scenario.
+    marks: 1
+    tests: [file]
+  - text: Justifies the validation with the scenario's rule.
+    marks: 1
+    tests: [validation]
+  - text: Justifies a data type.
+    marks: 1
+    tests: [data-type]
+  - text: Justifies local variables.
+    marks: 1
+    tests: [scope]
+common-errors:
+  - Gives reasons that would fit any program, not this one.
+  - Names the choice without a reason.

@@ -1,0 +1,5 @@
+# Swaps private and protected.
+should-fail: [minus, hash]
+answers:
+  minus: Protected
+  hash: Private

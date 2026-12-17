@@ -1,0 +1,4 @@
+# Gives Car the Van's attribute too.
+should-fail: [car-attributes]
+answers:
+  car-attributes: [registration, mileage, seats, loadSpace]

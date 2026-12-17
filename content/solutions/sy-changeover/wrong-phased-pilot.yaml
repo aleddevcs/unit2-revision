@@ -1,0 +1,5 @@
+# Mixes up phased and pilot.
+should-fail: [phased, pilot]
+answers:
+  phased: Pilot
+  pilot: Phased

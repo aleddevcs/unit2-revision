@@ -1,0 +1,4 @@
+# Rounds instead of truncating.
+should-fail: [t2]
+answers:
+  t2: "1.7"

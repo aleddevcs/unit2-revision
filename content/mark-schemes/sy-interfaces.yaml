@@ -1,0 +1,16 @@
+# Marking points for sy-interfaces, in our own words.
+points:
+  - text: Knows what WIMP stands for.
+    marks: 1
+    tests: [wimp]
+  - text: Knows a command line needs fewer resources.
+    marks: 1
+    tests: [resources]
+  - text: Knows a GUI suits beginners.
+    marks: 1
+    tests: [novice]
+  - text: Knows a drawback of a command line.
+    marks: 1
+    tests: [drawback]
+common-errors:
+  - Says a GUI needs less memory.

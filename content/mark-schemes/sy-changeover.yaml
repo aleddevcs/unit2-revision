@@ -1,0 +1,22 @@
+# Marking points for sy-changeover, in our own words.
+points:
+  - text: Recognises direct changeover.
+    marks: 1
+    tests: [direct]
+  - text: Recognises parallel running.
+    marks: 1
+    tests: [parallel]
+  - text: Recognises phased changeover.
+    marks: 1
+    tests: [phased]
+  - text: Recognises pilot changeover.
+    marks: 1
+    tests: [pilot]
+  - text: Knows parallel is the safest.
+    marks: 1
+    tests: [safest]
+  - text: Knows direct is the quickest but riskiest.
+    marks: 1
+    tests: [riskiest]
+common-errors:
+  - Mixes up phased (part of the system) and pilot (part of the organisation).

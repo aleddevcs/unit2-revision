@@ -1,0 +1,4 @@
+# Picks serial access for jumping to one record.
+should-fail: [access]
+answers:
+  access: Serial access

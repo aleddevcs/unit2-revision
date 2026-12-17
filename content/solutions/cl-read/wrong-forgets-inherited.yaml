@@ -1,0 +1,4 @@
+# Only lists Van's own method.
+should-fail: [van-methods]
+answers:
+  van-methods: [getLoadSpace()]

@@ -1,0 +1,20 @@
+# Marking points for cl-draw, in our own words.
+points:
+  - text: "A Member superclass holding the attributes every member has (member ID and name)."
+    marks: 1
+  - text: "The shared methods (get the name, record a visit) are in the superclass."
+    marks: 1
+  - text: "A Junior subclass with its own attribute (parent's phone number, as a String)."
+    marks: 1
+  - text: "A Senior subclass with its own attribute (discount, as a number)."
+    marks: 1
+  - text: "Each subclass has its own method (get the phone number; set the discount, with a parameter)."
+    marks: 1
+  - text: "Both subclasses inherit from Member, with the arrow pointing to the superclass."
+    marks: 1
+  - text: "Sensible visibility (attributes private or protected, methods public) and data types throughout."
+    marks: 1
+common-errors:
+  - "Repeats the shared attributes in each subclass."
+  - "Stores the phone number as an Integer."
+  - "Draws the arrow from the superclass down to the subclasses."

@@ -1,0 +1,4 @@
+# Makes the run time public.
+should-fail: [dvd-attribute]
+answers:
+  dvd-attribute: "+ runTime : Integer"

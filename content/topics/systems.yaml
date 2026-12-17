@@ -1,0 +1,13 @@
+id: systems
+title: Systems in practice
+section: A
+order: 8
+description: "Changeover methods, GUI or command line, backup, security and integrity, modes of operation, and truncation. These come up as discussion questions worth 4 to 8 marks."
+steps:
+  - sy-changeover
+  - sy-changeover-advise
+  - sy-interfaces
+  - sy-interface-write
+  - sy-security
+  - sy-security-write
+  - sy-truncation

@@ -1,0 +1,19 @@
+# Marking points for sy-security-write, in our own words.
+points:
+  - text: "Levels of access, applied (e.g. receptionists can't see medical history)."
+    marks: 1
+  - text: "Passwords or logging in, applied (e.g. log out of treatment-room computers between patients)."
+    marks: 1
+  - text: "Encryption, applied (e.g. so stolen records can't be read)."
+    marks: 1
+  - text: "A backup policy for integrity: how often, to what, kept off site."
+    marks: 1
+  - text: "Validation for integrity, applied to a field (e.g. date of birth can't be in the future)."
+    marks: 1
+  - text: "Another measure, applied: antivirus, firewall, write-protection or staff procedures."
+    marks: 1
+  - text: "A clear, organised discussion that separates security from integrity and uses technical terms correctly."
+    marks: 1
+common-errors:
+  - "Lists measures without applying them to the dental practice."
+  - "Mixes up security and integrity."
