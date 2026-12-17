@@ -1,0 +1,26 @@
+# Marking points for balloon-data-table, in our own words.
+points:
+  - text: "A sensible field name, besides the key, in the first table."
+    marks: 1
+  - text: "A second sensible field name, besides the key."
+    marks: 1
+  - text: "A suitable data type for a field."
+    marks: 1
+  - text: "Suitable data types for the other fields too."
+    marks: 1
+  - text: "A sensible length for a field."
+    marks: 1
+  - text: "Sensible lengths for the other fields too."
+    marks: 1
+  - text: "One suitable validation check for a field, with its type named (range, format, presence, length…)."
+    marks: 1
+  - text: "A second, different validation check."
+    marks: 1
+  - text: "Primary keys shown for both tables."
+    marks: 1
+  - text: "The bookings table has foreign keys for the customer and the trip."
+    marks: 1
+common-errors:
+  - "Phone numbers as integers."
+  - "A range check on a text field."
+  - "Forgets the foreign keys in the bookings table."

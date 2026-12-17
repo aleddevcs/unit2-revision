@@ -3,6 +3,7 @@ import content from "virtual:content";
 import type { Question, Topic } from "./content/types";
 import { DiagnosticsPage } from "./pages/DiagnosticsPage";
 import { ExamPage } from "./pages/ExamPage";
+import { SectionAExamPage } from "./pages/SectionAExamPage";
 import { LearnPage } from "./pages/LearnPage";
 import { ExportReminder } from "./components/ExportReminder";
 import { HomePage } from "./pages/HomePage";
@@ -71,7 +72,7 @@ function Page({ path }: { path: string }) {
         </div>
       );
     }
-    return <ExamPage key={exam.id} exam={exam} />;
+    return exam.section === "A" ? <SectionAExamPage key={exam.id} exam={exam} /> : <ExamPage key={exam.id} exam={exam} />;
   }
   const match = /^\/q\/([a-z0-9-]+)$/.exec(path);
   if (match) {
@@ -92,7 +93,7 @@ function Page({ path }: { path: string }) {
         <div className="page">
           <h2>{question.title}</h2>
           <p>
-            This question is part of an exam, so it's done in IDLE against the clock. <a href={`#/exam/${exam.id}`}>Go to {exam.title}</a>.
+            This question is part of an exam, so it's done against the clock. <a href={`#/exam/${exam.id}`}>Go to {exam.title}</a>.
           </p>
         </div>
       );

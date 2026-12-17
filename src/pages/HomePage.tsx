@@ -68,7 +68,10 @@ export function HomePage() {
       {content.exams.length > 0 && (
         <section aria-labelledby="exam-practice">
           <h3 id="exam-practice">Exam practice</h3>
-          <p>Do a paper in IDLE against the clock, like the real exam, then upload your answers to be marked.</p>
+          <p>
+            Do a paper against the clock, like the real exam. Section A is answered here and can be downloaded as a Word file. Section B is
+            written in IDLE, then you upload your answers to be marked.
+          </p>
           <ul className="step-list">
             {content.exams.map((exam) => {
               const attempt = progress.exams?.[exam.id];

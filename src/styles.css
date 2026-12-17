@@ -1164,6 +1164,23 @@ table.diagnostics tr.fail td:first-child {
   width: 100%;
   max-width: 20rem;
 }
+.written-answer {
+  white-space: pre-wrap;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  font-family: inherit;
+}
+fieldset.answer-review {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.section-a-exam .exam-part .flowchart-editor {
+  margin-top: 0.5rem;
+}
 .fail-text {
   color: var(--fail);
   font-weight: 600;

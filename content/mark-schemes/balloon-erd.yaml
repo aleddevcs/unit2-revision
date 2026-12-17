@@ -1,0 +1,15 @@
+# Marking points for balloon-erd, in our own words.
+points:
+  - text: "A sensibly named table for customers."
+    marks: 1
+  - text: "A sensibly named table for bookings."
+    marks: 1
+  - text: "A sensibly named table for trips."
+    marks: 1
+  - text: "Customer to Booking is one-to-many, with the many side shown."
+    marks: 1
+  - text: "Trip to Booking is one-to-many, with the many side shown."
+    marks: 1
+common-errors:
+  - "Joins Customer straight to Trip as many-to-many, with no Booking table."
+  - "Doesn't show which side is the many side."

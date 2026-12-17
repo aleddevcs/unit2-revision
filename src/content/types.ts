@@ -100,8 +100,8 @@ export interface Topic {
 export interface ExamPart {
   /** The question id. */
   question: string;
-  /** The file name learners save their answer as and upload, e.g. q1.py. */
-  file: string;
+  /** Section B: the file name learners save their answer as and upload, e.g. q1.py. Section A: null (answered in the site). */
+  file: string | null;
 }
 
 export interface Exam {

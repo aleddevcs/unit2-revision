@@ -1,0 +1,16 @@
+# Section A of the Summer 2024 paper, rebuilt in our own words.
+id: 2024-section-a
+title: "Summer 2024 Section A: pet rescue"
+section: A
+minutes: 60
+description: "All of Section A from 2024, rebuilt: complete an ERD and a data structure table for a pet rescue charity, a method of solution, changeover, then complete an array and work out outputs. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2024, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: pet-rescue-erd
+  - question: pet-rescue-data-table
+  - question: pet-rescue-method
+  - question: pet-rescue-changeover
+  - question: pet-rescue-distance
+  - question: pet-rescue-distance-outputs

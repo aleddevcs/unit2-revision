@@ -1,0 +1,15 @@
+# Marking points for pet-rescue-erd, in our own words.
+points:
+  - text: "Volunteers has a primary key and some example fields."
+    marks: 1
+  - text: "Owners has a primary key and a foreign key for the volunteer."
+    marks: 1
+  - text: "Pets has a primary key and a foreign key for the owner."
+    marks: 1
+  - text: "Volunteers to Owners is one-to-many, with the many side shown."
+    marks: 1
+  - text: "Owners to Pets is one-to-many, with the many side shown."
+    marks: 1
+common-errors:
+  - "Puts the foreign key on the one side."
+  - "Makes Owners to Pets many-to-many."

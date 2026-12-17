@@ -1,0 +1,16 @@
+# Marking points for pet-rescue-distance-outputs, in our own words.
+points:
+  - text: Output 1 is right.
+    marks: 1
+    tests: [out-1]
+  - text: Output 2 is right.
+    marks: 1
+    tests: [out-2]
+  - text: Output 3 is right.
+    marks: 1
+    tests: [out-3]
+  - text: Output 4 is right.
+    marks: 1
+    tests: [out-4]
+common-errors:
+  - Reads distance[species, sizeOfPet] the wrong way round.

@@ -343,6 +343,28 @@ parts:
 
 `minutes` is the time allowed. The real paper is 120 minutes for 60 marks, so 2 minutes a mark is about right. A paper based on a past paper also needs a `source`, like a question. The example is `exams/practice-leisure-centre.yaml`.
 
+### Section A exam papers
+
+A Section A paper is answered in the site instead of IDLE. Every question is on one page with a timer, and there's no feedback until learners press **Finish and mark**. Then the site marks the choice, gaps, grid and flowchart questions, learners tick the mark scheme points for their written answers, and they can get AI feedback on them. **Download as Word** saves the questions and their answers, flowcharts included, as a `.docx` file they can keep or hand in.
+
+Write each question as a normal Section A question (any of the five types), with `stage: exam`, in `papers/<year>/`. Then make the exam file with `section: A`. The parts have no `file`:
+
+```yaml
+id: 2024-section-a
+title: "Summer 2024 Section A: pet rescue"
+section: A
+minutes: 60
+description: All of Section A from 2024, rebuilt.
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2024, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: pet-rescue-erd
+  - question: pet-rescue-data-table
+```
+
+The real exam advises 60 minutes for Section A. Put the scenario in the first question, since every question appears on one page. The examples are `exams/2023-section-a.yaml` and `exams/2024-section-a.yaml`.
+
 An embargoed exam (like the January mock) goes in `content-private/exams/` with `embargoed: true`, and so do its questions.
 
 ## Embargoed questions (e.g. the 2026 mock paper)

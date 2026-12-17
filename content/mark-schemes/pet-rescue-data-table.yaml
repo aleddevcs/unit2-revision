@@ -1,0 +1,25 @@
+# Marking points for pet-rescue-data-table, in our own words.
+points:
+  - text: "A sensible field name, besides the key, in the table."
+    marks: 1
+  - text: "A second sensible field name, besides the key."
+    marks: 1
+  - text: "A suitable data type for a field."
+    marks: 1
+  - text: "Suitable data types for the other fields too."
+    marks: 1
+  - text: "A sensible length for a field."
+    marks: 1
+  - text: "Sensible lengths for the other fields too."
+    marks: 1
+  - text: "The key field is shown clearly."
+    marks: 1
+  - text: "One suitable validation check, with its type named."
+    marks: 1
+  - text: "A second, different validation check."
+    marks: 1
+  - text: "A third, different validation check."
+    marks: 1
+common-errors:
+  - "Stores the date of birth as a string with no format check."
+  - "A range check on a name."

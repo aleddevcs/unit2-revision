@@ -1,0 +1,7 @@
+# Looks up distance[species, sizeOfPet].
+should-fail: [out-1, out-3]
+answers:
+  out-1: "2.1"
+  out-2: "8.4"
+  out-3: "2.5"
+  out-4: "3.75"

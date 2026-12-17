@@ -331,6 +331,13 @@ function checkExams(exams, byId, topics, questions, errors) {
       inExam.add(question.id);
       if (question.stage !== "exam") errors.push(`${at}: "${question.id}" needs "stage: exam" to be in an exam.`);
       if (question.embargoed && !exam.embargoed) errors.push(`${at}: "${question.id}" is embargoed, so this exam must be embargoed too.`);
+      if (exam.section === "A") {
+        // Section A is answered in the site: no files.
+        if (!question.answerForm || question.section !== "A") errors.push(`${at}: Section A exam parts must be Section A questions (choice, gaps, grid, written or flowchart).`);
+        if (part.file) errors.push(`${at}: Section A parts are answered in the site, so they don't have a file.`);
+        exam.marks += question.marks;
+        continue;
+      }
       if (question.type !== "code") errors.push(`${at}: exam parts must be code questions.`);
       if (part.badFile) continue; // already reported
       part.file ??= question.starter?.name ?? null;

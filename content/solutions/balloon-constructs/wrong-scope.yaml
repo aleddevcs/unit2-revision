@@ -1,0 +1,5 @@
+# Swaps local and global.
+should-fail: [local, global]
+answers:
+  local: Line 1
+  global: Line 18

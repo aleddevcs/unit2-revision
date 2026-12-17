@@ -14,7 +14,7 @@ import { useRunnerState } from "../runner/useRunner";
 const CHECK_TIMEOUT_MS = 5_000;
 const MAX_UPLOAD_BYTES = 200_000;
 
-const formatTime = (iso: string) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+export const formatTime = (iso: string) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
@@ -32,7 +32,7 @@ function examFiles(exam: Exam): { name: string; text: string; what: string }[] {
   const files = new Map<string, { name: string; text: string; what: string }>();
   exam.parts.forEach((part, index) => {
     const question = content.questions[part.question];
-    if (question.starter) files.set(part.file.toLowerCase(), { name: part.file, text: question.starter.code, what: `starter for part ${index + 1}` });
+    if (question.starter && part.file) files.set(part.file.toLowerCase(), { name: part.file, text: question.starter.code, what: `starter for part ${index + 1}` });
     for (const [name, text] of Object.entries(question.files)) {
       if (!files.has(name.toLowerCase())) files.set(name.toLowerCase(), { name, text, what: "data file" });
     }
@@ -58,7 +58,7 @@ function clock(ms: number): string {
   return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s).padStart(2, "0")}`;
 }
 
-function minutesText(n: number): string {
+export function minutesText(n: number): string {
   return `${n} minute${n === 1 ? "" : "s"}`;
 }
 
@@ -78,7 +78,7 @@ export function ExamPage({ exam }: { exam: Exam }) {
   return <ExamResults exam={exam} attempt={attempt} results={results} setResults={setResults} onStart={start} />;
 }
 
-function ExamHeader({ exam }: { exam: Exam }) {
+export function ExamHeader({ exam }: { exam: Exam }) {
   return (
     <>
       <p className="breadcrumb">
@@ -129,7 +129,7 @@ function ExamIntro({ exam, onStart }: { exam: Exam; onStart(): void }) {
   );
 }
 
-function Timer({ exam, attempt }: { exam: Exam; attempt: ExamProgress }) {
+export function Timer({ exam, attempt, timeUp = "Time's up. Upload your answers and press Finish and mark." }: { exam: Exam; attempt: ExamProgress; timeUp?: string }) {
   const now = useNow(true);
   const [hidden, setHidden] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -139,13 +139,13 @@ function Timer({ exam, attempt }: { exam: Exam; attempt: ExamProgress }) {
   const announced = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    const message = left <= 0 ? "Time's up. Upload your answers and press Finish and mark." : leftMinutes === 5 || leftMinutes === 1 ? `${minutesText(leftMinutes)} left.` : null;
+    const message = left <= 0 ? timeUp : leftMinutes === 5 || leftMinutes === 1 ? `${minutesText(leftMinutes)} left.` : null;
     if (message && !announced.current.has(message)) {
       // Don't announce warnings that had already passed when the page opened.
       if (announced.current.size > 0 || now - Date.parse(attempt.startedAt) < 2000 || left > -2000) setAnnounce(message);
       announced.current.add(message);
     }
-  }, [left, leftMinutes, now, attempt.startedAt]);
+  }, [left, leftMinutes, now, attempt.startedAt, timeUp]);
 
   return (
     <div className={`exam-timer${left <= 0 ? " over" : left < 5 * 60_000 ? " soon" : ""}`}>
@@ -266,7 +266,7 @@ function ExamPartCard({ examId, part, index, answer }: { examId: string; part: E
     await progressStore.update((p) => withExamAnswer(p, examId, question.id, text));
     const lines = text.split("\n").filter((l) => l.trim()).length;
     setNote(
-      file.name.toLowerCase() === part.file.toLowerCase()
+      file.name.toLowerCase() === (part.file ?? "").toLowerCase()
         ? { kind: "ok", text: `Uploaded ${file.name} (${lines} lines).` }
         : { kind: "warn", text: `Uploaded ${file.name} (${lines} lines). This part asks for ${part.file}: check it's the right file.` },
     );

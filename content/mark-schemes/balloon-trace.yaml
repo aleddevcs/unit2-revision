@@ -1,0 +1,29 @@
+# Marking points for balloon-trace, in our own words.
+points:
+  - text: Row 1, column 1 is right.
+    marks: 1
+    tests: [r1c2]
+  - text: Row 1, column 2 is right.
+    marks: 1
+    tests: [r1c3]
+  - text: Row 2, column 1 is right.
+    marks: 1
+    tests: [r2c2]
+  - text: Row 2, column 2 is right.
+    marks: 1
+    tests: [r2c3]
+  - text: Row 3, column 1 is right.
+    marks: 1
+    tests: [r3c2]
+  - text: Row 3, column 2 is right.
+    marks: 1
+    tests: [r3c3]
+  - text: Row 4, column 1 is right.
+    marks: 1
+    tests: [r4c2]
+  - text: Row 4, column 2 is right.
+    marks: 1
+    tests: [r4c3]
+common-errors:
+  - Uses i instead of i + 1, starting at 0.
+  - Multiplies i by 85 instead of i + 1.

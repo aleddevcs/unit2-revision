@@ -5,15 +5,9 @@
 // With a mouse: drag a shape to move it, and drag from the dot under a shape onto another shape to join them.
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { KIND_NAMES, chartText, shapeName, type Chart, type Shape, type ShapeKind } from "../flowchart/chart";
+import { SIZES, arrows as chartArrows, box, branches, exitPoint, wrap, type Branch } from "../flowchart/draw";
 
 const GRID = 10;
-const SIZES: Record<ShapeKind, { w: number; h: number }> = {
-  start: { w: 130, h: 46 },
-  stop: { w: 130, h: 46 },
-  io: { w: 190, h: 56 },
-  process: { w: 180, h: 56 },
-  decision: { w: 210, h: 96 },
-};
 const PLACEHOLDERS: Record<ShapeKind, string> = {
   start: "Start",
   stop: "Stop",
@@ -23,10 +17,6 @@ const PLACEHOLDERS: Record<ShapeKind, string> = {
 };
 const ADD_ORDER: ShapeKind[] = ["start", "io", "process", "decision", "stop"];
 
-type Branch = "next" | "yes" | "no";
-type Box = { x: number; y: number; w: number; h: number };
-
-const box = (s: Shape): Box => ({ x: s.x, y: s.y, ...SIZES[s.kind] });
 const snap = (n: number) => Math.max(0, Math.round(n / GRID) * GRID);
 
 function newId(chart: Chart): string {
@@ -34,54 +24,6 @@ function newId(chart: Chart): string {
   const ids = new Set(chart.shapes.map((s) => s.id));
   while (ids.has(`s${n}`)) n++;
   return `s${n}`;
-}
-
-/** Wrap a shape's text to fit it: at most a few lines, cut short with … */
-function wrap(text: string, kind: ShapeKind): string[] {
-  const width = kind === "decision" ? 20 : kind === "start" || kind === "stop" ? 14 : 24;
-  const most = kind === "decision" ? 3 : 2;
-  const lines: string[] = [];
-  for (const para of (text.trim() || (kind === "start" || kind === "stop" ? KIND_NAMES[kind] : "")).split("\n")) {
-    let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      if (line && (line + " " + word).length > width) {
-        lines.push(line);
-        line = word;
-      } else line = line ? `${line} ${word}` : word;
-    }
-    lines.push(line);
-  }
-  if (lines.length > most) return [...lines.slice(0, most - 1), `${lines[most - 1]}…`];
-  return lines.map((l) => (l.length > width + 6 ? `${l.slice(0, width + 4)}…` : l));
-}
-
-/** Where an arrow leaves a shape, and which way it's heading. */
-function exitPoint(s: Shape, branch: Branch): { x: number; y: number; dir: "down" | "right" } {
-  const b = box(s);
-  if (branch === "no") return { x: b.x + b.w, y: b.y + b.h / 2, dir: "right" };
-  return { x: b.x + b.w / 2, y: b.y + b.h, dir: "down" };
-}
-
-/** A right-angled path for an arrow, going round the side when it has to loop back up. */
-function arrowPath(from: Shape, branch: Branch, to: Shape, lane: number): string {
-  const p = exitPoint(from, branch);
-  const t = box(to);
-  const tx = t.x + t.w / 2;
-  const side = Math.max(box(from).x + box(from).w, t.x + t.w) + 24 + lane * 10;
-  if (p.dir === "down") {
-    if (t.y >= p.y + 16) {
-      if (Math.abs(tx - p.x) < 2) return `M${p.x},${p.y} V${t.y}`;
-      // Turn just above the target, so the arrow comes down beside any shapes in between, not through them.
-      const mid = Math.max(p.y + (t.y - p.y) / 2, t.y - 20);
-      return `M${p.x},${p.y} V${mid} H${tx} V${t.y}`;
-    }
-    return `M${p.x},${p.y} V${p.y + 14} H${side} V${t.y + t.h / 2} H${t.x + t.w}`;
-  }
-  if (t.x >= p.x + 16) {
-    if (t.y >= p.y) return `M${p.x},${p.y} H${tx} V${t.y}`;
-    return `M${p.x},${p.y} H${tx} V${t.y + t.h}`;
-  }
-  return `M${p.x},${p.y} H${side} V${t.y + t.h / 2} H${t.x + t.w}`;
 }
 
 function ShapeOutline({ s }: { s: Shape }) {
@@ -273,26 +215,19 @@ export function FlowchartEditor({ chart, onChange, problemShape, label }: Props)
   const numbered = new Map(chart.shapes.map((s, i) => [s.id, i + 1]));
   const optionName = (s: Shape) => `${numbered.get(s.id)}. ${KIND_NAMES[s.kind]}: ${s.text.trim().replace(/\s+/g, " ") || "(empty)"}`;
 
-  let lane = 0;
-  const arrows = chart.shapes.flatMap((s) =>
-    (s.kind === "decision" ? (["yes", "no"] as const) : s.kind === "stop" ? [] : (["next"] as const)).flatMap((branch) => {
-      const to = s[branch] ? byId.get(s[branch]!) : undefined;
-      if (!to) return [];
-      const back = box(to).y < box(s).y + box(s).h + 16;
-      const d = arrowPath(s, branch, to, back ? lane++ : 0);
-      const p = exitPoint(s, branch);
-      return [
-        <g key={`${s.id}-${branch}`} className="fc-arrow">
-          <path d={d} markerEnd="url(#fc-head)" />
-          {branch !== "next" && (
-            <text x={branch === "yes" ? p.x + 6 : p.x + 4} y={branch === "yes" ? p.y + 14 : p.y - 6} className="fc-branch">
-              {branch === "yes" ? "Yes" : "No"}
-            </text>
-          )}
-        </g>,
-      ];
-    }),
-  );
+  const arrows = chartArrows(chart).map(({ from: s, branch, d }) => {
+    const p = exitPoint(s, branch);
+    return (
+      <g key={`${s.id}-${branch}`} className="fc-arrow">
+        <path d={d} markerEnd="url(#fc-head)" />
+        {branch !== "next" && (
+          <text x={branch === "yes" ? p.x + 6 : p.x + 4} y={branch === "yes" ? p.y + 14 : p.y - 6} className="fc-branch">
+            {branch === "yes" ? "Yes" : "No"}
+          </text>
+        )}
+      </g>
+    );
+  });
 
   return (
     <div
@@ -385,7 +320,7 @@ export function FlowchartEditor({ chart, onChange, problemShape, label }: Props)
           {chart.shapes.map((s) => {
             const b = box(s);
             const lines = wrap(s.text, s.kind);
-            const handles: Branch[] = s.kind === "decision" ? ["yes", "no"] : s.kind === "stop" ? [] : ["next"];
+            const handles = branches(s);
             return (
               <g
                 key={s.id}

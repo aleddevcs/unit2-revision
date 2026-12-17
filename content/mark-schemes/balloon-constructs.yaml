@@ -1,0 +1,29 @@
+# Marking points for balloon-constructs, in our own words.
+points:
+  - text: Finds the constant example.
+    marks: 1
+    tests: [constant]
+  - text: Finds the local example.
+    marks: 1
+    tests: [local]
+  - text: Finds the global example.
+    marks: 1
+    tests: [global]
+  - text: Finds the self documenting example.
+    marks: 1
+    tests: [self-documenting]
+  - text: Finds the annotation example.
+    marks: 1
+    tests: [annotation]
+  - text: Finds the calling example.
+    marks: 1
+    tests: [calling]
+  - text: Finds the parameter example.
+    marks: 1
+    tests: [parameter]
+  - text: Finds the return example.
+    marks: 1
+    tests: [return]
+common-errors:
+  - Mixes up local and global variables.
+  - Picks the subroutine's first line as the call.

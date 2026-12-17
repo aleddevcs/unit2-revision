@@ -1,0 +1,16 @@
+# Section A of the Summer 2023 paper, rebuilt in our own words.
+id: 2023-section-a
+title: "Summer 2023 Section A: balloon trips"
+section: A
+minutes: 60
+description: "All of Section A from 2023, rebuilt: an ERD and data structure table for a balloon company's bookings, a method of solution, security and integrity, then tracing an algorithm and spotting its constructs. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2023, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: balloon-erd
+  - question: balloon-data-table
+  - question: balloon-method
+  - question: balloon-security
+  - question: balloon-trace
+  - question: balloon-constructs

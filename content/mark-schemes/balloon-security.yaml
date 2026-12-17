@@ -1,0 +1,19 @@
+# Marking points for balloon-security, in our own words.
+points:
+  - text: "Levels of access for different staff, applied to the company."
+    marks: 1
+  - text: "Passwords or logins, applied."
+    marks: 1
+  - text: "Encryption of customer data, applied."
+    marks: 1
+  - text: "A backup policy (how often, what to, off site) to protect integrity."
+    marks: 1
+  - text: "Validation of customer details to protect integrity."
+    marks: 1
+  - text: "Another measure, applied: antivirus, firewall, write-protection or clerical procedures."
+    marks: 1
+  - text: "A clear, organised answer that separates security from integrity, using technical terms correctly."
+    marks: 1
+common-errors:
+  - "Lists measures without saying how the balloon company would use them."
+  - "Mixes up security and integrity."

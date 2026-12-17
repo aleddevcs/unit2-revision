@@ -1,0 +1,19 @@
+# Marking points for pet-rescue-changeover, in our own words.
+points:
+  - text: "Describes the first method for the charity."
+    marks: 1
+  - text: "Describes the second method for the charity."
+    marks: 1
+  - text: "An advantage of the first method, for the volunteers."
+    marks: 1
+  - text: "An advantage of the second method, for the volunteers."
+    marks: 1
+  - text: "A disadvantage of the first method, for the volunteers."
+    marks: 1
+  - text: "A disadvantage of the second method, for the volunteers."
+    marks: 1
+  - text: "Recommends one method, with a reason that fits the charity and its volunteers."
+    marks: 1
+common-errors:
+  - "Doesn't mention the volunteers."
+  - "Recommends a method without saying why."
