@@ -1,0 +1,24 @@
+# Marking points for da-heart-rate, in our own words.
+points:
+  - text: A loop that stops at the rogue value.
+    marks: 1
+    tests: [loop]
+  - text: Correct comparison for below 100.
+    marks: 1
+    tests: [too-low]
+  - text: Correct comparison for 100 to 160, including 160.
+    marks: 1
+    tests: [in-range]
+  - text: Counts each reading.
+    marks: 1
+    tests: [count]
+  - text: Works out and outputs the average.
+    marks: 1
+    tests: [average]
+  - text: All outputs correct (every part of the design right).
+    marks: 1
+    tests: [loop, too-low, in-range, count, average]
+common-errors:
+  - Uses <= 100, so 100 gives "speed up".
+  - Uses < 160, so 160 gives "slow down".
+  - Divides count by total.

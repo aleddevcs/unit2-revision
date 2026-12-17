@@ -1,0 +1,20 @@
+# Marking points for pc-from-python, in our own words.
+points:
+  - text: Declares the flag as a Boolean.
+    marks: 1
+    tests: [declare-valid]
+  - text: Starts the loop with repeat.
+    marks: 1
+    tests: [loop-start]
+  - text: Inputs the age inside the loop.
+    marks: 1
+    tests: [input]
+  - text: Uses else if with the right boundary (18 is allowed).
+    marks: 1
+    tests: [elif]
+  - text: Sets the flag to TRUE when the value is valid.
+    marks: 1
+    tests: [set-true]
+common-errors:
+  - Uses >= 18, which rejects 18 even though it's allowed.
+  - Sets the flag to FALSE in the valid case, so the loop never ends.

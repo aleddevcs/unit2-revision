@@ -1,0 +1,4 @@
+# Leaves out the ends of the range.
+should-fail: [boundary]
+answers:
+  boundary: heartRate > 100 AND heartRate < 160

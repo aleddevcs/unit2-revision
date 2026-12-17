@@ -1,0 +1,4 @@
+# Uses the rogue value before checking for it.
+should-fail: [rogue-first]
+answers:
+  rogue-first: After adding it to the total

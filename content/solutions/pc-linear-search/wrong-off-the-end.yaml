@@ -1,0 +1,4 @@
+# Checks position 50, which doesn't exist.
+should-fail: [stop]
+answers:
+  stop: until (found = TRUE) OR (position > 50)

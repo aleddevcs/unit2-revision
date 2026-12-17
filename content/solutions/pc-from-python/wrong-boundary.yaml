@@ -1,0 +1,4 @@
+# Rejects 18.
+should-fail: [elif]
+answers:
+  elif: else if age >= 18 then

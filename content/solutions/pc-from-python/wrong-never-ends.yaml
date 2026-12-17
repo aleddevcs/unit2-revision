@@ -1,0 +1,4 @@
+# Never sets the flag to TRUE.
+should-fail: [set-true]
+answers:
+  set-true: set valid = FALSE

@@ -1,0 +1,4 @@
+# Starts with repeat, but the loop ends with end while.
+should-fail: [loop]
+answers:
+  loop: repeat

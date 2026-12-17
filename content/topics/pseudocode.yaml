@@ -5,4 +5,8 @@ section: A
 order: 4
 description: Read and complete algorithms written the way the exam writes them, including the searches that come up again and again.
 steps:
+  - pc-conventions
+  - pc-from-python
+  - pc-linear-search
   - pc-binary-search
+  - pc-range-search

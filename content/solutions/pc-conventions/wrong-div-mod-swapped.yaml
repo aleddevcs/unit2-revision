@@ -1,0 +1,5 @@
+# Swaps DIV and MOD.
+should-fail: [div, mod]
+answers:
+  div: "2"
+  mod: "3"

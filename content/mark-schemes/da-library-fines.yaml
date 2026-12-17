@@ -1,0 +1,22 @@
+# Marking points for da-library-fines, in our own words.
+points:
+  - text: Inputs the days late, repeatedly.
+    marks: 1
+  - text: A loop that stops at the rogue value -1, without treating -1 as a book.
+    marks: 1
+  - text: Comparison for 0 days.
+    marks: 1
+  - text: Comparison for 1 to 7 days.
+    marks: 1
+  - text: Comparison for 8 to 14 days.
+    marks: 1
+  - text: Comparison for more than 14 days.
+    marks: 1
+  - text: Checks for impossible values and outputs "input error".
+    marks: 1
+  - text: Counts the late books and outputs the count at the end, with every output correct.
+    marks: 1
+common-errors:
+  - Counts books with 0 days, or the rogue value, as late.
+  - Checks "more than 14" before "more than 365", so impossible values never reach the error.
+  - Uses identifiers like d and c instead of daysLate and lateCount.

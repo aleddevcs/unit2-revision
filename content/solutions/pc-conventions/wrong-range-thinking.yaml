@@ -1,0 +1,4 @@
+# Thinks the loop stops before 5, like range().
+should-fail: [for-count]
+answers:
+  for-count: "4"

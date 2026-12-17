@@ -1,0 +1,4 @@
+# Starts at 1 and runs past the end.
+should-fail: [loop]
+answers:
+  loop: for i = 1 to 20

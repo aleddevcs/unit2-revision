@@ -1,0 +1,11 @@
+# Section A: designing an algorithm from a written spec.
+id: algorithm-design
+title: Designing algorithms
+section: A
+order: 5
+description: Turn a written spec into your own algorithm in pseudocode. Worth about 8 marks, and Section B may ask you to program the same design.
+steps:
+  - da-read-spec
+  - da-heart-rate
+  - da-snack-bar
+  - da-library-fines

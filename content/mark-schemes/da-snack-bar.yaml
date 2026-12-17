@@ -1,0 +1,20 @@
+# Marking points for da-snack-bar, in our own words.
+points:
+  - text: Declares and sets up the variables it needs (including a found flag or similar).
+    marks: 1
+  - text: Accepts both inputs, the item code and the quantity.
+    marks: 1
+  - text: Uses a loop to look the code up in the array.
+    marks: 1
+  - text: Outputs the item's price.
+    marks: 1
+  - text: Works out and outputs the total.
+    marks: 1
+  - text: Outputs an error if the code isn't found.
+    marks: 1
+  - text: Every output is correct (for example code 13, quantity 2 gives 320 and 640).
+    marks: 1
+common-errors:
+  - Outputs the error for every item that doesn't match, instead of once at the end.
+  - Mixes up the rows, using the code as the price.
+  - Works out the total even when the code wasn't found.

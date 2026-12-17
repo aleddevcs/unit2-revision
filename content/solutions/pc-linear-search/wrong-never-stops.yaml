@@ -1,0 +1,4 @@
+# Only stops when found.
+should-fail: [stop]
+answers:
+  stop: until found = TRUE

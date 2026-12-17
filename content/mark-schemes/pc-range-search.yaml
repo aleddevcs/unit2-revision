@@ -1,0 +1,21 @@
+# Marking points for pc-range-search, in our own words.
+points:
+  - text: Loops through every row of the array, from 0.
+    marks: 1
+    tests: [loop]
+  - text: Compares the price column with both limits.
+    marks: 1
+    tests: [condition]
+  - text: Combines the limits with AND, so both must be true.
+    marks: 1
+    tests: [condition]
+  - text: Records that a match was found.
+    marks: 1
+    tests: [set-found]
+  - text: Outputs the "none found" message only when there were no matches.
+    marks: 1
+    tests: [check]
+common-errors:
+  - Uses OR, so every event matches.
+  - Compares the event ID column instead of the price.
+  - Stops at the first match, when the question asks for all of them.

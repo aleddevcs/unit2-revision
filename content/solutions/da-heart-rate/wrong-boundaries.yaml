@@ -1,0 +1,5 @@
+# Gets both boundaries wrong.
+should-fail: [too-low, in-range]
+answers:
+  too-low: if heartRate <= 100 then
+  in-range: else if heartRate < 160 then

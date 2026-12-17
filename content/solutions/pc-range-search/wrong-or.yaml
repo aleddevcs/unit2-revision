@@ -1,0 +1,4 @@
+# OR instead of AND.
+should-fail: [condition]
+answers:
+  condition: if events[i,1] >= lowest OR events[i,1] <= highest then

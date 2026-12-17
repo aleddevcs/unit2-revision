@@ -1,0 +1,23 @@
+# Marking points for da-read-spec, in our own words.
+points:
+  - text: Picks a loop that stops on the rogue value.
+    marks: 1
+    tests: [loop]
+  - text: Checks for the rogue value before using the input.
+    marks: 1
+    tests: [rogue-first]
+  - text: Writes an inclusive range with >=, <= and AND.
+    marks: 1
+    tests: [boundary]
+  - text: Picks a self-documenting identifier.
+    marks: 1
+    tests: [identifier]
+  - text: Works out the average as total / count.
+    marks: 1
+    tests: [average]
+  - text: Knows how design questions are marked.
+    marks: 1
+    tests: [marks]
+common-errors:
+  - Counts the rogue value as a reading.
+  - Uses > and < for "from 100 to 160", missing out 100 and 160.

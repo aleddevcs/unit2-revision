@@ -1,0 +1,23 @@
+# Marking points for pc-conventions, in our own words.
+points:
+  - text: <> means not equal to.
+    marks: 1
+    tests: [not-equal]
+  - text: for 1 to 5 runs five times.
+    marks: 1
+    tests: [for-count]
+  - text: repeat … until runs at least once.
+    marks: 1
+    tests: [repeat-runs]
+  - text: 14 DIV 4 is 3.
+    marks: 1
+    tests: [div]
+  - text: 14 MOD 4 is 2.
+    marks: 1
+    tests: [mod]
+  - text: Annotation goes in curly brackets.
+    marks: 1
+    tests: [annotation]
+common-errors:
+  - Thinks "for i = 1 to 5" stops at 4, like Python's range.
+  - Mixes up DIV and MOD.
