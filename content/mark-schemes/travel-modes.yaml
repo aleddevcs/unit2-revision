@@ -1,0 +1,21 @@
+# Marking points for travel-modes, in our own words.
+points:
+  - text: "Names a suitable mode: real-time transaction (interactive) processing."
+    marks: 1
+  - text: "Describes how it works: each booking is processed straight away and the stored data updated."
+    marks: 1
+  - text: "Justifies it: a holiday can't be double-booked, because it's marked as booked at once."
+    marks: 1
+  - text: "Justifies it: customers and staff get an answer straight away while they wait."
+    marks: 1
+  - text: "Names an unsuitable mode: batch processing (or safety-critical real-time, with reasons)."
+    marks: 1
+  - text: "Describes how it works: jobs are queued and processed later, with no interaction."
+    marks: 1
+  - text: "Explains why it's unsuitable: bookings wouldn't be confirmed or up to date until the batch runs."
+    marks: 1
+  - text: "Every point is applied to the travel agency, using the terms correctly."
+    marks: 1
+common-errors:
+  - "Describes the modes without linking them to booking holidays."
+  - "Calls real-time transaction processing \"real-time\" and then describes a safety-critical control system."

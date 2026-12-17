@@ -1,0 +1,30 @@
+# Marking points for caravan-binary-search, in our own words.
+points:
+  - text: "Inputs the search value and sets the low and high ends."
+    marks: 1
+    tests: ["middle"]
+  - text: "Works out the middle position each time."
+    marks: 1
+    tests: ["middle","first"]
+  - text: "Compares the middle item with the search value."
+    marks: 1
+    tests: ["middle"]
+  - text: "Moves high down when the value is smaller."
+    marks: 1
+    tests: ["first"]
+  - text: "Moves low up when the value is bigger."
+    marks: 1
+    tests: ["last"]
+  - text: "Loops until it's found or low passes high."
+    marks: 1
+    tests: ["first","last"]
+  - text: "Outputs the position when it's found."
+    marks: 1
+    tests: ["middle","last"]
+  - text: "Outputs Item not found when it isn't there."
+    marks: 1
+    tests: ["between","above"]
+common-errors:
+  - "Sets high = middle instead of middle - 1, so it can loop forever."
+  - "Moves the wrong end of the search."
+  - "Searches one item at a time from the start (a linear search)."

@@ -1,0 +1,17 @@
+# Marking points for caravan-access, in our own words.
+points:
+  - text: "Managers: read and write to every table, with a reason."
+    marks: 1
+  - text: "Receptionists: read and write to customers and bookings, with a reason."
+    marks: 1
+  - text: "Grounds staff: little or no access to customers' personal details, with a reason."
+    marks: 1
+  - text: "Cleaners: can update a caravan's details (e.g. that it's clean and ready), but nothing more."
+    marks: 1
+  - text: "Explains why staff only get what their job needs (protecting customers' personal data)."
+    marks: 1
+  - text: "Uses none, read only, and read and write correctly throughout."
+    marks: 1
+common-errors:
+  - "Gives everyone full access."
+  - "Doesn't say why each group needs its level of access."

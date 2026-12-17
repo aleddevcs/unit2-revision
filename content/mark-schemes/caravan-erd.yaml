@@ -1,0 +1,17 @@
+# Marking points for caravan-erd, in our own words.
+points:
+  - text: "Customer 1 — M Booking, with the many side shown."
+    marks: 1
+  - text: "Caravan 1 — M Booking, with the many side shown."
+    marks: 1
+  - text: "CustomerID is a foreign key in Booking."
+    marks: 1
+  - text: "CaravanID is a foreign key in Booking."
+    marks: 1
+  - text: "Customer has a primary key and sensible example fields."
+    marks: 1
+  - text: "Booking has a primary key and sensible example fields (arrival date, nights…)."
+    marks: 1
+common-errors:
+  - "Puts BookingID in the Caravan table."
+  - "Makes Customer to Caravan many-to-many with no Booking table between them."

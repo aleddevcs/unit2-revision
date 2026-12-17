@@ -1,0 +1,12 @@
+# Outputs "Not Found" for every item that doesn't match.
+should-fail: ["found"]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: "input searchID", next: b }
+  - { id: b, kind: process, text: "i = 0", next: c }
+  - { id: c, kind: decision, text: "caravans[i] = searchID?", yes: d, no: n }
+  - { id: d, kind: io, text: "output \"Found at position \", i", next: z }
+  - { id: n, kind: io, text: "output \"Not Found\"", next: e }
+  - { id: e, kind: process, text: "i = i + 1", next: f }
+  - { id: f, kind: decision, text: "i > 7?", yes: z, no: c }
+  - { id: z, kind: stop }

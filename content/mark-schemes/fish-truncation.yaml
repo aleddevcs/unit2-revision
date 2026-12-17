@@ -1,0 +1,13 @@
+# Marking points for fish-truncation, in our own words.
+points:
+  - text: "A worked example with a targetSalt value and its finalSalt."
+    marks: 1
+  - text: "An example that gives more than one decimal place (e.g. 11 ÷ 3 = 3.666…)."
+    marks: 1
+  - text: "Shows the truncated value (3.6) and that it can't hold the extra places (rounding would give 3.7)."
+    marks: 1
+  - text: "States how inaccurate it can be: up to (just under) 0.1 too low."
+    marks: 1
+common-errors:
+  - "Rounds instead of truncating."
+  - "Gives no worked example."

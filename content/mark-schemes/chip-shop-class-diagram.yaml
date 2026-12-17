@@ -1,0 +1,20 @@
+# Marking points for chip-shop-class-diagram, in our own words.
+points:
+  - text: "A class box named Order, split into name, properties and methods."
+    marks: 1
+  - text: "+orderNumber : Integer and +tableNumber : Integer."
+    marks: 1
+  - text: "+getOrderNumber() : Integer and +getTableNumber() : Integer."
+    marks: 1
+  - text: "A class box named Discount."
+    marks: 1
+  - text: "An inheritance arrow from Discount to Order (the arrowhead at Order)."
+    marks: 1
+  - text: "-percentage : Real."
+    marks: 1
+  - text: "-setPercentage(Real)."
+    marks: 1
+common-errors:
+  - "Uses + for the private members."
+  - "Draws the inheritance arrow the wrong way round."
+  - "Repeats Order's members inside Discount."

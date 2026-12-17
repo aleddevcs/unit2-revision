@@ -1,0 +1,30 @@
+# Marking points for fish-salinity, in our own words.
+points:
+  - text: "Inputs currentLevel inside a loop."
+    marks: 1
+    tests: ["average"]
+  - text: "Above 6: add water (and nothing else)."
+    marks: 1
+    tests: ["high"]
+  - text: "Above 4: stop addition."
+    marks: 1
+    tests: ["stop"]
+  - text: "Below 2: add salt."
+    marks: 1
+    tests: ["low"]
+  - text: "Below 1: double the salt addition (and not add salt)."
+    marks: 1
+    tests: ["very-low"]
+  - text: "No message when the level is fine."
+    marks: 1
+    tests: ["fine"]
+  - text: "Outputs the average of the readings so far."
+    marks: 1
+    tests: ["average"]
+  - text: "Warns and stops when a reading is above 10 or below 0."
+    marks: 1
+    tests: ["too-high","too-low"]
+common-errors:
+  - "Checks above 4 before above 6, so 7 gives stop addition."
+  - "Never stops, or doesn't check for readings outside 0 to 10."
+  - "Works out the average from the last reading only."

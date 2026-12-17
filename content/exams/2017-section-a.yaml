@@ -1,0 +1,16 @@
+# Section A of the Summer 2017 paper, rebuilt in our own words.
+id: 2017-section-a
+title: "Summer 2017 Section A: the plumbers"
+section: A
+minutes: 60
+description: "All of Section A from 2017, rebuilt: an ERD and data structure tables for a plumbing firm, a search flowchart, a method of solution, backup, and an algorithm that estimates a job's price. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2017, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: plumber-erd
+  - question: plumber-data-tables
+  - question: plumber-search-flowchart
+  - question: plumber-method
+  - question: plumber-backup
+  - question: plumber-estimate

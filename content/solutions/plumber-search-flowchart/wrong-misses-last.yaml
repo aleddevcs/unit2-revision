@@ -1,0 +1,12 @@
+# Stops one item too early.
+should-fail: ["last"]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: "input searchName", next: b }
+  - { id: b, kind: process, text: "i = 0", next: c }
+  - { id: c, kind: decision, text: "plumbers[i] = searchName?", yes: d, no: e }
+  - { id: d, kind: io, text: "output \"Found at position \", i", next: z }
+  - { id: e, kind: process, text: "i = i + 1", next: f }
+  - { id: f, kind: decision, text: "i > 6?", yes: g, no: c }
+  - { id: g, kind: io, text: "output \"Not Found\"", next: z }
+  - { id: z, kind: stop }

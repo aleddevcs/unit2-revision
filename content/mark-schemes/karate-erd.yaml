@@ -1,0 +1,17 @@
+# Marking points for karate-erd, in our own words.
+points:
+  - text: "Instructor table with a primary key."
+    marks: 1
+  - text: "Group table with a primary key."
+    marks: 1
+  - text: "Pupil table with a primary key."
+    marks: 1
+  - text: "Instructor 1 — M Group, with the many side shown."
+    marks: 1
+  - text: "Group 1 — M Pupil, with the many side shown."
+    marks: 1
+  - text: "Foreign keys in the right places: InstructorID in Group, GroupID in Pupil."
+    marks: 1
+common-errors:
+  - "Joins Instructor straight to Pupil."
+  - "Puts the foreign key on the one side of a relationship."

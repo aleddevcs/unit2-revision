@@ -1,0 +1,21 @@
+# Marking points for fish-erd, in our own words.
+points:
+  - text: "A sensibly named table for the breeds of fish."
+    marks: 1
+  - text: "A sensibly named table for the tanks."
+    marks: 1
+  - text: "A link table between them."
+    marks: 1
+  - text: "The link table has a sensible name (e.g. TankStock)."
+    marks: 1
+  - text: "Breed 1 — M link table, with the many side shown."
+    marks: 1
+  - text: "Tank 1 — M link table, with the many side shown."
+    marks: 1
+  - text: "Breed and Tank each have a primary key."
+    marks: 1
+  - text: "The link table holds both primary keys as foreign keys."
+    marks: 1
+common-errors:
+  - "Leaves the many-to-many relationship in place."
+  - "Gives the link table only one foreign key."

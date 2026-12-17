@@ -1,0 +1,29 @@
+# Marking points for karate-flowchart-trace, in our own words.
+points:
+  - text: Row 1, the grade is right.
+    marks: 1
+    tests: [r1c4]
+  - text: Row 1, pass or fail is right.
+    marks: 1
+    tests: [r1c5]
+  - text: Row 2, the grade is right.
+    marks: 1
+    tests: [r2c4]
+  - text: Row 2, pass or fail is right.
+    marks: 1
+    tests: [r2c5]
+  - text: Row 3, the grade is right.
+    marks: 1
+    tests: [r3c4]
+  - text: Row 3, pass or fail is right.
+    marks: 1
+    tests: [r3c5]
+  - text: Row 4, the grade is right.
+    marks: 1
+    tests: [r4c4]
+  - text: Row 4, pass or fail is right.
+    marks: 1
+    tests: [r4c5]
+common-errors:
+  - Adds before multiplying.
+  - Treats a grade of exactly 7 as a fail.

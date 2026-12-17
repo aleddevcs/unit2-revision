@@ -1,0 +1,7 @@
+# Forgets what Refund inherits.
+should-fail: [methods, attributes]
+answers:
+  subclass: Refund
+  superclass: Payment
+  methods: [setAmount(), setReason()]
+  attributes: [amount, reason]

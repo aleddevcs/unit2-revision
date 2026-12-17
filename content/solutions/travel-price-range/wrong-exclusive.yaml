@@ -1,0 +1,14 @@
+# Leaves out prices equal to the ends of the range.
+should-fail: ["ends"]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: "input lowest, highest", next: b }
+  - { id: b, kind: process, text: "found = FALSE\ni = 0", next: c }
+  - { id: c, kind: decision, text: "holidays[1, i] > lowest AND holidays[1, i] < highest?", yes: d, no: f }
+  - { id: d, kind: io, text: "output \"HolidayID: \", holidays[0, i], \" Price: \", holidays[1, i]", next: e }
+  - { id: e, kind: process, text: "found = TRUE", next: f }
+  - { id: f, kind: process, text: "i = i + 1", next: g }
+  - { id: g, kind: decision, text: "i > 7?", yes: h, no: c }
+  - { id: h, kind: decision, text: "found = FALSE?", yes: k, no: z }
+  - { id: k, kind: io, text: "output \"No Match Found\"", next: z }
+  - { id: z, kind: stop }

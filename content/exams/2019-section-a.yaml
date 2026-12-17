@@ -1,0 +1,15 @@
+# Section A of the Summer 2019 paper, rebuilt in our own words.
+id: 2019-section-a
+title: "Summer 2019 Section A: the karate club"
+section: A
+minutes: 60
+description: "All of Section A from 2019, rebuilt: an ERD and data structure tables for a karate club, a method of solution, tracing a flowchart, and reading a class diagram. Section A was worth 36 marks that year. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2019, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: karate-erd
+  - question: karate-data-tables
+  - question: karate-method
+  - question: karate-flowchart-trace
+  - question: karate-classes

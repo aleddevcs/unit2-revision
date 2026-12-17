@@ -1,0 +1,15 @@
+# Marking points for chip-shop-erd, in our own words.
+points:
+  - text: "A sensibly named table for managers."
+    marks: 1
+  - text: "A sensibly named table for teams."
+    marks: 1
+  - text: "A sensibly named table for employees."
+    marks: 1
+  - text: "Manager 1 — M Team, with the many side shown."
+    marks: 1
+  - text: "Team 1 — M Employee, with the many side shown."
+    marks: 1
+common-errors:
+  - "Joins Manager straight to Employee."
+  - "Doesn't show which side is the many side."

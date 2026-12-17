@@ -1,0 +1,17 @@
+# Marking points for karate-classes, in our own words.
+points:
+  - text: "Names a subclass."
+    marks: 1
+    tests: ["subclass"]
+  - text: "Names the superclass."
+    marks: 1
+    tests: ["superclass"]
+  - text: "Lists all of r1's methods, including the inherited ones."
+    marks: 2
+    tests: ["methods"]
+  - text: "Lists all the attributes r1 can use, including the inherited ones."
+    marks: 2
+    tests: ["attributes"]
+common-errors:
+  - "Leaves out the inherited methods and attributes."
+  - "Includes members of the other subclass."

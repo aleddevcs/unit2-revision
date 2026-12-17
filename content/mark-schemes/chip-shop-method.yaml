@@ -1,0 +1,17 @@
+# Marking points for chip-shop-method, in our own words.
+points:
+  - text: "Chooses an interface (GUI or command line) and justifies it for the shop's staff."
+    marks: 1
+  - text: "Chooses data structures (arrays, records, files) and says why they suit the data."
+    marks: 1
+  - text: "Explains the file handling (serial or random access), with a reason."
+    marks: 1
+  - text: "Gives suitable validation for named fields, with reasons."
+    marks: 1
+  - text: "Chooses local or global variables, with a reason."
+    marks: 1
+  - text: "Gives suitable data types, with reasons, in a well-organised answer."
+    marks: 1
+common-errors:
+  - "Lists the constructs without reasons."
+  - "Reasons that would fit any program, not this scenario."

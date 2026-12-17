@@ -1,0 +1,29 @@
+# Marking points for travel-price-range, in our own words.
+points:
+  - text: "Inputs the lowest and highest prices."
+    marks: 1
+    tests: ["some"]
+  - text: "A loop through every holiday in the array."
+    marks: 1
+    tests: ["some","last"]
+  - text: "Compares each price with both ends of the range."
+    marks: 1
+    tests: ["some"]
+  - text: "Includes prices equal to the ends of the range."
+    marks: 1
+    tests: ["ends"]
+  - text: "Outputs the ID of each match."
+    marks: 1
+    tests: ["some"]
+  - text: "Outputs the price of each match."
+    marks: 1
+    tests: ["some"]
+  - text: "Checks the last holiday too."
+    marks: 1
+    tests: ["last"]
+  - text: "Outputs No Match Found once, only when nothing matched (a flag or count)."
+    marks: 1
+    tests: ["none","some"]
+common-errors:
+  - "Outputs No Match Found for every holiday that doesn't match."
+  - "Uses > and <, so a price equal to the end of the range is missed."

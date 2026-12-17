@@ -1,0 +1,30 @@
+# Marking points for plumber-search-flowchart, in our own words.
+points:
+  - text: "Inputs the search item, using the right shapes."
+    marks: 1
+    tests: ["found"]
+  - text: "A decision comparing the current item with the search item."
+    marks: 1
+    tests: ["found","first"]
+  - text: "Starts at position 0."
+    marks: 1
+    tests: ["first"]
+  - text: "A loop that moves on to the next item."
+    marks: 1
+    tests: ["found"]
+  - text: "Stops after the last item."
+    marks: 1
+    tests: ["last","missing"]
+  - text: "Stops as soon as it's found."
+    marks: 1
+    tests: ["stops"]
+  - text: "Outputs the position when it's found."
+    marks: 1
+    tests: ["found","last"]
+  - text: "Outputs Not Found only when it isn't there."
+    marks: 1
+    tests: ["missing","found"]
+common-errors:
+  - "Outputs Not Found every time an item doesn't match."
+  - "Keeps searching after a match."
+  - "Stops before the last item."

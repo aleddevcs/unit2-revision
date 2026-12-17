@@ -1,0 +1,11 @@
+# Works out M1 × (M2 + M3).
+should-fail: [r1c4, r2c4, r2c5]
+answers:
+  r1c4: "8"
+  r2c4: "12"
+  r3c4: "9"
+  r4c4: "6"
+  r1c5: Pass
+  r2c5: Pass
+  r3c5: Pass
+  r4c5: Fail

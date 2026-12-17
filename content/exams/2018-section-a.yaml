@@ -1,0 +1,16 @@
+# Section A of the Summer 2018 paper, rebuilt in our own words.
+id: 2018-section-a
+title: "Summer 2018 Section A: the caravan park"
+section: A
+minutes: 60
+description: "All of Section A from 2018, rebuilt: an ERD and data structure tables for a caravan park, a search flowchart, a method of solution, levels of access, and a binary search. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2018, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: caravan-erd
+  - question: caravan-data-tables
+  - question: caravan-search-flowchart
+  - question: caravan-method
+  - question: caravan-access
+  - question: caravan-binary-search

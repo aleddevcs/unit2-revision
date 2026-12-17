@@ -1,0 +1,21 @@
+# Marking points for fish-changeover, in our own words.
+points:
+  - text: "Describes phased changeover: the new system comes in one part at a time."
+    marks: 1
+  - text: "An advantage of phased for the owner or staff (e.g. staff learn one part at a time)."
+    marks: 1
+  - text: "A disadvantage of phased (e.g. takes longer; old and new parts must work together)."
+    marks: 1
+  - text: "A second point about phased, applied to the shop."
+    marks: 1
+  - text: "Describes direct changeover: the old system stops and the new one starts at once."
+    marks: 1
+  - text: "An advantage of direct (e.g. quick and cheap, no running two systems)."
+    marks: 1
+  - text: "A disadvantage of direct (e.g. if it fails there's nothing to fall back on; staff must be trained first)."
+    marks: 1
+  - text: "A second point about direct, applied to the owner and staff."
+    marks: 1
+common-errors:
+  - "Describes pilot or parallel changeover instead."
+  - "Doesn't relate the points to the owner and staff."

@@ -1,0 +1,29 @@
+# Marking points for chip-shop-binary-search, in our own words.
+points:
+  - text: "Line 3 declares last."
+    marks: 1
+    tests: ["declare-last"]
+  - text: "Line 5 declares found as Boolean."
+    marks: 1
+    tests: ["declare-found"]
+  - text: "Line 10 sets found to FALSE."
+    marks: 1
+    tests: ["set-found"]
+  - text: "Line 15 checks for a match."
+    marks: 1
+    tests: ["check-equal"]
+  - text: "Line 19 checks whether the target is bigger."
+    marks: 1
+    tests: ["check-greater"]
+  - text: "Line 20 moves first up past the middle."
+    marks: 1
+    tests: ["move-first"]
+  - text: "Line 25 stops when found or when the search runs out."
+    marks: 1
+    tests: ["until-line"]
+  - text: "Line 27 checks whether it was found."
+    marks: 1
+    tests: ["if-not-found"]
+common-errors:
+  - "Uses until found = TRUE, so a missing price loops forever."
+  - "Moves first to mid - 1."

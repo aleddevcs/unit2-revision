@@ -1,0 +1,17 @@
+# Never checks the limits, so it never stops.
+should-fail: ["too-high","too-low"]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: process, text: "total = 0\ncount = 0", next: b }
+  - { id: b, kind: io, text: "input currentLevel", next: d }
+  - { id: d, kind: process, text: "total = total + currentLevel\ncount = count + 1\naverage = total / count", next: e }
+  - { id: e, kind: io, text: "output \"Current: \", currentLevel, \" Average: \", average", next: t0 }
+  - { id: t0, kind: decision, text: "currentLevel > 6?", yes: m0, no: t1 }
+  - { id: m0, kind: io, text: "output \"add water\"", next: b }
+  - { id: t1, kind: decision, text: "currentLevel > 4?", yes: m1, no: t2 }
+  - { id: m1, kind: io, text: "output \"stop addition\"", next: b }
+  - { id: t2, kind: decision, text: "currentLevel < 1?", yes: m2, no: t3 }
+  - { id: m2, kind: io, text: "output \"double the salt addition\"", next: b }
+  - { id: t3, kind: decision, text: "currentLevel < 2?", yes: m3, no: b }
+  - { id: m3, kind: io, text: "output \"add salt\"", next: b }
+  - { id: z, kind: stop }

@@ -1,0 +1,11 @@
+# Uses i, not i + 1.
+should-fail: [r1c2, r1c3]
+answers:
+  r1c2: "0"
+  r2c2: "1"
+  r3c2: "2"
+  r4c2: "3"
+  r1c3: "0"
+  r2c3: "5.75"
+  r3c3: "11.5"
+  r4c3: "17.25"

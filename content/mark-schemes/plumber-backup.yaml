@@ -1,0 +1,17 @@
+# Marking points for plumber-backup, in our own words.
+points:
+  - text: "A backup procedure: how often, and full or incremental, suited to a small firm."
+    marks: 1
+  - text: "Keeping a copy off site (or in the cloud), and why."
+    marks: 1
+  - text: "How the data would be recovered (restoring from the latest backup)."
+    marks: 1
+  - text: "A first storage device, with why it suits the firm (e.g. external hard drive: cheap, large)."
+    marks: 1
+  - text: "A second, different device, with a reason (e.g. USB flash drive or cloud storage)."
+    marks: 1
+  - text: "A third, different device, with a reason (e.g. magnetic tape, optical disc, NAS)."
+    marks: 1
+common-errors:
+  - "Names devices without saying why they suit a small firm."
+  - "Confuses backup with archiving."

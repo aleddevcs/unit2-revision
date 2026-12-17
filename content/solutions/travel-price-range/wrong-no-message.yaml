@@ -1,0 +1,12 @@
+# Never says No Match Found.
+should-fail: ["none"]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: "input lowest, highest", next: b }
+  - { id: b, kind: process, text: "found = FALSE\ni = 0", next: c }
+  - { id: c, kind: decision, text: "holidays[1, i] >= lowest AND holidays[1, i] <= highest?", yes: d, no: f }
+  - { id: d, kind: io, text: "output \"HolidayID: \", holidays[0, i], \" Price: \", holidays[1, i]", next: e }
+  - { id: e, kind: process, text: "found = TRUE", next: f }
+  - { id: f, kind: process, text: "i = i + 1", next: g }
+  - { id: g, kind: decision, text: "i > 7?", yes: z, no: c }
+  - { id: z, kind: stop }

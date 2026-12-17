@@ -1,0 +1,16 @@
+# Section A of the Summer 2016 paper, rebuilt in our own words.
+id: 2016-section-a
+title: "Summer 2016 Section A: the travel agency"
+section: A
+minutes: 60
+description: "All of Section A from 2016, rebuilt: data structure tables and an ERD for a travel agency, a search flowchart, a method of solution, modes of operation, and an algorithm that searches a price range. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2016, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: travel-data-tables
+  - question: travel-erd
+  - question: travel-search-flowchart
+  - question: travel-method
+  - question: travel-modes
+  - question: travel-price-range

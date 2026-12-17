@@ -1,0 +1,13 @@
+# Says No Match Found for every holiday out of range.
+should-fail: ["some","last","ends"]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: "input lowest, highest", next: b }
+  - { id: b, kind: process, text: "found = FALSE\ni = 0", next: c }
+  - { id: c, kind: decision, text: "holidays[1, i] >= lowest AND holidays[1, i] <= highest?", yes: d, no: m }
+  - { id: d, kind: io, text: "output \"HolidayID: \", holidays[0, i], \" Price: \", holidays[1, i]", next: e }
+  - { id: e, kind: process, text: "found = TRUE", next: f }
+  - { id: m, kind: io, text: "output \"No Match Found\"", next: f }
+  - { id: f, kind: process, text: "i = i + 1", next: g }
+  - { id: g, kind: decision, text: "i > 7?", yes: z, no: c }
+  - { id: z, kind: stop }

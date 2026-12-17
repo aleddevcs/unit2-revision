@@ -1,0 +1,16 @@
+# Section A of the Summer 2022 paper, rebuilt in our own words.
+id: 2022-section-a
+title: "Summer 2022 Section A: the chip shop"
+section: A
+minutes: 60
+description: "All of Section A from 2022, rebuilt: an ERD and a data structure table for a chip shop's staff, a method of solution, a class diagram, then completing an array and a binary search. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2022, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: chip-shop-erd
+  - question: chip-shop-data-table
+  - question: chip-shop-method
+  - question: chip-shop-class-diagram
+  - question: chip-shop-stock-cost
+  - question: chip-shop-binary-search

@@ -1,0 +1,21 @@
+# Marking points for fish-interfaces, in our own words.
+points:
+  - text: "A benefit of a GUI for the staff (e.g. easy to learn, familiar icons and menus)."
+    marks: 1
+  - text: "A second, different benefit of a GUI."
+    marks: 1
+  - text: "A drawback of a GUI (e.g. needs more memory and processing, slower for experts)."
+    marks: 1
+  - text: "A second, different drawback of a GUI."
+    marks: 1
+  - text: "A benefit of a CLI, linked to the owner's IT background (e.g. fast, powerful commands)."
+    marks: 1
+  - text: "A second, different benefit of a CLI."
+    marks: 1
+  - text: "A drawback of a CLI for the staff (e.g. commands to learn, typing errors)."
+    marks: 1
+  - text: "A second, different drawback of a CLI."
+    marks: 1
+common-errors:
+  - "Doesn't link the points to the owner or the staff."
+  - "Only discusses one of the two interfaces."

@@ -1,0 +1,17 @@
+# Marking points for plumber-erd, in our own words.
+points:
+  - text: "Both relationships are right: Clients 1 — M Job Bookings and Plumbers 1 — M Job Bookings."
+    marks: 1
+  - text: "ClientID is a foreign key in Job Bookings."
+    marks: 1
+  - text: "PlumberID is a foreign key in Job Bookings."
+    marks: 1
+  - text: "Clients has sensible example fields."
+    marks: 1
+  - text: "Job Bookings has sensible example fields (date, job description…)."
+    marks: 1
+  - text: "Plumbers has sensible example fields (call-out charge, hourly rate, specialism…)."
+    marks: 1
+common-errors:
+  - "Puts the foreign keys in Clients or Plumbers."
+  - "Shows Clients to Plumbers as one-to-one."

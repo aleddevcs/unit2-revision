@@ -1,0 +1,4 @@
+# Only stops when the target is found.
+should-fail: [until-line]
+answers:
+  until-line: until found = TRUE

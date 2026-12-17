@@ -1,0 +1,26 @@
+# Marking points for travel-data-tables, in our own words.
+points:
+  - text: "Two sensible field names (besides the key) in the first table."
+    marks: 1
+  - text: "Two sensible field names (besides the key) in the second table."
+    marks: 1
+  - text: "Suitable data types in the first table."
+    marks: 1
+  - text: "Suitable data types in the second table."
+    marks: 1
+  - text: "The key field shown in the first table."
+    marks: 1
+  - text: "The key field shown in the second table."
+    marks: 1
+  - text: "Sensible field lengths in the first table."
+    marks: 1
+  - text: "Sensible field lengths in the second table."
+    marks: 1
+  - text: "A suitable validation check, with its type named (range, format, presence, length, lookup…)."
+    marks: 1
+  - text: "A second, different type of validation check."
+    marks: 1
+common-errors:
+  - "Phone numbers stored as integers (they lose the leading 0)."
+  - "A range check on a text field."
+  - "Validation that just says \"check it's right\" without naming the type of check."

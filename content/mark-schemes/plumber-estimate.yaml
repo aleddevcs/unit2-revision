@@ -1,0 +1,30 @@
+# Marking points for plumber-estimate, in our own words.
+points:
+  - text: "Inputs the plumber's ID, the hours and the cost of parts."
+    marks: 1
+    tests: ["estimate"]
+  - text: "Searches the array for the plumber's ID."
+    marks: 1
+    tests: ["estimate","first"]
+  - text: "Looks up and outputs the hourly rate."
+    marks: 1
+    tests: ["estimate"]
+  - text: "Works out and outputs the labour cost."
+    marks: 1
+    tests: ["estimate","first"]
+  - text: "Works out and outputs the total estimated cost."
+    marks: 1
+    tests: ["estimate","first"]
+  - text: "Works with parts that cost pounds and pence."
+    marks: 1
+    tests: ["last"]
+  - text: "The search reaches the last plumber."
+    marks: 1
+    tests: ["last"]
+  - text: "Outputs an error for an ID that doesn't exist."
+    marks: 1
+    tests: ["invalid"]
+common-errors:
+  - "Uses the position in the array as the hourly rate."
+  - "Adds the parts before multiplying by the hours."
+  - "Says the ID is invalid for every plumber that doesn't match."

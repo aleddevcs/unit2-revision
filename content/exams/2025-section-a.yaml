@@ -1,0 +1,16 @@
+# Section A of the Summer 2025 paper, rebuilt in our own words.
+id: 2025-section-a
+title: "Summer 2025 Section A: the tropical fish shop"
+section: A
+minutes: 60
+description: "All of Section A from 2025, rebuilt: a normalised ERD, GUI or command line, changeover, tracing an algorithm, truncation, and an algorithm to control a tank's salt level. The real exam advises 60 minutes for Section A."
+source:
+  text: Based on WJEC Eduqas AS Unit 2, Summer 2025, Section A
+  url: https://www.eduqas.co.uk/qualifications/computer-science-asa-level/
+parts:
+  - question: fish-erd
+  - question: fish-interfaces
+  - question: fish-changeover
+  - question: fish-salt-trace
+  - question: fish-truncation
+  - question: fish-salinity

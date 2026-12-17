@@ -1,0 +1,29 @@
+# Marking points for fish-salt-trace, in our own words.
+points:
+  - text: Iteration 1, time is right.
+    marks: 1
+    tests: [r1c2]
+  - text: Iteration 1, targetSalt is right.
+    marks: 1
+    tests: [r1c3]
+  - text: Iteration 2, time is right.
+    marks: 1
+    tests: [r2c2]
+  - text: Iteration 2, targetSalt is right.
+    marks: 1
+    tests: [r2c3]
+  - text: Iteration 3, time is right.
+    marks: 1
+    tests: [r3c2]
+  - text: Iteration 3, targetSalt is right.
+    marks: 1
+    tests: [r3c3]
+  - text: Iteration 4, time is right.
+    marks: 1
+    tests: [r4c2]
+  - text: Iteration 4, targetSalt is right.
+    marks: 1
+    tests: [r4c3]
+common-errors:
+  - Updates a before setting time.
+  - Swaps a and b the wrong way round.

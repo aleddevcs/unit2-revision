@@ -1,0 +1,4 @@
+# Moves first the wrong way.
+should-fail: [move-first]
+answers:
+  move-first: set first = mid - 1

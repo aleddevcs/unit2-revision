@@ -1,0 +1,14 @@
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: "input searchValue", next: b }
+  - { id: b, kind: process, text: "low = 0\nhigh = 9", next: c }
+  - { id: c, kind: decision, text: "low > high?", yes: n, no: d }
+  - { id: n, kind: io, text: "output \"Item not found\"", next: z }
+  - { id: d, kind: process, text: "middle = (low + high) DIV 2", next: e }
+  - { id: e, kind: io, text: "output \"Checking position \", middle", next: f }
+  - { id: f, kind: decision, text: "cArray[middle] = searchValue?", yes: g, no: h }
+  - { id: g, kind: io, text: "output searchValue, \" is at position \", middle", next: z }
+  - { id: h, kind: decision, text: "searchValue < cArray[middle]?", yes: k, no: m }
+  - { id: k, kind: process, text: "high = middle - 1", next: c }
+  - { id: m, kind: process, text: "low = middle + 1", next: c }
+  - { id: z, kind: stop }

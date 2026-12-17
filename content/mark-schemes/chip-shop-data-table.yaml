@@ -1,0 +1,26 @@
+# Marking points for chip-shop-data-table, in our own words.
+points:
+  - text: "A sensible field name, besides the key."
+    marks: 1
+  - text: "A second sensible field name, besides the key."
+    marks: 1
+  - text: "A suitable data type for a field."
+    marks: 1
+  - text: "Suitable data types for the other fields too."
+    marks: 1
+  - text: "The key field shown clearly."
+    marks: 1
+  - text: "A sensible length for a field."
+    marks: 1
+  - text: "Sensible lengths for the other fields too."
+    marks: 1
+  - text: "One suitable validation check, with its type named."
+    marks: 1
+  - text: "A second, different validation check."
+    marks: 1
+  - text: "A third, different validation check."
+    marks: 1
+common-errors:
+  - "Phone numbers stored as integers (they lose the leading 0)."
+  - "A range check on a text field."
+  - "Validation that just says \"check it's right\" without naming the type of check."

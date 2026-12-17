@@ -1,0 +1,17 @@
+# Marking points for travel-erd, in our own words.
+points:
+  - text: "Both relationships are right: Customers 1 — M Bookings and Holidays 1 — M Bookings."
+    marks: 1
+  - text: "CustomerID is a foreign key in Bookings."
+    marks: 1
+  - text: "HolidayID is a foreign key in Bookings."
+    marks: 1
+  - text: "Customers has sensible example fields."
+    marks: 1
+  - text: "Bookings has sensible example fields."
+    marks: 1
+  - text: "Holidays has sensible example fields."
+    marks: 1
+common-errors:
+  - "Puts the foreign keys in Customers or Holidays instead of Bookings."
+  - "Joins Customers straight to Holidays."

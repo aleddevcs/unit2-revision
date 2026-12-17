@@ -1,0 +1,12 @@
+# Never says the ID is invalid.
+should-fail: ["invalid"]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: "input plumberID, hours, parts", next: b }
+  - { id: b, kind: process, text: "i = 0", next: c }
+  - { id: c, kind: decision, text: "rates[0, i] = plumberID?", yes: d, no: f }
+  - { id: d, kind: process, text: "rate = rates[1, i]\nlabour = rate * hours\ntotal = labour + parts", next: e }
+  - { id: e, kind: io, text: "output \"Hourly rate: \", rate\noutput \"Total cost of labour: \", labour\noutput \"Total estimated cost: \", total", next: z }
+  - { id: f, kind: process, text: "i = i + 1", next: g }
+  - { id: g, kind: decision, text: "i > 7?", yes: z, no: c }
+  - { id: z, kind: stop }

@@ -835,12 +835,16 @@ table.diagnostics tr.fail td:first-child {
 .learn-body h3 {
   margin-top: 1.4rem;
 }
-.learn-body table {
+.prompt table {
   border-collapse: collapse;
   margin: 0.6rem 0;
+  /* Wide tables (like a 10-item array) scroll instead of squashing. */
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
-.learn-body th,
-.learn-body td {
+.prompt th,
+.prompt td {
   border: 1px solid var(--border);
   padding: 0.3rem 0.6rem;
   text-align: left;
