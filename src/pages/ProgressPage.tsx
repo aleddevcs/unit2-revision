@@ -146,6 +146,9 @@ export function ProgressPage() {
           Import on another computer (or at home) to carry on where you left off. Use "Clear this browser" on a shared computer once you've
           exported.
         </p>
+        <p className="small">
+          Teachers: <a href="#/teacher">see a class overview</a> from learners' exported files.
+        </p>
         {fileMessage && (
           <p role="status" className={fileMessage.ok ? "ok-box" : "warn-box"}>
             {fileMessage.text}

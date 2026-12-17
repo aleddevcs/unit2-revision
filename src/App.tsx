@@ -10,6 +10,7 @@ import { HomePage } from "./pages/HomePage";
 import { ProgressPage } from "./pages/ProgressPage";
 import { AnswerPage } from "./pages/AnswerPage";
 import { QuestionPage } from "./pages/QuestionPage";
+import { TeacherPage } from "./pages/TeacherPage";
 
 // Hash routes, because GitHub Pages can't rewrite paths for a single-page app:
 //   #/          topics
@@ -18,6 +19,7 @@ import { QuestionPage } from "./pages/QuestionPage";
 //   #/learn/<id> a topic's learn page, read before its first step
 //   #/progress  my progress: cypher, export and import
 //   #/check     college machine check
+//   #/teacher   the teacher's class overview (from exported files, all in the browser)
 const navLinks = [
   { to: "/", label: "Topics" },
   { to: "/progress", label: "My progress" },
@@ -44,6 +46,7 @@ function findTopic(id: string): { topic: Topic; previous?: Question; next?: Ques
 function Page({ path }: { path: string }) {
   if (path === "/check") return <DiagnosticsPage />;
   if (path === "/progress") return <ProgressPage />;
+  if (path === "/teacher") return <TeacherPage />;
   const learnMatch = /^\/learn\/([a-z0-9-]+)$/.exec(path);
   if (learnMatch) {
     const topic = content.topics.find((t) => t.id === learnMatch[1]);

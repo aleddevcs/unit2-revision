@@ -494,6 +494,79 @@ button.danger {
   padding: 0.3rem 0.5rem;
   border-bottom: 1px solid var(--border);
 }
+/* ---- Teacher page ---- */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 1.2rem;
+  text-align: center;
+}
+.drop-zone.dragging {
+  border-color: var(--accent);
+  background: #eaf2fb;
+}
+.class-table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  background: var(--panel);
+}
+.class-table th,
+.class-table td {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.class-table thead th {
+  font-weight: 600;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.class-table tbody th {
+  text-align: left;
+}
+.class-table .level-all {
+  background: var(--pass-bg);
+  color: var(--pass);
+  font-weight: 600;
+}
+.class-table .level-some {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.class-table .level-none {
+  color: var(--muted);
+}
+.class-table tr.chosen th {
+  background: #eaf2fb;
+}
+.section-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.25rem;
+  color: var(--muted);
+}
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.learner-detail {
+  margin-top: 1.5rem;
+}
+.learner-detail details pre {
+  max-height: 20rem;
+  overflow: auto;
+}
 .save-state {
   font-size: 0.85rem;
   color: var(--muted);
