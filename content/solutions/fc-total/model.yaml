@@ -1,0 +1,9 @@
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: process, text: total = 0, next: b }
+  - { id: b, kind: io, text: input number, next: c }
+  - { id: c, kind: decision, text: number = -1?, yes: e, no: d }
+  - { id: d, kind: process, text: total = total + number, next: f }
+  - { id: f, kind: io, text: input number, next: c }
+  - { id: e, kind: io, text: 'output "Total: ", total', next: z }
+  - { id: z, kind: stop }

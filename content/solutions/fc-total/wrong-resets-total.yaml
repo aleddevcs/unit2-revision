@@ -1,0 +1,12 @@
+# Loops back to total = 0.
+should-fail: [adds-up]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: process, text: total = 0, next: b }
+  - { id: b, kind: io, text: input number, next: c }
+  - { id: c, kind: decision, text: number = -1?, yes: e, no: d }
+  - { id: d, kind: process, text: total = total + number, next: f }
+  - { id: f, kind: io, text: input number, next: a2 }
+  - { id: a2, kind: process, text: total = 0, next: c }
+  - { id: e, kind: io, text: output total, next: z }
+  - { id: z, kind: stop }

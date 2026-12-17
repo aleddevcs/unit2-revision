@@ -1,0 +1,13 @@
+# A found flag, checked at the end.
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: input searchName, next: b }
+  - { id: b, kind: process, text: "position = 0; found = FALSE", next: c }
+  - { id: c, kind: decision, text: "Is names[position] = searchName?", yes: d, no: e }
+  - { id: d, kind: process, text: found = TRUE, next: h }
+  - { id: e, kind: process, text: position = position + 1, next: f }
+  - { id: f, kind: decision, text: position = 8?, yes: h, no: c }
+  - { id: h, kind: decision, text: found = TRUE?, yes: i, no: g }
+  - { id: i, kind: io, text: output position, next: z }
+  - { id: g, kind: io, text: 'output "Not Found"', next: z }
+  - { id: z, kind: stop }

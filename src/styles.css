@@ -999,3 +999,179 @@ table.diagnostics tr.fail td:first-child {
 .self-check li {
   padding: 0.25rem 0;
 }
+
+/* ---- Flowchart builder ---- */
+.fc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.fc-panel {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 0.6rem 0.8rem;
+  margin: 0.6rem 0;
+  min-height: 3.2rem;
+}
+.fc-panel p {
+  margin: 0.3rem 0;
+}
+.fc-text {
+  display: block;
+}
+.fc-text span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.fc-text textarea,
+.fc-text input {
+  width: 100%;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1rem;
+  padding: 0.35rem 0.5rem;
+  resize: vertical;
+}
+.fc-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+}
+.fc-links label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+}
+.fc-links select {
+  font: inherit;
+  max-width: 18rem;
+}
+.fc-canvas {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: #fbfbf8;
+  background-image: radial-gradient(#d9d9d2 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.fc-canvas svg {
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+.fc-shape {
+  cursor: grab;
+}
+.fc-shape rect,
+.fc-shape polygon {
+  fill: #ffffff;
+  stroke: #33373d;
+  stroke-width: 2;
+}
+.fc-start rect,
+.fc-stop rect {
+  fill: #eef2f7;
+}
+.fc-decision polygon {
+  fill: #fff9e8;
+}
+.fc-io polygon {
+  fill: #f1f8f2;
+}
+.fc-shape text {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  fill: var(--text);
+  pointer-events: none;
+}
+.fc-shape .fc-empty {
+  fill: #8a8a85;
+  font-style: italic;
+}
+.fc-shape.selected rect,
+.fc-shape.selected polygon {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.fc-shape.problem rect,
+.fc-shape.problem polygon {
+  stroke: var(--fail);
+  stroke-width: 3.5;
+  fill: var(--fail-bg);
+}
+.fc-shape:focus {
+  outline: none;
+}
+.fc-shape:focus-visible rect,
+.fc-shape:focus-visible polygon {
+  stroke: #000;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 3px var(--focus));
+}
+.fc-handle {
+  fill: var(--accent);
+  stroke: #ffffff;
+  stroke-width: 2;
+  cursor: crosshair;
+  opacity: 0.35;
+}
+.fc-shape:hover .fc-handle,
+.fc-shape.selected .fc-handle {
+  opacity: 1;
+}
+.fc-arrow path,
+.fc-linking {
+  fill: none;
+  stroke: #33373d;
+  stroke-width: 2;
+}
+.fc-linking {
+  stroke: var(--accent);
+  stroke-dasharray: 6 4;
+}
+#fc-head path {
+  fill: #33373d;
+}
+.fc-branch {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+.fc-as-text pre {
+  white-space: pre-wrap;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+}
+.fc-try {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 0.6rem 0.9rem;
+}
+.fc-try h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+.fc-try textarea {
+  font-family: ui-monospace, Consolas, monospace;
+  width: 100%;
+  max-width: 20rem;
+}
+.fail-text {
+  color: var(--fail);
+  font-weight: 600;
+}
+.fc-try pre {
+  background: var(--console-bg);
+  color: var(--console-text);
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  white-space: pre-wrap;
+}

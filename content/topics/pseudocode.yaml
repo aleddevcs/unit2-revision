@@ -7,6 +7,10 @@ description: Read and complete algorithms written the way the exam writes them, 
 steps:
   - pc-conventions
   - pc-from-python
+  - fc-symbols
+  - fc-ticket
+  - fc-total
   - pc-linear-search
+  - fc-linear-search
   - pc-binary-search
   - pc-range-search

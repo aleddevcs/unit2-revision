@@ -11,16 +11,16 @@ import { marked } from "marked";
 import { parse as parseYaml } from "yaml";
 
 export const STAGES = ["guided", "reorder", "partial", "independent", "past-paper", "exam", "learn"];
-export const QUESTION_TYPES = ["code", "reorder", "choice", "gaps", "grid", "written"];
+export const QUESTION_TYPES = ["code", "reorder", "choice", "gaps", "grid", "written", "flowchart"];
 /** Section A types: answered in the site, marked without Python. */
-export const ANSWER_TYPES = ["choice", "gaps", "grid", "written"];
+export const ANSWER_TYPES = ["choice", "gaps", "grid", "written", "flowchart"];
 export const TEST_TYPES = ["io", "file", "message", "function", "static", "starter-intact"];
 export const SECTIONS = ["A", "B"];
 const NORMALISE = { trim: "trim", "collapse-spaces": "collapseSpaces", "ignore-case": "ignoreCase" };
 const QUESTION_KEYS = [
   "id", "title", "section", "type", "skill", "stage", "marks", "paper", "starter", "files",
   "tests", "hints", "video", "source", "embargoed", "lines", "distractors", "indent",
-  "items", "text", "choices", "gaps", "columns", "rows", "explain", "format",
+  "items", "text", "choices", "gaps", "columns", "rows", "explain", "format", "given", "cases",
 ];
 const COMMON_TEST_KEYS = ["id", "type", "title", "expected", "hint"];
 const TEST_KEYS = [
@@ -466,6 +466,14 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
   const solutions = withSolutions && typeof data.id === "string" ? readSolutions(find("solutions", data.id), where, data.type, errors, show) : undefined;
   // A reorder question's model answer is its lines, in order.
   if (solutions && reorder && !solutions.model) solutions.model = reorderModel(reorder);
+  if (solutions?.charts && answerForm) {
+    const ids = new Set(answerForm.items.map((item) => item.id));
+    for (const file of solutions.charts.wrong) {
+      for (const id of file.shouldFail) {
+        if (!ids.has(id)) errors.push(`${where}: solutions/${data.id}/${file.name} says "${id}" should fail, but that isn't one of this question's cases (${[...ids].join(", ")}).`);
+      }
+    }
+  }
   if (solutions?.answers && answerForm) {
     const ids = new Set(answerForm.items.map((item) => item.id));
     for (const file of [...solutions.answers.right, ...solutions.answers.wrong]) {
@@ -503,7 +511,103 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
   };
 }
 
-const FORM_KEYS = { choice: ["items"], gaps: ["text", "choices", "gaps"], grid: ["columns", "rows", "explain"], written: ["format", "columns", "rows"] };
+const FORM_KEYS = {
+  choice: ["items"],
+  gaps: ["text", "choices", "gaps"],
+  grid: ["columns", "rows", "explain"],
+  written: ["format", "columns", "rows"],
+  flowchart: ["given", "cases"],
+};
+const SHAPE_KINDS = ["start", "stop", "io", "process", "decision"];
+const SHAPE_KEYS = ["id", "kind", "text", "next", "yes", "no", "x", "y"];
+const FLOW_CASE_KEYS = ["id", "title", "set", "inputs", "outputs", "not", "explain"];
+
+/**
+ * A flowchart written in YAML: a list of shapes, each with id, kind (start, stop, io, process, decision), text,
+ * and next (or yes and no for a decision). x and y are optional: shapes without them go down the page in order.
+ */
+export function readChartShapes(list, at, errors) {
+  if (!Array.isArray(list) || list.length === 0) {
+    errors.push(`${at}: a flowchart is a list of shapes, each with id, kind, text and next (or yes and no for a decision).`);
+    return null;
+  }
+  const ids = new Set();
+  const shapes = [];
+  list.forEach((raw, index) => {
+    const where = `${at}, shape ${index + 1}`;
+    if (!isObject(raw)) return errors.push(`${where}: each shape needs id, kind and text.`);
+    unknownKeys(raw, SHAPE_KEYS, where, errors);
+    const id = asString(raw.id);
+    if (typeof id !== "string" || !id.trim()) return errors.push(`${where}: give the shape an id, like "a" or "check-name".`);
+    if (ids.has(id)) errors.push(`${where}: two shapes have the id "${id}".`);
+    ids.add(id);
+    if (!SHAPE_KINDS.includes(raw.kind)) errors.push(`${where}: kind must be one of: ${SHAPE_KINDS.join(", ")}.`);
+    const text = raw.text === undefined ? (raw.kind === "start" ? "Start" : raw.kind === "stop" ? "Stop" : "") : String(asString(raw.text));
+    const shape = { id, kind: raw.kind, text, x: Number.isFinite(raw.x) ? raw.x : 40, y: Number.isFinite(raw.y) ? raw.y : 20 + index * 90 };
+    if (raw.kind === "decision") {
+      shape.yes = raw.yes === undefined || raw.yes === null ? null : String(raw.yes);
+      shape.no = raw.no === undefined || raw.no === null ? null : String(raw.no);
+      if (raw.next !== undefined) errors.push(`${where}: a decision has yes and no, not next.`);
+    } else {
+      shape.next = raw.next === undefined || raw.next === null ? null : String(raw.next);
+      if (raw.yes !== undefined || raw.no !== undefined) errors.push(`${where}: only decisions have yes and no.`);
+    }
+    shapes.push(shape);
+  });
+  for (const shape of shapes) {
+    for (const link of [shape.next, shape.yes, shape.no]) {
+      if (link && !ids.has(link)) errors.push(`${at}: shape "${shape.id}" points to "${link}", which isn't a shape.`);
+    }
+  }
+  return { shapes };
+}
+
+function readValue(value) {
+  if (Array.isArray(value)) return value.map(readValue);
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  return String(value ?? "");
+}
+
+function readFlowCases(list, where, errors, checkId) {
+  if (!Array.isArray(list) || list.length === 0) {
+    errors.push(`${where}: a flowchart question needs "cases:", the tests its chart is run on, each with id, title, inputs and outputs.`);
+    return [];
+  }
+  const cases = [];
+  list.forEach((raw, index) => {
+    const at = `${where}, case ${index + 1}`;
+    if (!isObject(raw)) return errors.push(`${at}: each case needs id, title, inputs and outputs.`);
+    unknownKeys(raw, FLOW_CASE_KEYS, at, errors);
+    if (!checkId(raw.id, at)) return;
+    if (typeof raw.title !== "string" || !raw.title.trim()) errors.push(`${at}: add a title saying what the case tries, like "A name that's in the list".`);
+    const strings = (value, key) => {
+      if (value === undefined) return [];
+      if (!Array.isArray(value)) {
+        errors.push(`${at}: ${key} should be a list, like [Bea].`);
+        return [];
+      }
+      return value.map((v) => String(asString(v)));
+    };
+    const set = {};
+    if (raw.set !== undefined) {
+      if (!isObject(raw.set)) errors.push(`${at}: set gives variables a value before the chart starts, like names: [Ali, Bea].`);
+      else for (const [name, value] of Object.entries(raw.set)) set[name] = readValue(value);
+    }
+    const outputs = strings(raw.outputs, "outputs");
+    const not = strings(raw.not, "not");
+    if (outputs.length === 0 && not.length === 0) errors.push(`${at}: say what the chart should output (outputs:) or shouldn't (not:).`);
+    cases.push({
+      id: raw.id,
+      title: typeof raw.title === "string" ? raw.title.trim() : raw.id,
+      set,
+      inputs: strings(raw.inputs, "inputs"),
+      outputs,
+      not,
+      explain: typeof raw.explain === "string" ? raw.explain : null,
+    });
+  });
+  return cases;
+}
 const CHOICE_KEYS = ["id", "ask", "options", "answer", "explain"];
 const GAP_KEYS = ["id", "label", "answer", "explain"];
 
@@ -540,6 +644,13 @@ function readAnswerForm(data, where, errors) {
     seen.add(id);
     return true;
   };
+
+  if (data.type === "flowchart") {
+    const given = data.given === undefined ? null : readChartShapes(data.given, `${where}, given`, errors);
+    const cases = readFlowCases(data.cases, where, errors, checkId);
+    const items = cases.map((c) => ({ id: c.id, title: c.title, accept: [], numeric: false, explain: c.explain }));
+    return { kind: "flowchart", given, cases, items };
+  }
 
   if (data.type === "choice") {
     if (!Array.isArray(data.items) || data.items.length === 0) {
@@ -1050,6 +1161,28 @@ function readMarkScheme(file, marks, tests, show, errors) {
 function readSolutions(dir, where, type, errors, show) {
   // right-*.py: other correct answers (another style, e.g. commas instead of fixed widths) that must also pass every test.
   const solutions = { model: null, right: [], wrong: [] };
+  if (type === "flowchart") {
+    // model.yaml must pass every case; right-*.yaml (other correct charts) too; wrong-*.yaml must fail.
+    solutions.charts = { model: null, right: [], wrong: [] };
+    for (const name of dir ? readdirSync(dir).sort() : []) {
+      if (extname(name) !== ".yaml" || !/^(model|right|wrong)/.test(name)) continue;
+      const at = show(join(dir, name));
+      const data = parse(readText(join(dir, name)), at, errors);
+      if (!isObject(data)) {
+        errors.push(`${at}: give the chart under "shapes:".`);
+        continue;
+      }
+      unknownKeys(data, ["shapes", "should-fail"], at, errors);
+      const chart = readChartShapes(data.shapes, at, errors);
+      if (!chart) continue;
+      if (name === "model.yaml") solutions.charts.model = chart;
+      else if (name.startsWith("right")) solutions.charts.right.push({ name, chart });
+      else solutions.charts.wrong.push({ name, chart, shouldFail: Array.isArray(data["should-fail"]) ? data["should-fail"].map(String) : [] });
+    }
+    if (!solutions.charts.model) errors.push(`${where}: add a model chart at solutions/<id>/model.yaml, so the cases can be checked before release.`);
+    if (solutions.charts.wrong.length === 0) errors.push(`${where}: add at least one wrong chart at solutions/<id>/wrong-<what's wrong>.yaml.`);
+    return solutions;
+  }
   if (ANSWER_TYPES.includes(type)) {
     // Section A: the answer key is the model. wrong-*.yaml must lose a mark; right-*.yaml (other accepted answers) mustn't.
     solutions.answers = { right: [], wrong: [] };
@@ -1161,6 +1294,10 @@ function answerFormText(form) {
   if (form.kind === "gaps") parts.push(form.text, ...(form.choices ?? []));
   if (form.kind === "grid") parts.push(form.columns.join(" "), ...form.rows.map((row) => row.map((c) => (typeof c === "string" ? c : "")).join(" ")));
   if (form.kind === "written") parts.push(form.columns.join(" "));
+  if (form.kind === "flowchart") {
+    parts.push(...(form.given?.shapes ?? []).map((s) => s.text));
+    for (const c of form.cases) parts.push(...c.outputs, ...c.not, ...c.inputs);
+  }
   for (const item of form.items) parts.push(item.title, ...(item.options ?? []), ...(item.explain ? [item.explain] : []));
   return parts.join("\n");
 }
@@ -1216,7 +1353,9 @@ export function leakFingerprints(content) {
     const solutions = q.solutions;
     if (!solutions) continue;
     const starterLines = new Set((q.starter?.code ?? "").split("\n").map(fingerprintText));
-    for (const solution of [solutions.model ?? "", ...(solutions.right ?? []).map((r) => r.code), ...solutions.wrong.map((w) => w.code)]) {
+    const charts = solutions.charts ? [solutions.charts.model, ...solutions.charts.right.map((r) => r.chart), ...solutions.charts.wrong.map((w) => w.chart)] : [];
+    const chartCode = charts.filter(Boolean).map((c) => c.shapes.map((s) => s.text).join("\n"));
+    for (const solution of [solutions.model ?? "", ...(solutions.right ?? []).map((r) => r.code), ...solutions.wrong.map((w) => w.code), ...chartCode]) {
       const own = solution
         .split("\n")
         .filter((line) => {

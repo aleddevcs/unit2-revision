@@ -202,7 +202,7 @@ A reorder step doesn't have a starter, and doesn't need a `model.py`: its lines 
 
 ## Section A questions
 
-Section A questions are answered in the site, not in Python. They use `section: A`, one of the four types below, and no `tests`, `starter` or `files`. Each needs a mark scheme. In the mark scheme, `tests` lists the ids of the choices, gaps or cells a point needs (for example `tests: [r1c2, r1c3]`). There are examples of each in `topics/tracing/`, `topics/pseudocode/` and `topics/data-structures/`.
+Section A questions are answered in the site, not in Python. They use `section: A`, one of the five types below, and no `tests`, `starter` or `files`. Each needs a mark scheme. In the mark scheme, `tests` lists the ids of the choices, gaps or cells a point needs (for example `tests: [r1c2, r1c3]`). There are examples of each in `topics/tracing/`, `topics/pseudocode/` and `topics/data-structures/`.
 
 **Pick from options** (`type: choice`): one or more small questions. Give `answer` as a list for "pick all that apply": then learners must pick exactly those.
 
@@ -259,6 +259,32 @@ answers:
   r1c2: "0"
   r2c2: "1"
 ```
+
+**Build a flowchart** (`type: flowchart`): learners build the chart in the drag-and-drop builder, and the site runs it like a program on each of your `cases`. Each case can `set` variables and lists before the chart starts, gives the `inputs` typed in, and lists the `outputs` that must appear, in order. A wanted output can be part of a line, so `"3"` matches "Found at position 3", and case, spaces and punctuation don't matter. `not` lists outputs that mustn't appear. The case ids are what the mark scheme's `tests` list. `given` is an optional half-built chart to start from (leave it out to start empty).
+
+```yaml
+type: flowchart
+given:                       # optional
+  - { id: s, kind: start, next: a, x: 70, y: 20 }
+  - { id: a, kind: io, text: input age, next: b, x: 40, y: 100 }
+  - { id: b, kind: decision, text: age < 16?, x: 30, y: 190 }
+  - { id: z, kind: stop, x: 70, y: 470 }
+cases:
+  - id: child
+    title: A 12-year-old        # shown in the results
+    set: { prices: [5, 8] }     # optional: variables and lists that already exist
+    inputs: ["12"]
+    outputs: [Child]
+    not: [Adult]
+    explain: 12 is less than 16, so follow the Yes arrow.
+```
+
+A chart is a list of shapes. `kind` is `start`, `stop`, `io` (input/output, a parallelogram), `process` (a rectangle) or `decision` (a diamond). `next` names the shape the arrow goes to. A decision has `yes` and `no` instead. `x` and `y` place the shape (leave them out and shapes go down the page). What learners can write in shapes:
+- Input/Output: `input name` or `output "Found at ", i`. Text needs speech marks.
+- Process: `total = total + price`, `set i = 0` or `i ← i + 1`. Put several steps on separate lines.
+- Decision: a yes/no question like `names[i] = searchName?` or `Is count > 10?`. `=` or `==`, `<>` or `!=`, `AND`, `OR`, `NOT`, `DIV` and `MOD` all work.
+
+To prove a flowchart question, add `solutions/<id>/model.yaml`, a chart under `shapes:` that must pass every case, and at least one `wrong-<what's wrong>.yaml` chart, with `should-fail`, that must lose a mark. `right-*.yaml` charts (other correct designs) must pass too. If there's a `given` chart, the checks also make sure it doesn't already pass. There are examples in `topics/pseudocode/fc-*.md`.
 
 The AI-feedback prompt for Section A comes from `prompts/feedback-section-a.md`.
 

@@ -1,0 +1,21 @@
+# Marking points for fc-total, in our own words.
+points:
+  - text: Adds each number to the total.
+    marks: 1
+    tests: [adds-up, one-number]
+  - text: Loops back to input the next number.
+    marks: 1
+    tests: [adds-up]
+  - text: Stops at the rogue value without adding it.
+    marks: 1
+    tests: [adds-up]
+  - text: Outputs the total at the end.
+    marks: 1
+    tests: [one-number]
+  - text: Works when the rogue value is typed first.
+    marks: 1
+    tests: [straight-away]
+common-errors:
+  - Adds the -1 to the total.
+  - Loops back to the "total = 0" shape, so the total starts again each time.
+  - Loops back to the decision without inputting a new number, so it never stops.

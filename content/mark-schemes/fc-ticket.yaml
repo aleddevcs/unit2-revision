@@ -1,0 +1,17 @@
+# Marking points for fc-ticket, in our own words.
+points:
+  - text: Outputs Child when the age is under 16.
+    marks: 1
+    tests: [child]
+  - text: Outputs Adult when the age is 16 or more.
+    marks: 1
+    tests: [adult]
+  - text: Gets the boundary right (16 is an adult).
+    marks: 1
+    tests: [boundary]
+  - text: Both routes join up and reach Stop.
+    marks: 1
+    tests: [child, adult]
+common-errors:
+  - Swaps the Yes and No arrows.
+  - Leaves one output without an arrow to Stop.

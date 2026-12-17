@@ -1,0 +1,9 @@
+# One input shape: the loop goes back up to it, and the decision asks "not -1?" instead.
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: process, text: total = 0, next: b }
+  - { id: b, kind: io, text: input number, next: c }
+  - { id: c, kind: decision, text: number <> -1?, yes: d, no: e }
+  - { id: d, kind: process, text: total = total + number, next: b }
+  - { id: e, kind: io, text: output total, next: z }
+  - { id: z, kind: stop }

@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildBundle, leakFingerprints, loadContent } from "../../scripts/content.mjs";
 import { keyValues, markAnswers } from "../checker/answers";
 import { marksFromChecks } from "../checker/marks";
+import type { Chart } from "../flowchart/chart";
 import { runCheck, startPython } from "../test/pyodideNode";
 
 const fixtures = "src/content/fixtures";
@@ -58,7 +59,37 @@ describe("the real content in /content", () => {
 
 describe("Section A answer keys are proven before release", () => {
   const content = loadContent(".", { withSolutions: true });
-  for (const question of content.questions.filter((q) => q.answerForm && q.answerForm.kind !== "written")) {
+  for (const question of content.questions.filter((q) => q.answerForm?.kind === "flowchart")) {
+    const form = question.answerForm!;
+    const charts = question.solutions!.charts!;
+    const marks = (chart: Chart) => marksFromChecks(question.markScheme!, markAnswers(form, {}, chart));
+
+    it(`${question.id}: the model chart passes every case`, () => {
+      const outcomes = markAnswers(form, {}, charts.model);
+      expect(outcomes.filter((o) => !o.passed).map((o) => `${o.id}: ${o.message}`)).toEqual([]);
+      expect(marks(charts.model!).earned).toBe(marks(charts.model!).available);
+    });
+    for (const right of charts.right) {
+      it(`${question.id}: ${right.name} also passes`, () => {
+        expect(markAnswers(form, {}, right.chart).filter((o) => !o.passed).map((o) => `${o.id}: ${o.message}`)).toEqual([]);
+      });
+    }
+    for (const wrong of charts.wrong) {
+      it(`${question.id}: ${wrong.name} is caught`, () => {
+        const failed = markAnswers(form, {}, wrong.chart).filter((o) => !o.passed).map((o) => o.id);
+        expect(failed.length, `nothing caught ${wrong.name}`).toBeGreaterThan(0);
+        for (const id of wrong.shouldFail) expect(failed, `${wrong.name} says "${id}" should fail`).toContain(id);
+        expect(marks(wrong.chart).earned, `${wrong.name} should lose at least one mark`).toBeLessThan(marks(wrong.chart).available);
+      });
+    }
+    if (form.kind === "flowchart" && form.given) {
+      it(`${question.id}: the chart learners start with doesn't already pass`, () => {
+        expect(markAnswers(form, {}, form.given).some((o) => !o.passed)).toBe(true);
+      });
+    }
+  }
+
+  for (const question of content.questions.filter((q) => q.answerForm && q.answerForm.kind !== "written" && q.answerForm.kind !== "flowchart")) {
     const form = question.answerForm!;
     const answers = question.solutions!.answers!;
 

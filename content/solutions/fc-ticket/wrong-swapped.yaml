@@ -1,0 +1,9 @@
+# Yes and No the wrong way round.
+should-fail: [child, adult, boundary]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: input age, next: b }
+  - { id: b, kind: decision, text: age < 16?, yes: d, no: c }
+  - { id: c, kind: io, text: 'output "Child"', next: z }
+  - { id: d, kind: io, text: 'output "Adult"', next: z }
+  - { id: z, kind: stop }

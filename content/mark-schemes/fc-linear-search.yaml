@@ -1,0 +1,28 @@
+# Marking points for fc-linear-search, in our own words.
+points:
+  - text: Inputs the search item and compares it with each item in the array.
+    marks: 1
+    tests: [found]
+  - text: Outputs the position where it's found.
+    marks: 1
+    tests: [found]
+  - text: Starts at position 0.
+    marks: 1
+    tests: [first]
+  - text: Checks every position, including the last.
+    marks: 1
+    tests: [last]
+  - text: Stops at the end of the array when it isn't there.
+    marks: 1
+    tests: [missing]
+  - text: Outputs Not Found when it isn't there, and only then.
+    marks: 1
+    tests: [missing, found]
+  - text: Stops searching once it's found.
+    marks: 1
+    tests: [stops]
+common-errors:
+  - Starts at position 1, so the first item is never checked.
+  - Stops at position 6, or goes on to position 8, which doesn't exist.
+  - Outputs Not Found every time an item doesn't match, instead of once at the end.
+  - Keeps searching after a match.

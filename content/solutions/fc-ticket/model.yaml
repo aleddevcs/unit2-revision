@@ -1,0 +1,7 @@
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: io, text: input age, next: b }
+  - { id: b, kind: decision, text: age < 16?, yes: c, no: d }
+  - { id: c, kind: io, text: 'output "Child"', next: z }
+  - { id: d, kind: io, text: 'output "Adult"', next: z }
+  - { id: z, kind: stop }

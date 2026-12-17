@@ -6,6 +6,8 @@ import type { CheckOutcome } from "../checker/checks";
 import { summarise } from "../checker/checkQuestion";
 import { AiFeedback } from "../components/AiFeedback";
 import { ChoiceForm, GapsForm, GridForm, WrittenForm, type Marked } from "../components/AnswerForms";
+import { FlowchartEditor } from "../components/FlowchartEditor";
+import { emptyChart, runChart, type Chart, type FlowCase, type RunResult } from "../flowchart/chart";
 import { CheckResults, feedbackTemplate } from "../components/CheckResults";
 import { QuestionIntro, StepNav, type TopicPlace } from "../components/QuestionIntro";
 import type { AnswerForm, Question } from "../content/types";
@@ -20,6 +22,50 @@ interface Props {
   topic?: TopicPlace;
 }
 
+/** Run the chart with inputs the learner types, to see what it does before checking it. */
+function TryChart({ chart, cases, onProblem }: { chart: Chart; cases: FlowCase[]; onProblem: (id: string | null) => void }) {
+  const [inputs, setInputs] = useState(cases[0]?.inputs.join("\n") ?? "");
+  const [run, setRun] = useState<RunResult | null>(null);
+  const setUp = cases[0]?.set ?? {};
+  const given = Object.entries(setUp);
+  const go = () => {
+    const result = runChart(chart, { inputs: inputs.split("\n").map((l) => l.trim()).filter(Boolean), set: setUp });
+    setRun(result);
+    onProblem(result.errorShape);
+  };
+  return (
+    <section className="fc-try" aria-labelledby="fc-try-heading">
+      <h3 id="fc-try-heading">Try your chart</h3>
+      {given.length > 0 && (
+        <p className="small">
+          Already set up:{" "}
+          {given.map(([name, value], i) => (
+            <span key={name}>
+              {i > 0 && "; "}
+              <code>
+                {name} = {JSON.stringify(value)}
+              </code>
+            </span>
+          ))}
+        </p>
+      )}
+      <label htmlFor="fc-inputs">What to type in, one per line</label>
+      <br />
+      <textarea id="fc-inputs" rows={3} value={inputs} onChange={(e) => setInputs(e.target.value)} />
+      <br />
+      <button type="button" className="secondary" onClick={go}>
+        Run it
+      </button>
+      {run && (
+        <div role="status">
+          <pre>{run.outputs.length ? run.outputs.join("\n") : "(no output)"}</pre>
+          {run.error ? <p className="fail-text">✗ {run.error}</p> : <p className="small">✓ It reached Stop.</p>}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function AnswerPage({ question, topic }: Props) {
   const form = question.answerForm;
   const { progress, saveState } = useProgress();
@@ -31,6 +77,7 @@ export function AnswerPage({ question, topic }: Props) {
   const [outcomes, setOutcomes] = useState<CheckOutcome[] | null>(null);
   const [showAnswers, setShowAnswers] = useState(false);
   const [selfSaved, setSelfSaved] = useState(false);
+  const [problemShape, setProblemShape] = useState<string | null>(null);
 
   const saveNow = useCallback(() => {
     clearTimeout(saveTimer.current);
@@ -58,7 +105,7 @@ export function AnswerPage({ question, topic }: Props) {
   const setValue = (id: string, value: AnswerValue) => change({ ...latest.current, values: { ...latest.current.values, [id]: value } });
 
   const check = () => {
-    const results = markAnswers(form, latest.current.values);
+    const results = markAnswers(form, latest.current.values, latest.current.chart);
     setOutcomes(results);
     clearTimeout(saveTimer.current);
     unsaved.current = false;
@@ -101,14 +148,16 @@ export function AnswerPage({ question, topic }: Props) {
     : null;
   const getAnswer = () => answerText(question, latest.current);
   const written = form.kind === "written";
-  const hasAnswer = written ? answerText(question, state).trim() !== "" : Object.keys(state.values).length > 0;
+  const flowchart = form.kind === "flowchart";
+  const hasAnswer = written ? answerText(question, state).trim() !== "" : flowchart ? state.chart !== undefined : Object.keys(state.values).length > 0;
+  const chart = state.chart ?? (form.kind === "flowchart" ? form.given : null) ?? emptyChart();
 
   return (
     <div className="lesson section-a">
       <section className="lesson-instructions" aria-labelledby="task-heading">
         <QuestionIntro question={question} topic={topic} />
         {outcomes && <CheckResults question={question} outcomes={outcomes} getAnswer={getAnswer} heading="Your answers" headingId="results-heading" />}
-        {outcomes && outcomes.some((o) => !o.passed) && (
+        {outcomes && !flowchart && outcomes.some((o) => !o.passed) && (
           <p>
             <button type="button" className="secondary" onClick={() => setShowAnswers((v) => !v)}>
               {showAnswers ? "Hide the answers" : "Show the answers"}
@@ -122,7 +171,7 @@ export function AnswerPage({ question, topic }: Props) {
       <section className="lesson-work" aria-label="Your answer">
         <div className="toolbar">
           {!written && (
-            <button type="button" onClick={check}>
+            <button type="button" onClick={check} disabled={flowchart && chart.shapes.length === 0}>
               Check
             </button>
           )}
@@ -137,6 +186,20 @@ export function AnswerPage({ question, topic }: Props) {
         {form.kind === "choice" && <ChoiceForm form={form} values={state.values} onChange={setValue} marked={marked} />}
         {form.kind === "gaps" && <GapsForm form={form} values={state.values} onChange={setValue} marked={marked} />}
         {form.kind === "grid" && <GridForm form={form} values={state.values} onChange={setValue} marked={marked} />}
+        {form.kind === "flowchart" && (
+          <>
+            <FlowchartEditor
+              chart={chart}
+              onChange={(next) => {
+                setProblemShape(null);
+                change({ ...latest.current, chart: next });
+              }}
+              problemShape={problemShape}
+              label={`Flowchart for: ${question.title}`}
+            />
+            <TryChart chart={chart} cases={form.cases} onProblem={setProblemShape} />
+          </>
+        )}
         {form.kind === "written" && (
           <>
             <WrittenForm

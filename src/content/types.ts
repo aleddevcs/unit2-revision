@@ -1,5 +1,6 @@
 // The content the site is built with (made by scripts/content.mjs from the files in /content).
 import type { Check } from "../checker/checks";
+import type { Chart, FlowCase } from "../flowchart/chart";
 
 export type Stage = "learn" | "guided" | "reorder" | "partial" | "independent" | "past-paper" | "exam";
 
@@ -48,10 +49,12 @@ export type AnswerForm =
   /** Fill blank cells in a table. A cell is either given text or { blank: id }. */
   | { kind: "grid"; columns: string[]; rows: (string | { blank: string })[][]; items: AnswerItem[] }
   /** Typed as text or into a table; checked by the learner against the mark scheme, and by AI feedback. */
-  | { kind: "written"; format: "text" | "table"; columns: string[]; rows: number; items: [] };
+  | { kind: "written"; format: "text" | "table"; columns: string[]; rows: number; items: [] }
+  /** Build a flowchart (from a given start, if any); checked by running it on each case. One item per case. */
+  | { kind: "flowchart"; given: Chart | null; cases: FlowCase[]; items: AnswerItem[] };
 
 export type AnswerKind = AnswerForm["kind"];
-export const ANSWER_KINDS: AnswerKind[] = ["choice", "gaps", "grid", "written"];
+export const ANSWER_KINDS: AnswerKind[] = ["choice", "gaps", "grid", "written", "flowchart"];
 
 export interface Question {
   id: string;
@@ -140,6 +143,12 @@ export interface LoadedQuestion extends Omit<Question, "promptHtml" | "hintsHtml
     answers?: {
       right: { name: string; values: Record<string, string | string[]> }[];
       wrong: { name: string; values: Record<string, string | string[]>; shouldFail: string[] }[];
+    };
+    /** Flowchart questions: model.yaml must pass every case, right-*.yaml too; wrong-*.yaml must fail. */
+    charts?: {
+      model: Chart | null;
+      right: { name: string; chart: Chart }[];
+      wrong: { name: string; chart: Chart; shouldFail: string[] }[];
     };
   };
 }

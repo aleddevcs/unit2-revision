@@ -1,0 +1,23 @@
+# Marking points for fc-symbols, in our own words.
+points:
+  - text: Start and Stop are rounded rectangles.
+    marks: 1
+    tests: [terminator]
+  - text: Inputs go in a parallelogram.
+    marks: 1
+    tests: [input]
+  - text: Outputs go in a parallelogram.
+    marks: 1
+    tests: [output]
+  - text: Processes go in a rectangle.
+    marks: 1
+    tests: [process]
+  - text: A decision has a Yes and a No arrow.
+    marks: 1
+    tests: [decision]
+  - text: A loop is an arrow back to an earlier shape.
+    marks: 1
+    tests: [loop]
+common-errors:
+  - Puts inputs or outputs in a rectangle.
+  - Leaves the Yes and No labels off a decision's arrows.

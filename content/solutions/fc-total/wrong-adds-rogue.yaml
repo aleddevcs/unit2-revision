@@ -1,0 +1,10 @@
+# Adds the -1 before checking for it.
+should-fail: [adds-up, one-number, straight-away]
+shapes:
+  - { id: s, kind: start, next: a }
+  - { id: a, kind: process, text: total = 0, next: b }
+  - { id: b, kind: io, text: input number, next: d }
+  - { id: d, kind: process, text: total = total + number, next: c }
+  - { id: c, kind: decision, text: number = -1?, yes: e, no: b }
+  - { id: e, kind: io, text: output total, next: z }
+  - { id: z, kind: stop }

@@ -2,6 +2,7 @@
 // A Section A answer is saved in progress as JSON (in the step's `code`), so export and import need no changes.
 import type { AnswerForm, AnswerItem, ChoiceItem, Question } from "../content/types";
 import type { CheckOutcome } from "./checks";
+import { chartText, checkChart, readChart, type Chart } from "../flowchart/chart";
 
 export type AnswerValue = string | string[];
 
@@ -15,6 +16,8 @@ export interface AnswerState {
   table?: string[][];
   /** Mark-scheme points the learner ticked when checking their own written answer (by position). */
   ticked?: number[];
+  /** Flowchart answers. */
+  chart?: Chart;
 }
 
 export function emptyState(): AnswerState {
@@ -32,6 +35,7 @@ export function parseState(saved: string | undefined): AnswerState {
       ...(typeof data.text === "string" ? { text: data.text } : {}),
       ...(Array.isArray(data.table) ? { table: data.table.map((row) => (Array.isArray(row) ? row.map((c) => String(c ?? "")) : [])) } : {}),
       ...(Array.isArray(data.ticked) ? { ticked: data.ticked.filter((n) => Number.isInteger(n)) } : {}),
+      ...(readChart(data.chart) ? { chart: readChart(data.chart)! } : {}),
     };
   } catch {
     return emptyState();
@@ -84,7 +88,8 @@ function shown(value: AnswerValue | undefined): string {
 }
 
 /** One result per item, in the same shape as code checks, so marks and results work the same way. */
-export function markAnswers(form: AnswerForm, values: Record<string, AnswerValue>): CheckOutcome[] {
+export function markAnswers(form: AnswerForm, values: Record<string, AnswerValue>, chart?: Chart | null): CheckOutcome[] {
+  if (form.kind === "flowchart") return checkChart(chart ?? form.given, form.cases);
   return form.items.map((item: AnswerItem | ChoiceItem) => {
     const value = values[item.id];
     const base = { id: item.id, title: item.title, details: [] };
@@ -101,6 +106,7 @@ export function markAnswers(form: AnswerForm, values: Record<string, AnswerValue
 /** The answer key as answers, for "Show the answers" and for proving the key in CI. */
 export function keyValues(form: AnswerForm): Record<string, AnswerValue> {
   const values: Record<string, AnswerValue> = {};
+  if (form.kind === "flowchart") return values;
   for (const item of form.items as (AnswerItem | ChoiceItem)[]) {
     values[item.id] = "multiple" in item && item.multiple ? [...item.accept] : item.accept[0];
   }
@@ -123,6 +129,8 @@ export function answerText(question: Pick<Question, "answerForm">, state: Answer
         return rows.length ? markdownTable(form.columns, rows) : "";
       }
       return state.text ?? "";
+    case "flowchart":
+      return chartText(state.chart ?? form.given);
     case "choice":
       return form.items.map((item) => `${item.ask}\nAnswer: ${shown(state.values[item.id]) || "(no answer)"}`).join("\n\n");
     case "gaps":

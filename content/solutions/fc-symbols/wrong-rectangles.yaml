@@ -1,0 +1,5 @@
+# Puts inputs and outputs in rectangles.
+should-fail: [input, output]
+answers:
+  input: A rectangle
+  output: A rectangle
