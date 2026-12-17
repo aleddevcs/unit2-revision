@@ -1,0 +1,4 @@
+# Divides normally instead of with DIV.
+should-fail: [r4c2]
+answers:
+  r4c2: "2.5"

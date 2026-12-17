@@ -1,0 +1,4 @@
+# yes and no in lower case are fine.
+answers:
+  r1c3: "no"
+  r4c3: "yes"

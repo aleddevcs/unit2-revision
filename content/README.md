@@ -200,6 +200,68 @@ distractors:
 
 A reorder step doesn't have a starter, and doesn't need a `model.py`: its lines are the model answer. It still needs at least one wrong answer in `solutions/<id>/`, so you know the tests catch mistakes. There's an example in `topics/validation/item-name-reorder.md`.
 
+## Section A questions
+
+Section A questions are answered in the site, not in Python. They use `section: A`, one of the four types below, and no `tests`, `starter` or `files`. Each needs a mark scheme. In the mark scheme, `tests` lists the ids of the choices, gaps or cells a point needs (for example `tests: [r1c2, r1c3]`). There are examples of each in `topics/tracing/`, `topics/pseudocode/` and `topics/data-structures/`.
+
+**Pick from options** (`type: choice`): one or more small questions. Give `answer` as a list for "pick all that apply": then learners must pick exactly those.
+
+```yaml
+type: choice
+items:
+  - id: constant
+    ask: Which line declares a constant?
+    options: [Line 2, Line 3, Line 7]
+    answer: Line 2
+    explain: Look for const.          # optional: a nudge shown when it's wrong
+```
+
+**Fill the gaps** (`type: gaps`): write the text under `text: |`, with each gap as `[[its-id]]`. Add `choices` to make every gap a drop-down of those lines (put in a few wrong ones too). Without `choices`, learners type the answer: case and extra spaces don't matter, and numbers are compared as numbers. `label` names the gap in the results (otherwise "Gap 1", "Gap 2"…). `answer` can be a list of answers that are all accepted.
+
+```yaml
+type: gaps
+choices: [found is Boolean, found is integer]
+text: |
+  5  [[declare-found]]
+gaps:
+  - id: declare-found
+    label: Line 5
+    answer: found is Boolean
+```
+
+**Fill the table** (`type: grid`): trace tables and arrays. `columns` are the headings, and each row lists its cells. Write a cell learners fill in as `?` followed by the answer, like `"?11.7"`. Separate other accepted answers with `|`, like `"?11.7|11.70"`. Numbers are compared as numbers, and £ signs are allowed. The cells are named by row and column, `r1c2` being row 1, column 2, which is what the mark scheme lists. `explain` gives a nudge per column.
+
+```yaml
+type: grid
+columns: [i, "group[i,0]", "group[i,1]"]
+rows:
+  - [0, "?2", "?11.7"]
+  - [1, "?3", "?17.55"]
+explain:
+  "group[i,1]": Multiply the group size by 6.50, then by 0.9.
+```
+
+**Written answer** (`type: written`): for ERDs, method of solution, discussions and algorithm design. `format: text` gives a large text box. `format: table` gives a table with your `columns` and `rows` empty rows to start with, and learners can add and remove rows. The site doesn't mark these. Learners tick off the mark scheme's points themselves (shown as "self-checked"), and can use AI feedback. The mark scheme's points all have `tests: []`, or leave `tests` out.
+
+```yaml
+type: written
+format: table
+columns: [Field name, Data type, Length, Validation, Example]
+rows: 6
+```
+
+**Proving the answers:** the answer key is the model answer. For choice, gaps and grid questions, add at least one `solutions/<id>/wrong-<what's wrong>.yaml` with a typical mistake. The checks make sure it loses at least one mark. Any answer you leave out is taken from the key. `should-fail` lists the parts it must get wrong. A `right-*.yaml` file lists other answers that must also be accepted.
+
+```yaml
+# Uses i instead of i + 2.
+should-fail: [r1c2]
+answers:
+  r1c2: "0"
+  r2c2: "1"
+```
+
+The AI-feedback prompt for Section A comes from `prompts/feedback-section-a.md`.
+
 ## Mark schemes
 
 `mark-schemes/<id>.yaml` lists the marking points, in our own words. `tests` says which tests show each point has been met: a point is awarded when all of its tests pass. A point with `tests: []` is left for you or AI feedback to mark, and learners are told so. The marks must add up to the question's `marks`. After a check, learners see their marks and which points they've met.

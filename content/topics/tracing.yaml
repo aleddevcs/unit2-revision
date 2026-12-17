@@ -1,0 +1,11 @@
+# Section A: working through an algorithm by hand.
+id: tracing
+title: Tracing algorithms
+section: A
+order: 3
+description: Work through an algorithm line by line, writing down what each variable or array holds. Every recent paper has a question like this, usually worth 8 marks.
+steps:
+  - tr-loop-total
+  - tr-repeat-div
+  - tr-array-fill
+  - tr-constructs

@@ -1,0 +1,7 @@
+# Forgets the 10% discount.
+should-fail: [r1c3, r2c3, r3c3, r4c3]
+answers:
+  r1c3: "13"
+  r2c3: "19.5"
+  r3c3: "26"
+  r4c3: "32.5"

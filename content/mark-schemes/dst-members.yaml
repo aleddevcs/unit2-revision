@@ -1,0 +1,19 @@
+# Marking points for dst-members, in our own words.
+points:
+  - text: A key field (like MemberID) that is different for every member, and marked as the primary key.
+    marks: 1
+  - text: Fields for all the details in the scenario, with sensible one-word names.
+    marks: 1
+  - text: A suitable data type for every field (for example the phone number as a string and the induction as a Boolean).
+    marks: 1
+  - text: Sensible lengths for each field.
+    marks: 1
+  - text: Validation that suits each field, such as a range check on date of birth or a lookup on membership type.
+    marks: 1
+  - text: Example data for every field that would pass its validation.
+    marks: 1
+common-errors:
+  - Stores phone numbers as integers, which loses the 0 at the start.
+  - Gives every field a presence check and nothing else.
+  - Forgets to say which field is the primary key.
+  - Example data that would fail the validation given.

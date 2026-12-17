@@ -849,3 +849,153 @@ table.diagnostics tr.fail td:first-child {
   margin: 0.2rem 0 0.4rem;
   font-weight: 700;
 }
+
+/* ---- Section A answers ---- */
+.section-a .lesson-work {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.answer-mark {
+  font-weight: bold;
+  margin-left: 0.3rem;
+}
+.answer-mark.pass {
+  color: var(--pass);
+}
+.answer-mark.fail {
+  color: var(--fail);
+}
+.answer-reveal {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 0.9em;
+}
+.answer-choice fieldset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.9rem 0.75rem;
+  background: var(--panel);
+}
+.answer-choice fieldset.pass,
+.answer-grid td.pass,
+.gap.pass input,
+.gap.pass select {
+  background: var(--pass-bg);
+  border-color: var(--pass);
+}
+.answer-choice fieldset.fail,
+.answer-grid td.fail,
+.gap.fail input,
+.gap.fail select {
+  background: var(--fail-bg);
+  border-color: var(--fail);
+}
+.answer-choice legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+.part-number {
+  margin-right: 0.2rem;
+}
+.choice-option {
+  display: block;
+  padding: 0.3rem 0;
+  cursor: pointer;
+}
+.answer-gaps {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  line-height: 2.1;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.answer-gaps input,
+.answer-gaps select {
+  font: inherit;
+  padding: 0.05rem 0.3rem;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  background: #fffdf5;
+}
+.answer-grid,
+.answer-table {
+  border-collapse: collapse;
+  background: var(--panel);
+}
+.answer-grid th,
+.answer-grid td,
+.answer-table th,
+.answer-table td {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+  vertical-align: top;
+}
+.answer-grid th,
+.answer-table th {
+  background: #eef2f7;
+}
+.answer-grid td.given {
+  font-weight: 600;
+}
+.answer-grid input {
+  font: inherit;
+  width: 6.5rem;
+  text-align: center;
+  padding: 0.2rem;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+}
+.answer-table td {
+  text-align: left;
+}
+.answer-table textarea {
+  font: inherit;
+  width: 100%;
+  min-width: 9rem;
+  resize: vertical;
+}
+.answer-written textarea#answer,
+.answer-written > textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.6rem;
+  resize: vertical;
+}
+.answer-written label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.small-button {
+  padding: 0.15rem 0.45rem;
+}
+.self-check {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 0.75rem 1rem;
+}
+.self-check h3 {
+  margin-top: 0;
+}
+.self-check ul {
+  list-style: none;
+  padding-left: 0;
+}
+.self-check li {
+  padding: 0.25rem 0;
+}

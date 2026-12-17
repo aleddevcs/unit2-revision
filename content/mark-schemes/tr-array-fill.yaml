@@ -1,0 +1,30 @@
+# Marking points for tr-array-fill, in our own words.
+points:
+  - text: group[0,0] is 2.
+    marks: 1
+    tests: [r1c2]
+  - text: group[1,0] is 3.
+    marks: 1
+    tests: [r2c2]
+  - text: group[2,0] is 4.
+    marks: 1
+    tests: [r3c2]
+  - text: group[3,0] is 5.
+    marks: 1
+    tests: [r4c2]
+  - text: group[0,1] is 11.7.
+    marks: 1
+    tests: [r1c3]
+  - text: group[1,1] is 17.55.
+    marks: 1
+    tests: [r2c3]
+  - text: group[2,1] is 23.4.
+    marks: 1
+    tests: [r3c3]
+  - text: group[3,1] is 29.25.
+    marks: 1
+    tests: [r4c3]
+common-errors:
+  - Uses i instead of i + 2, starting the group sizes at 0.
+  - Forgets the * 0.9 discount.
+  - Rounds the money to whole pounds.

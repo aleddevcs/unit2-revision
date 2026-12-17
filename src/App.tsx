@@ -7,6 +7,7 @@ import { LearnPage } from "./pages/LearnPage";
 import { ExportReminder } from "./components/ExportReminder";
 import { HomePage } from "./pages/HomePage";
 import { ProgressPage } from "./pages/ProgressPage";
+import { AnswerPage } from "./pages/AnswerPage";
 import { QuestionPage } from "./pages/QuestionPage";
 
 // Hash routes, because GitHub Pages can't rewrite paths for a single-page app:
@@ -95,6 +96,9 @@ function Page({ path }: { path: string }) {
           </p>
         </div>
       );
+    }
+    if (question.answerForm) {
+      return <AnswerPage key={question.id} question={{ ...question, answerForm: question.answerForm }} topic={findTopic(question.id)} />;
     }
     return <QuestionPage key={question.id} question={question} topic={findTopic(question.id)} />;
   }

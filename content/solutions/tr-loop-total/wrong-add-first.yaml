@@ -1,0 +1,5 @@
+# Works out (total + count) * 2: adds before multiplying.
+should-fail: [r2c2]
+answers:
+  r2c2: "8"
+  r2c3: "8"

@@ -2,6 +2,8 @@
 // embargoed questions and solutions never reach the site; mistakes are explained in plain words.
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildBundle, leakFingerprints, loadContent } from "../../scripts/content.mjs";
+import { keyValues, markAnswers } from "../checker/answers";
+import { marksFromChecks } from "../checker/marks";
 import { runCheck, startPython } from "../test/pyodideNode";
 
 const fixtures = "src/content/fixtures";
@@ -52,6 +54,41 @@ describe("the real content in /content", () => {
       }
     }
   });
+});
+
+describe("Section A answer keys are proven before release", () => {
+  const content = loadContent(".", { withSolutions: true });
+  for (const question of content.questions.filter((q) => q.answerForm && q.answerForm.kind !== "written")) {
+    const form = question.answerForm!;
+    const answers = question.solutions!.answers!;
+
+    it(`${question.id}: the answer key scores full marks`, () => {
+      const outcomes = markAnswers(form, keyValues(form));
+      expect(outcomes.filter((o) => !o.passed).map((o) => o.id)).toEqual([]);
+      if (question.markScheme) expect(marksFromChecks(question.markScheme, outcomes).earned).toBe(marksFromChecks(question.markScheme, outcomes).available);
+    });
+
+    for (const right of answers.right) {
+      it(`${question.id}: ${right.name} is also accepted`, () => {
+        const failed = markAnswers(form, { ...keyValues(form), ...right.values }).filter((o) => !o.passed);
+        expect(failed.map((o) => o.id), `${right.name} should be accepted`).toEqual([]);
+      });
+    }
+
+    for (const wrong of answers.wrong) {
+      it(`${question.id}: ${wrong.name} is caught`, () => {
+        const failed = markAnswers(form, { ...keyValues(form), ...wrong.values })
+          .filter((o) => !o.passed)
+          .map((o) => o.id);
+        expect(failed.length, `nothing caught ${wrong.name}`).toBeGreaterThan(0);
+        for (const id of wrong.shouldFail) expect(failed, `${wrong.name} says "${id}" should be marked wrong`).toContain(id);
+        if (question.markScheme) {
+          const marks = marksFromChecks(question.markScheme, markAnswers(form, { ...keyValues(form), ...wrong.values }));
+          expect(marks.earned, `${wrong.name} should lose at least one mark`).toBeLessThan(marks.available);
+        }
+      });
+    }
+  }
 });
 
 describe("what the site gets", () => {
@@ -135,5 +172,12 @@ describe("mistakes in content files", () => {
     has('broken-exam.yaml, part 3: "fine-step" needs "stage: exam" to be in an exam');
     has("broken-exam.yaml, part 2: file should be the name learners save their answer as, ending .py");
     has("no-time.yaml: minutes must be a whole number");
+    has("bad-grid.md, row 2: each row needs one cell per column (2)");
+    expect(loadContent(".").questions.find((q) => q.id === "tr-array-fill")?.answerForm?.items[1].title).toBe("i = 0, group[i,1]");
+    has("bad-grid.md: there are no blank cells to fill. Write a blank as ?answer");
+    has('bad-choice.md, item 1: the answer "Green" isn\'t one of the options');
+    has("bad-choice.md: a choice question is answered in the site, so it doesn't have tests");
+    has("bad-choice.md: Section A questions need a mark scheme at mark-schemes/bad-choice.yaml");
+    has("bad-choice.md: add at least one wrong answer at solutions/<id>/wrong-<what's wrong>.yaml");
   });
 });

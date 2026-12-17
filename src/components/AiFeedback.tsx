@@ -50,7 +50,7 @@ export function AiFeedback({ question, template, getAnswer, outcomes, saved, onS
       <summary>Get AI feedback</summary>
       <p className="warn-box">
         <strong>Don't paste personal information into AI tools</strong>: no names, emails or anything about you. The prompt below only
-        has the question and your code.
+        has the question and your answer.
       </p>
       <ol className="ai-steps">
         <li>

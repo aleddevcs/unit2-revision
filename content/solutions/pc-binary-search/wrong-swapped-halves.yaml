@@ -1,0 +1,5 @@
+# Moves the wrong end of the search.
+should-fail: [move-high, move-low]
+answers:
+  move-high: set low = middle + 1
+  move-low: set high = middle - 1

@@ -1,0 +1,8 @@
+# Section A: designing the tables a system stores its data in.
+id: data-structures
+title: Data structure tables
+section: A
+order: 2
+description: Design a table for a system's data, with field names, data types, lengths, validation and examples. Worth 10 marks in nearly every paper.
+steps:
+  - dst-members

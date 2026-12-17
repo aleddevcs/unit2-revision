@@ -1,0 +1,23 @@
+# Marking points for tr-constructs, in our own words.
+points:
+  - text: Identifies annotation.
+    marks: 1
+    tests: [annotation]
+  - text: Identifies a constant.
+    marks: 1
+    tests: [constant]
+  - text: Identifies a self-documenting identifier.
+    marks: 1
+    tests: [self-documenting]
+  - text: Identifies a string literal.
+    marks: 1
+    tests: [string-literal]
+  - text: Identifies repetition.
+    marks: 1
+    tests: [repetition]
+  - text: Identifies the assignments.
+    marks: 1
+    tests: [assignment]
+common-errors:
+  - Thinks a declaration (seats is integer) is an assignment.
+  - Picks the output line (11) as a string literal, but totalCost isn't in speech marks.

@@ -1,0 +1,4 @@
+# Counts the declaration on line 3 as an assignment.
+should-fail: [assignment]
+answers:
+  assignment: [Line 3, Line 7, Line 9]

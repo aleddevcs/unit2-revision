@@ -1,0 +1,4 @@
+# Money written with a pound sign is fine.
+answers:
+  r1c3: "£11.70"
+  r2c3: "£17.55"

@@ -11,13 +11,16 @@ import { marked } from "marked";
 import { parse as parseYaml } from "yaml";
 
 export const STAGES = ["guided", "reorder", "partial", "independent", "past-paper", "exam", "learn"];
-export const QUESTION_TYPES = ["code", "reorder"];
+export const QUESTION_TYPES = ["code", "reorder", "choice", "gaps", "grid", "written"];
+/** Section A types: answered in the site, marked without Python. */
+export const ANSWER_TYPES = ["choice", "gaps", "grid", "written"];
 export const TEST_TYPES = ["io", "file", "message", "function", "static", "starter-intact"];
 export const SECTIONS = ["A", "B"];
 const NORMALISE = { trim: "trim", "collapse-spaces": "collapseSpaces", "ignore-case": "ignoreCase" };
 const QUESTION_KEYS = [
   "id", "title", "section", "type", "skill", "stage", "marks", "paper", "starter", "files",
   "tests", "hints", "video", "source", "embargoed", "lines", "distractors", "indent",
+  "items", "text", "choices", "gaps", "columns", "rows", "explain", "format",
 ];
 const COMMON_TEST_KEYS = ["id", "type", "title", "expected", "hint"];
 const TEST_KEYS = [
@@ -440,19 +443,37 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
   }
 
   const reorder = readReorder(data, where, errors);
-  const tests = readTests(data.tests, where, errors, starter !== null);
+  const answerForm = readAnswerForm(data, where, errors);
+  if (answerForm && (data.tests !== undefined || data.starter !== undefined || data.files !== undefined)) {
+    errors.push(`${where}: a ${data.type} question is answered in the site, so it doesn't have tests, a starter or files.`);
+  }
+  const tests = answerForm ? [] : readTests(data.tests, where, errors, starter !== null);
   if (data.type === "code" && tests.length === 0 && errors.length === before) {
     errors.push(`${where}: a code question needs at least one test.`);
   }
   const prompt = split.body.trim();
   if (!prompt) errors.push(`${where}: write the question under the settings (after the second ---).`);
 
-  const scheme = typeof data.id === "string" ? readMarkScheme(find("mark-schemes", `${data.id}.yaml`), data.marks, tests, show, errors) : null;
+  // Section A mark points name the items they need (gap, cell or choice ids) instead of tests.
+  const markable = answerForm ? answerForm.items.map((item) => ({ id: item.id })) : tests;
+  const schemeFile = typeof data.id === "string" ? find("mark-schemes", `${data.id}.yaml`) : undefined;
+  if (answerForm && !schemeFile && typeof data.id === "string") {
+    errors.push(`${where}: Section A questions need a mark scheme at mark-schemes/${data.id}.yaml, so answers can be marked and self-checked.`);
+  }
+  const scheme = typeof data.id === "string" ? readMarkScheme(schemeFile, data.marks, markable, show, errors) : null;
   const markScheme = scheme?.points ?? null;
   const commonErrors = scheme?.commonErrors ?? [];
-  const solutions = withSolutions && typeof data.id === "string" ? readSolutions(find("solutions", data.id), where, data.type, errors) : undefined;
+  const solutions = withSolutions && typeof data.id === "string" ? readSolutions(find("solutions", data.id), where, data.type, errors, show) : undefined;
   // A reorder question's model answer is its lines, in order.
   if (solutions && reorder && !solutions.model) solutions.model = reorderModel(reorder);
+  if (solutions?.answers && answerForm) {
+    const ids = new Set(answerForm.items.map((item) => item.id));
+    for (const file of [...solutions.answers.right, ...solutions.answers.wrong]) {
+      for (const id of [...Object.keys(file.values), ...(file.shouldFail ?? [])]) {
+        if (!ids.has(id)) errors.push(`${where}: solutions/${data.id}/${file.name} mentions "${id}", which isn't one of this question's gaps, cells or choices (${[...ids].join(", ")}).`);
+      }
+    }
+  }
 
   if (errors.length > before) return null;
   return {
@@ -472,6 +493,7 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
     commonErrors,
     hints,
     reorder,
+    answerForm,
     video,
     source,
     embargoed,
@@ -479,6 +501,192 @@ function readQuestion(path, { isPrivate, find, errors, show, withSolutions }) {
     path: where,
     ...(solutions ? { solutions } : {}),
   };
+}
+
+const FORM_KEYS = { choice: ["items"], gaps: ["text", "choices", "gaps"], grid: ["columns", "rows", "explain"], written: ["format", "columns", "rows"] };
+const CHOICE_KEYS = ["id", "ask", "options", "answer", "explain"];
+const GAP_KEYS = ["id", "label", "answer", "explain"];
+
+function readAnswerList(value, at, errors) {
+  const list = Array.isArray(value) ? value.map(asString) : [asString(value)];
+  if (list.length === 0 || list.some((v) => typeof v !== "string" || !v.trim())) {
+    errors.push(`${at}: answer should be the right answer, or a list of answers that are all accepted.`);
+    return [];
+  }
+  return list.map((v) => v.trim());
+}
+
+const isNumberText = (text) => /^[-+]?(\d+\.?\d*|\.\d+)$/.test(text.replace(/[£,\s]/g, ""));
+
+/** Section A questions: what learners fill in, and the answers. Null for code and reorder questions. */
+function readAnswerForm(data, where, errors) {
+  const used = Object.values(FORM_KEYS).flat();
+  if (!ANSWER_TYPES.includes(data.type)) {
+    for (const key of new Set(used)) {
+      if (data[key] !== undefined) errors.push(`${where}: "${key}" is only for Section A types (${ANSWER_TYPES.join(", ")}).`);
+    }
+    return null;
+  }
+  for (const key of new Set(used)) {
+    if (data[key] !== undefined && !FORM_KEYS[data.type].includes(key)) errors.push(`${where}: "${key}" isn't used by ${data.type} questions.`);
+  }
+  const seen = new Set();
+  const checkId = (id, at) => {
+    if (typeof id !== "string" || !ID_PATTERN.test(id)) {
+      errors.push(`${at}: give it an id of lower-case words joined by hyphens, like "subclass" or "line-2".`);
+      return false;
+    }
+    if (seen.has(id)) errors.push(`${at}: two parts have the id "${id}". Each needs its own.`);
+    seen.add(id);
+    return true;
+  };
+
+  if (data.type === "choice") {
+    if (!Array.isArray(data.items) || data.items.length === 0) {
+      errors.push(`${where}: a choice question needs "items:", a list of questions, each with id, ask, options and answer.`);
+      return null;
+    }
+    const items = [];
+    data.items.forEach((raw, index) => {
+      const at = `${where}, item ${index + 1}`;
+      if (!isObject(raw)) return errors.push(`${at}: each item needs id, ask, options and answer.`);
+      unknownKeys(raw, CHOICE_KEYS, at, errors);
+      if (!checkId(raw.id, at)) return;
+      if (typeof raw.ask !== "string" || !raw.ask.trim()) errors.push(`${at}: add "ask:", the question to answer.`);
+      const options = Array.isArray(raw.options) ? raw.options.map(asString) : [];
+      if (options.length < 2 || options.some((o) => typeof o !== "string" || !o.trim())) {
+        return errors.push(`${at}: options should be a list of at least 2 choices.`);
+      }
+      const accept = readAnswerList(raw.answer, at, errors);
+      for (const answer of accept) {
+        if (!options.includes(answer)) errors.push(`${at}: the answer "${answer}" isn't one of the options.`);
+      }
+      items.push({
+        id: raw.id,
+        title: raw.ask.trim(),
+        ask: raw.ask.trim(),
+        options: options.map((o) => o.trim()),
+        accept,
+        multiple: Array.isArray(raw.answer),
+        numeric: false,
+        explain: typeof raw.explain === "string" ? raw.explain : null,
+      });
+    });
+    return { kind: "choice", items };
+  }
+
+  if (data.type === "gaps") {
+    if (typeof data.text !== "string" || !/\[\[[a-z0-9-]+\]\]/.test(data.text)) {
+      errors.push(`${where}: a gaps question needs "text: |" with each gap written as [[its-id]].`);
+      return null;
+    }
+    const text = data.text.replace(/\s+$/, "");
+    const inText = [...text.matchAll(/\[\[([a-z0-9-]+)\]\]/g)].map((m) => m[1]);
+    let choices = null;
+    if (data.choices !== undefined) {
+      if (!Array.isArray(data.choices) || data.choices.length < 2 || data.choices.some((c) => typeof asString(c) !== "string")) {
+        errors.push(`${where}: choices should be a list of what can go in the gaps.`);
+      } else {
+        choices = data.choices.map((c) => String(c).trim());
+      }
+    }
+    if (!Array.isArray(data.gaps)) {
+      errors.push(`${where}: list the gaps under "gaps:", each with its id and answer.`);
+      return null;
+    }
+    const byId = new Map();
+    data.gaps.forEach((raw, index) => {
+      const at = `${where}, gap ${index + 1}`;
+      if (!isObject(raw)) return errors.push(`${at}: each gap needs id and answer.`);
+      unknownKeys(raw, GAP_KEYS, at, errors);
+      if (!checkId(raw.id, at)) return;
+      if (!inText.includes(raw.id)) errors.push(`${at}: there's no [[${raw.id}]] in the text.`);
+      const accept = readAnswerList(raw.answer, at, errors);
+      if (choices) for (const answer of accept) if (!choices.includes(answer)) errors.push(`${at}: the answer "${answer}" isn't one of the choices.`);
+      byId.set(raw.id, { raw, accept });
+    });
+    for (const id of inText) if (!byId.has(id)) errors.push(`${where}: the text has [[${id}]] but there's no gap with that id under "gaps:".`);
+    if (new Set(inText).size !== inText.length) errors.push(`${where}: each [[gap]] can only be in the text once.`);
+    const items = inText
+      .filter((id) => byId.has(id))
+      .map((id, index) => {
+        const { raw, accept } = byId.get(id);
+        return {
+          id,
+          title: typeof raw.label === "string" ? raw.label : `Gap ${index + 1}`,
+          accept,
+          numeric: !choices && accept.every(isNumberText),
+          explain: typeof raw.explain === "string" ? raw.explain : null,
+        };
+      });
+    return { kind: "gaps", text, choices, items };
+  }
+
+  if (data.type === "grid") {
+    const columns = Array.isArray(data.columns) ? data.columns.map(asString) : [];
+    if (columns.length < 1 || columns.some((c) => typeof c !== "string")) {
+      errors.push(`${where}: a grid question needs "columns:", the column headings.`);
+      return null;
+    }
+    if (!Array.isArray(data.rows) || data.rows.length === 0) {
+      errors.push(`${where}: a grid question needs "rows:", one list per row. Write a blank cell as ?answer, like ?4.4.`);
+      return null;
+    }
+    const explain = {};
+    if (data.explain !== undefined) {
+      if (!isObject(data.explain)) errors.push(`${where}: explain should give a nudge per column heading, like "growth[i,2]": Multiply i by the month code.`);
+      else
+        for (const [column, text] of Object.entries(data.explain)) {
+          if (!columns.includes(column)) errors.push(`${where}: explain mentions "${column}", which isn't a column heading.`);
+          else explain[column] = String(text);
+        }
+    }
+    const items = [];
+    const rows = [];
+    data.rows.forEach((raw, r) => {
+      const at = `${where}, row ${r + 1}`;
+      if (!Array.isArray(raw) || raw.length !== columns.length) {
+        errors.push(`${at}: each row needs one cell per column (${columns.length}).`);
+        return;
+      }
+      rows.push(
+        raw.map((cell, c) => {
+          const text = cell === null || cell === undefined ? "" : String(asString(cell));
+          if (!text.startsWith("?")) return text;
+          const accept = text
+            .slice(1)
+            .split("|")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (accept.length === 0) errors.push(`${at}: a blank cell needs its answer after the ?, like ?4.4.`);
+          const id = `r${r + 1}c${c + 1}`;
+          // Name the cell by the row's first column when that's given (like "i = 0"), as the table shows it.
+          const firstText = raw[0] === null || raw[0] === undefined ? "" : String(asString(raw[0]));
+          const first = c > 0 && !firstText.startsWith("?") ? firstText : "";
+          const row = first.trim() ? `${columns[0]} = ${first.trim()}` : `Row ${r + 1}`;
+          items.push({ id, title: `${row}, ${columns[c]}`, accept, numeric: accept.every(isNumberText), explain: explain[columns[c]] ?? null });
+          return { blank: id };
+        }),
+      );
+    });
+    if (items.length === 0) errors.push(`${where}: there are no blank cells to fill. Write a blank as ?answer.`);
+    return { kind: "grid", columns, rows, items };
+  }
+
+  // written
+  const format = data.format ?? "text";
+  if (format !== "text" && format !== "table") errors.push(`${where}: format must be text or table.`);
+  let columns = [];
+  let rows = 0;
+  if (format === "table") {
+    columns = Array.isArray(data.columns) ? data.columns.map(asString) : [];
+    if (columns.length < 2 || columns.some((c) => typeof c !== "string")) errors.push(`${where}: a table answer needs "columns:", the headings learners fill in.`);
+    rows = data.rows ?? 5;
+    if (!Number.isInteger(rows) || rows < 1 || rows > 30) errors.push(`${where}: rows is how many empty rows to start with, from 1 to 30.`);
+  } else if (data.columns !== undefined || data.rows !== undefined) {
+    errors.push(`${where}: columns and rows are only for "format: table".`);
+  }
+  return { kind: "written", format, columns, rows, items: [] };
 }
 
 const RUN_KEYS = ["inputs", "steps", "file", "box", "contains", "exact", "regex", "normalise"];
@@ -839,9 +1047,34 @@ function readMarkScheme(file, marks, tests, show, errors) {
   return { points, commonErrors };
 }
 
-function readSolutions(dir, where, type, errors) {
+function readSolutions(dir, where, type, errors, show) {
   // right-*.py: other correct answers (another style, e.g. commas instead of fixed widths) that must also pass every test.
   const solutions = { model: null, right: [], wrong: [] };
+  if (ANSWER_TYPES.includes(type)) {
+    // Section A: the answer key is the model. wrong-*.yaml must lose a mark; right-*.yaml (other accepted answers) mustn't.
+    solutions.answers = { right: [], wrong: [] };
+    for (const name of dir ? readdirSync(dir).sort() : []) {
+      if (extname(name) !== ".yaml" || !/^(right|wrong)/.test(name)) continue;
+      const at = show(join(dir, name));
+      const data = parse(readText(join(dir, name)), at, errors);
+      if (!isObject(data) || !isObject(data.answers)) {
+        errors.push(`${at}: give the answers under "answers:", one per line, like r2c3: "4.4".`);
+        continue;
+      }
+      unknownKeys(data, ["answers", "should-fail"], at, errors);
+      const values = {};
+      for (const [id, value] of Object.entries(data.answers)) {
+        values[id] = Array.isArray(value) ? value.map((v) => String(asString(v))) : String(asString(value) ?? "");
+      }
+      const shouldFail = Array.isArray(data["should-fail"]) ? data["should-fail"].map(String) : [];
+      if (name.startsWith("right")) solutions.answers.right.push({ name, values });
+      else solutions.answers.wrong.push({ name, values, shouldFail });
+    }
+    if (type !== "written" && solutions.answers.wrong.length === 0) {
+      errors.push(`${where}: add at least one wrong answer at solutions/<id>/wrong-<what's wrong>.yaml, to prove the marking catches it.`);
+    }
+    return solutions;
+  }
   if (dir) {
     for (const name of readdirSync(dir).sort()) {
       if (extname(name) !== ".py") continue;
@@ -886,6 +1119,7 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
       commonErrors: q.commonErrors,
       promptText: q.prompt,
       reorder: q.reorder ? reorderPieces(q.reorder, q.id) : null,
+      answerForm: q.answerForm,
       hintsHtml: q.hints.map((hint) => marked.parseInline(hint, { async: false })),
       video: q.video,
       source: q.source,
@@ -919,6 +1153,16 @@ export function buildBundle(content, { includeEmbargoed = false } = {}) {
       parts: e.parts.map((p) => ({ question: p.question, file: p.file })),
     }));
   return { topics, questions, exams, prompts: content.prompts, preview: includeEmbargoed && content.questions.some((q) => q.embargoed) };
+}
+
+/** All the text in a Section A question's form, for the leak check. */
+function answerFormText(form) {
+  const parts = [];
+  if (form.kind === "gaps") parts.push(form.text, ...(form.choices ?? []));
+  if (form.kind === "grid") parts.push(form.columns.join(" "), ...form.rows.map((row) => row.map((c) => (typeof c === "string" ? c : "")).join(" ")));
+  if (form.kind === "written") parts.push(form.columns.join(" "));
+  for (const item of form.items) parts.push(item.title, ...(item.options ?? []), ...(item.explain ? [item.explain] : []));
+  return parts.join("\n");
 }
 
 /** Letters and digits only, so text matches however the build quotes or escapes it. */
@@ -963,6 +1207,7 @@ export function leakFingerprints(content) {
       add(q.title, why);
       add(q.prompt, why);
       add(q.starter?.code ?? "", why);
+      if (q.answerForm) add(answerFormText(q.answerForm), why);
       for (const content of Object.values(q.files)) add(content, why);
       for (const hint of q.hints) add(hint, why);
       for (const test of q.tests) add(`${test.title}\n${test.expectText}\n${test.hint ?? ""}`, why);

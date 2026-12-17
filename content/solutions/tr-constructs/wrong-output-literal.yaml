@@ -1,0 +1,4 @@
+# Thinks line 11 has a string literal.
+should-fail: [string-literal]
+answers:
+  string-literal: Line 11

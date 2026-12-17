@@ -1,0 +1,17 @@
+# Marking points for tr-loop-total, in our own words.
+points:
+  - text: Row 1 correct (total and output).
+    marks: 1
+    tests: [r1c2, r1c3]
+  - text: Row 2 correct, using the total from row 1.
+    marks: 1
+    tests: [r2c2, r2c3]
+  - text: Row 3 correct.
+    marks: 1
+    tests: [r3c2, r3c3]
+  - text: Row 4 correct.
+    marks: 1
+    tests: [r4c2, r4c3]
+common-errors:
+  - Starts total again from 0 each time round the loop, instead of keeping the running total.
+  - Adds before multiplying, so works out (total + count) * 2.

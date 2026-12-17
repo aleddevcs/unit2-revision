@@ -1,0 +1,24 @@
+# Marking points for pc-binary-search, in our own words.
+points:
+  - text: Declares found as a Boolean.
+    marks: 1
+    tests: [declare-found]
+  - text: Checks whether the middle item is the target.
+    marks: 1
+    tests: [check-equal]
+  - text: Moves high below the middle when the target is smaller.
+    marks: 1
+    tests: [move-high]
+  - text: Moves low above the middle when the target is bigger.
+    marks: 1
+    tests: [move-low]
+  - text: Stops when found or when there's nothing left to search.
+    marks: 1
+    tests: [until-line]
+  - text: Only outputs "Not found" when the target wasn't found.
+    marks: 1
+    tests: [if-not-found]
+common-errors:
+  - Swaps the two halves, so the search moves away from the target.
+  - Moves high to middle + 1 (or low to middle - 1), so the same middle is checked again.
+  - Only stops when the item is found, so the loop never ends if it isn't there.

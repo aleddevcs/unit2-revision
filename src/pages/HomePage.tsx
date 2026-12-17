@@ -15,7 +15,7 @@ function StepLink({ question }: { question: Question }) {
         {question.marks === 1 ? "" : "s"}
         {question.embargoed && " · embargoed"}
       </span>{" "}
-      <StepStatus step={progress.steps[question.id]} />
+      <StepStatus step={progress.steps[question.id]} selfChecked={question.type === "written"} />
     </li>
   );
 }
@@ -56,7 +56,7 @@ export function HomePage() {
                           {STAGE_LABELS[question.stage]} · {question.marks} mark{question.marks === 1 ? "" : "s"}
                           {question.embargoed && " · embargoed"}
                         </span>{" "}
-                        <StepStatus step={progress.steps[id]} />
+                        <StepStatus step={progress.steps[id]} selfChecked={question.type === "written"} />
                       </li>
                     );
                   })}

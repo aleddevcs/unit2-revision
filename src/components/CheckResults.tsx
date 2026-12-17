@@ -1,5 +1,6 @@
 // The results of checking a question: marks, the mark points, AI feedback for points no check can award, and each check.
 import content from "virtual:content";
+import { checkCount } from "../checker/answers";
 import type { CheckOutcome } from "../checker/checks";
 import { marksFromChecks } from "../checker/marks";
 import type { Question } from "../content/types";
@@ -16,16 +17,24 @@ interface Props {
   headingId: string;
 }
 
+/** Section A answers get a prompt written for analysis and design; Section B gets the programming one. */
+export function feedbackTemplate(question: Question): string {
+  return (question.section === "A" ? content.prompts["feedback-section-a"] : undefined) ?? content.prompts.feedback;
+}
+
 export function CheckResults({ question, outcomes, getAnswer, heading, headingId }: Props) {
   const { progress } = useProgress();
   const step = progress.steps[question.id];
   const passed = outcomes.filter((o) => o.passed).length;
-  const marks = question.markScheme && outcomes.length === question.tests.length ? marksFromChecks(question.markScheme, outcomes) : null;
+  const total = checkCount(question);
+  const marks = question.markScheme && outcomes.length === total ? marksFromChecks(question.markScheme, outcomes) : null;
+  // Section A results are marked in place on the answer, so only the wrong ones are listed here.
+  const listed = question.answerForm ? outcomes.filter((o) => !o.passed) : outcomes;
 
   return (
     <section className="results" aria-live="polite" aria-labelledby={headingId}>
       <h3 id={headingId}>
-        {heading}: {passed} of {question.tests.length} checks passed
+        {heading}: {passed} of {total} {question.answerForm ? "right" : "checks passed"}
       </h3>
       {marks && (
         <p className="marks-summary">
@@ -52,7 +61,7 @@ export function CheckResults({ question, outcomes, getAnswer, heading, headingId
       {marks && marks.notAuto > 0 && (
         <AiFeedback
           question={question}
-          template={content.prompts.feedback}
+          template={feedbackTemplate(question)}
           getAnswer={getAnswer}
           outcomes={outcomes}
           saved={step?.aiFeedback && step.aiFeedbackAt ? { text: step.aiFeedback, at: step.aiFeedbackAt } : null}
@@ -60,7 +69,7 @@ export function CheckResults({ question, outcomes, getAnswer, heading, headingId
         />
       )}
       <ul>
-        {outcomes.map((outcome) => (
+        {listed.map((outcome) => (
           <li key={outcome.id} className={outcome.passed ? "pass" : "fail"}>
             <strong>
               {outcome.passed ? "✓" : "✗"} {outcome.title}

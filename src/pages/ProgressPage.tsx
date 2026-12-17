@@ -8,9 +8,10 @@ function when(iso: string | null | undefined): string {
   return iso ? new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "never";
 }
 
-export function StepStatus({ step }: { step: StepProgress | undefined }) {
+/** selfChecked: a written Section A answer, where the score is the learner's own marking. */
+export function StepStatus({ step, selfChecked = false }: { step: StepProgress | undefined; selfChecked?: boolean }) {
   if (!step) return <span className="status not-started">Not started</span>;
-  const score = step.available ? ` · best ${step.bestScore ?? 0}/${step.available}` : "";
+  const score = step.available ? ` · ${selfChecked ? "self-checked" : "best"} ${step.bestScore ?? 0}/${step.available}` : "";
   return step.status === "completed" ? (
     <span className="status completed">✓ Done{score}</span>
   ) : (

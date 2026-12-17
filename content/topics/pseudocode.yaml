@@ -1,0 +1,8 @@
+# Section A: reading, completing and writing algorithms in exam-style pseudocode.
+id: pseudocode
+title: Pseudocode and flowcharts
+section: A
+order: 4
+description: Read and complete algorithms written the way the exam writes them, including the searches that come up again and again.
+steps:
+  - pc-binary-search

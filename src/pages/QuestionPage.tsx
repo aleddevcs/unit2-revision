@@ -7,7 +7,8 @@ import { arrangementCode, initialArrangement, ReorderEditor } from "../component
 import { appendChunk, Console, type ConsoleChunk, type ConsoleKind } from "../components/Console";
 import { RunnerStatus } from "../components/RunnerStatus";
 import { TkWindows } from "../components/TkWindows";
-import { STAGE_LABELS, type Question, type Topic } from "../content/types";
+import { QuestionIntro, StepNav, type TopicPlace } from "../components/QuestionIntro";
+import type { Question } from "../content/types";
 import { withCheck, withCode } from "../progress/model";
 import { progressStore, useProgress } from "../progress/store";
 import type { GuiEvent, GuiView } from "../runner/gui";
@@ -24,7 +25,7 @@ const SAVE_LABELS = { loading: "", saving: "Saving…", saved: "Saved in this br
 interface Props {
   question: Question;
   /** The topic this step belongs to, with the steps either side, for the Back / Next links. */
-  topic?: { topic: Topic; previous?: Question; next?: Question };
+  topic?: TopicPlace;
 }
 
 export function QuestionPage({ question, topic }: Props) {
@@ -46,7 +47,6 @@ export function QuestionPage({ question, topic }: Props) {
   const [outcomes, setOutcomes] = useState<CheckOutcome[] | null>(null);
   const [guiView, setGuiView] = useState<GuiView | null>(null);
   const [guiResolver, setGuiResolver] = useState<((event: GuiEvent | null) => void) | null>(null);
-  const [hintsShown, setHintsShown] = useState(0);
 
   // Autosave: shortly after typing stops, and when leaving the page.
   const saveNow = useCallback(() => {
@@ -150,56 +150,7 @@ export function QuestionPage({ question, topic }: Props) {
   return (
     <div className="lesson">
       <section className="lesson-instructions" aria-labelledby="task-heading">
-        {topic && (
-          <p className="breadcrumb">
-            <a href="#/">All topics</a> › {topic.topic.title}
-            {topic.topic.learn && (
-              <>
-                {" "}
-                · <a href={`#/learn/${topic.topic.id}`}>Learn</a>
-              </>
-            )}
-          </p>
-        )}
-        <h2 id="task-heading">{question.title}</h2>
-        <p className="question-meta">
-          <span className="stage">{STAGE_LABELS[question.stage]}</span>
-          <span>
-            {question.marks} mark{question.marks === 1 ? "" : "s"}
-          </span>
-          {question.embargoed && <span className="embargoed">Embargoed: preview only</span>}
-        </p>
-        {question.source && (
-          <p className="source">
-            {question.source.text}.{" "}
-            <a href={question.source.url} target="_blank" rel="noreferrer">
-              Official paper
-            </a>
-          </p>
-        )}
-        <div className="prompt" dangerouslySetInnerHTML={{ __html: question.promptHtml }} />
-        {question.video && (
-          <p>
-            <a href={question.video} target="_blank" rel="noreferrer">
-              Watch the video for this step
-            </a>
-          </p>
-        )}
-
-        {question.hintsHtml.length > 0 && (
-          <div className="hints">
-            {question.hintsHtml.slice(0, hintsShown).map((hint, index) => (
-              <p key={index} className="hint-box">
-                <strong>Hint {index + 1}:</strong> <span dangerouslySetInnerHTML={{ __html: hint }} />
-              </p>
-            ))}
-            {hintsShown < question.hintsHtml.length && (
-              <button type="button" className="secondary" onClick={() => setHintsShown((n) => n + 1)}>
-                {hintsShown === 0 ? "Show a hint" : "Show another hint"}
-              </button>
-            )}
-          </div>
-        )}
+        <QuestionIntro question={question} topic={topic} />
 
         {!question.reorder && (
           <p className="small">
@@ -211,18 +162,7 @@ export function QuestionPage({ question, topic }: Props) {
           <CheckResults question={question} outcomes={outcomes} getAnswer={() => code.current} heading="Checks" headingId="results-heading" />
         )}
 
-        {topic && (topic.previous || topic.next || topic.topic.learn) && (
-          <nav className="step-nav" aria-label="Steps in this topic">
-            {topic.previous ? (
-              <a href={`#/q/${topic.previous.id}`}>‹ {topic.previous.title}</a>
-            ) : topic.topic.learn ? (
-              <a href={`#/learn/${topic.topic.id}`}>‹ Learn: {topic.topic.title}</a>
-            ) : (
-              <span />
-            )}
-            {topic.next && <a href={`#/q/${topic.next.id}`}>{topic.next.title} ›</a>}
-          </nav>
-        )}
+        <StepNav topic={topic} />
       </section>
 
       <section className="lesson-work" aria-label="Code and output">
