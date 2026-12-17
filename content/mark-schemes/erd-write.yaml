@@ -1,0 +1,16 @@
+# Marking points for erd-write, in our own words.
+points:
+  - text: A Walker entity (any sensible name).
+    marks: 1
+  - text: A Walk entity.
+    marks: 1
+  - text: A Dog entity.
+    marks: 1
+  - text: Walker to Walk is one-to-many, with the many side on Walk.
+    marks: 1
+  - text: Dog to Walk is one-to-many, with the many side on Walk.
+    marks: 1
+common-errors:
+  - Links Walker straight to Dog, missing out Walk.
+  - Puts the many side on the wrong end.
+  - Doesn't show which side is many at all.

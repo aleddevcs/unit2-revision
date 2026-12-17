@@ -1,0 +1,4 @@
+# Money as an integer.
+should-fail: [price]
+answers:
+  price: Integer

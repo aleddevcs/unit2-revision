@@ -5,4 +5,8 @@ section: A
 order: 2
 description: Design a table for a system's data, with field names, data types, lengths, validation and examples. Worth 10 marks in nearly every paper.
 steps:
+  - dst-data-types
+  - dst-validation
+  - dst-spot-mistakes
   - dst-members
+  - dst-dogs

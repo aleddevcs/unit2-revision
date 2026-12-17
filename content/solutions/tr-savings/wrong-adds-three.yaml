@@ -1,0 +1,7 @@
+# Adds 3 each week.
+should-fail: [r2c2]
+answers:
+  r2c2: "11"
+  r3c2: "14"
+  r4c2: "17"
+  r5c2: "20"

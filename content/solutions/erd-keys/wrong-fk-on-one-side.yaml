@@ -1,0 +1,5 @@
+# Puts the link in the Owners table instead.
+should-fail: [dog-fk, side]
+answers:
+  dog-fk: Name
+  side: one

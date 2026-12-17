@@ -8,4 +8,6 @@ steps:
   - tr-loop-total
   - tr-repeat-div
   - tr-array-fill
+  - tr-array-outputs
   - tr-constructs
+  - tr-savings

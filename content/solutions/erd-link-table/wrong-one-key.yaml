@@ -1,0 +1,4 @@
+# Only one foreign key in the link table.
+should-fail: [keys]
+answers:
+  keys: [StudentID]

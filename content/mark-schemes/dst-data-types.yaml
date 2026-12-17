@@ -1,0 +1,23 @@
+# Marking points for dst-data-types, in our own words.
+points:
+  - text: Phone number as a string.
+    marks: 1
+    tests: [phone]
+  - text: Price as a real.
+    marks: 1
+    tests: [price]
+  - text: Number of tickets as an integer.
+    marks: 1
+    tests: [tickets]
+  - text: Paid as a Boolean.
+    marks: 1
+    tests: [paid]
+  - text: Date of birth as a date.
+    marks: 1
+    tests: [dob]
+  - text: Grade as a character.
+    marks: 1
+    tests: [grade]
+common-errors:
+  - Stores phone numbers as integers.
+  - Stores money as an integer.

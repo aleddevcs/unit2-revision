@@ -1,0 +1,5 @@
+# Reads cost[size, zone] instead.
+should-fail: [a, b]
+answers:
+  a: "5"
+  b: "12"

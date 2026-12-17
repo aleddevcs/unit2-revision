@@ -1,0 +1,4 @@
+# Picks Surname as the key.
+should-fail: [key]
+answers:
+  key: Surname

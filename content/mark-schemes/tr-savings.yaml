@@ -1,0 +1,23 @@
+# Marking points for tr-savings, in our own words.
+points:
+  - text: Week 1 saved is 8.
+    marks: 1
+    tests: [r1c2]
+  - text: Week 2 saved is 14.
+    marks: 1
+    tests: [r2c2]
+  - text: Week 3 saved is 23.
+    marks: 1
+    tests: [r3c2]
+  - text: Week 4 saved is 35.
+    marks: 1
+    tests: [r4c2]
+  - text: Week 5 saved is 50.
+    marks: 1
+    tests: [r5c2]
+  - text: The loop carries on until saved reaches 50, then stops (>= includes 50).
+    marks: 1
+    tests: [r1c3, r2c3, r3c3, r4c3, r5c3]
+common-errors:
+  - Adds 3 each week instead of week * 3.
+  - Treats >= as >, so thinks the loop carries on at exactly 50.

@@ -1,0 +1,23 @@
+# Marking points for dst-validation, in our own words.
+points:
+  - text: Range check for the age.
+    marks: 1
+    tests: [age]
+  - text: Format check for the postcode.
+    marks: 1
+    tests: [postcode]
+  - text: Lookup check for the membership type.
+    marks: 1
+    tests: [membership]
+  - text: Presence check for the surname.
+    marks: 1
+    tests: [surname]
+  - text: Length check for the password.
+    marks: 1
+    tests: [password]
+  - text: Type check for the quantity.
+    marks: 1
+    tests: [quantity]
+common-errors:
+  - Uses a range check on text, where a length check is meant.
+  - Says "presence check" for every field.

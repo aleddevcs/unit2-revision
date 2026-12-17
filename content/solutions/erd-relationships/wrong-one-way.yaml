@@ -1,0 +1,4 @@
+# Only asks one way round.
+should-fail: [pupils-clubs]
+answers:
+  pupils-clubs: One-to-many

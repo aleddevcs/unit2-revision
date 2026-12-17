@@ -1,0 +1,4 @@
+# Stores names instead of keys.
+should-fail: [keys]
+answers:
+  keys: [StudentName, ClubName]

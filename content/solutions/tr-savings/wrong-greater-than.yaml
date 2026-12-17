@@ -1,0 +1,4 @@
+# Treats >= as >.
+should-fail: [r5c3]
+answers:
+  r5c3: "No"

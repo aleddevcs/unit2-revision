@@ -1,0 +1,4 @@
+# Phone number as an integer.
+should-fail: [phone]
+answers:
+  phone: Integer

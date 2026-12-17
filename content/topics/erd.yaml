@@ -1,0 +1,12 @@
+# Section A: entity relationship diagrams.
+id: erd
+title: Entity relationship diagrams
+section: A
+order: 1
+description: Show the tables a system needs and how they link. Every paper starts with one, worth 5 to 8 marks.
+steps:
+  - erd-relationships
+  - erd-keys
+  - erd-link-table
+  - erd-write
+  - erd-normalise

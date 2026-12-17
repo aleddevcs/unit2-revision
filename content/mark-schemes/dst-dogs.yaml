@@ -1,0 +1,27 @@
+# Marking points for dst-dogs, in our own words.
+points:
+  - text: A key field, clearly shown (for example DogID, marked as the key).
+    marks: 1
+  - text: At least two suitable fields besides the key.
+    marks: 1
+  - text: More suitable fields, covering the details in the scenario (including OwnerID as a foreign key).
+    marks: 1
+  - text: Suitable data types for the fields.
+    marks: 1
+  - text: Suitable data types for every field, including Boolean for off the lead and date for date of birth.
+    marks: 1
+  - text: Sensible field lengths.
+    marks: 1
+  - text: Sensible field lengths for every field.
+    marks: 1
+  - text: One suitable validation check that fits its field.
+    marks: 1
+  - text: A second, different kind of validation that fits its field.
+    marks: 1
+  - text: A third, different kind of validation, such as a lookup for size.
+    marks: 1
+common-errors:
+  - Forgets to show which field is the key.
+  - Uses the same validation check for every field.
+  - Validation that doesn't suit the field, like a range check on a name.
+  - Forgets OwnerID, so the dog can't be linked to its owner.

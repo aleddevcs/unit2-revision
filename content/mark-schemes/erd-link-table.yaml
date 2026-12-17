@@ -1,0 +1,21 @@
+# Marking points for erd-link-table, in our own words.
+points:
+  - text: Recognises the many-to-many relationship.
+    marks: 1
+    tests: [degree]
+  - text: Explains why it can't be stored directly.
+    marks: 1
+    tests: [why]
+  - text: Gives the link table a relevant name.
+    marks: 1
+    tests: [name]
+  - text: The link table holds both foreign keys.
+    marks: 1
+    tests: [keys]
+  - text: Each original table is one-to-many with the link table.
+    marks: 1
+    tests: [new-degree]
+common-errors:
+  - Leaves the many-to-many relationship in the diagram.
+  - Gives the link table only one of the two foreign keys.
+  - Copies names into the link table instead of the keys.

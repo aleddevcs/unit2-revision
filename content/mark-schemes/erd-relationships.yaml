@@ -1,0 +1,19 @@
+# Marking points for erd-relationships, in our own words.
+points:
+  - text: Form group to pupil is one-to-many.
+    marks: 1
+    tests: [form-pupils]
+  - text: Pupil to club is many-to-many.
+    marks: 1
+    tests: [pupils-clubs]
+  - text: School to head teacher is one-to-one.
+    marks: 1
+    tests: [head-school]
+  - text: Customer to order is one-to-many.
+    marks: 1
+    tests: [customer-orders]
+  - text: Team is on the many side.
+    marks: 1
+    tests: [many-side]
+common-errors:
+  - Only asks the question one way, so calls a many-to-many relationship one-to-many.

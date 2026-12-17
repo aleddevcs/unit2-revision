@@ -1,0 +1,17 @@
+# Marking points for erd-keys, in our own words.
+points:
+  - text: OwnerID is the primary key of Owners.
+    marks: 1
+    tests: [owner-pk]
+  - text: Dogs has OwnerID to link each dog to its owner.
+    marks: 1
+    tests: [dog-fk]
+  - text: That copy of OwnerID is a foreign key.
+    marks: 1
+    tests: [fk-word]
+  - text: The foreign key goes on the many side.
+    marks: 1
+    tests: [side]
+common-errors:
+  - Puts the foreign key on the one side, so an owner would need a field for every dog they own.
+  - Uses a name as the primary key.

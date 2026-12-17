@@ -1,0 +1,4 @@
+# Mixes up range and length.
+should-fail: [password]
+answers:
+  password: Range check

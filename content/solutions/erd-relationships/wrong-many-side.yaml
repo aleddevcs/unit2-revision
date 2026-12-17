@@ -1,0 +1,4 @@
+# Puts the crow's foot on the wrong end.
+should-fail: [many-side]
+answers:
+  many-side: Manager

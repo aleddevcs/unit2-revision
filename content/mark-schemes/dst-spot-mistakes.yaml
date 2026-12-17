@@ -1,0 +1,16 @@
+# Marking points for dst-spot-mistakes, in our own words.
+points:
+  - text: Spots the phone number stored as an integer.
+    marks: 1
+    tests: [wrong-type]
+  - text: Spots a range check used on text.
+    marks: 1
+    tests: [wrong-check]
+  - text: Spots an example that fails its own validation.
+    marks: 1
+    tests: [bad-example]
+  - text: Picks the key field.
+    marks: 1
+    tests: [key]
+common-errors:
+  - Thinks Surname could be the key, but two customers can share a surname.

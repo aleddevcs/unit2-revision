@@ -1,0 +1,22 @@
+# Marking points for erd-normalise, in our own words.
+points:
+  - text: A Pupil table with a relevant name.
+    marks: 1
+  - text: An Instrument table with a relevant name.
+    marks: 1
+  - text: A link table between them.
+    marks: 1
+  - text: The link table has a relevant name, such as Lesson or Enrolment.
+    marks: 1
+  - text: Pupil to the link table is one-to-many, with the many side on the link table.
+    marks: 1
+  - text: Instrument to the link table is one-to-many, with the many side on the link table.
+    marks: 1
+  - text: Pupil and Instrument both have a primary key.
+    marks: 1
+  - text: The link table has both foreign keys (PupilID and InstrumentID).
+    marks: 1
+common-errors:
+  - Leaves the many-to-many relationship in place.
+  - Draws the link table but with the crow's feet on Pupil and Instrument.
+  - Gives the link table only one foreign key.

@@ -1,0 +1,17 @@
+# Marking points for tr-array-outputs, in our own words.
+points:
+  - text: Output for zone 0, size 1.
+    marks: 1
+    tests: [a]
+  - text: Output for zone 2, size 0.
+    marks: 1
+    tests: [b]
+  - text: Output for zone 1, size 1.
+    marks: 1
+    tests: [c]
+  - text: Output for zone 2, size 1.
+    marks: 1
+    tests: [d]
+common-errors:
+  - Reads the indexes the wrong way round, as cost[size, zone].
+  - Forgets that the array starts at index 0.
